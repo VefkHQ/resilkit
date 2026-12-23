@@ -5,6 +5,12 @@
 
   const L = (en, tr) => ({ en, tr });
   const LAW = "https://eur-lex.europa.eu/eli/reg/2024/2847/oj";
+  /** The official texts behind the page. The correction matters: it extends the exception of Art. 64(10) to late reports. */
+  const SOURCES = [
+    { name: L("Law text", "Yasa metni"), url: LAW },
+    { name: L("Correction of 2 July 2025 (Art. 64(10))", "2 Temmuz 2025 düzeltmesi (Madde 64(10))"), url: "https://eur-lex.europa.eu/eli/reg/2024/2847/corrigendum/2025-07-02/oj" },
+    { name: L("Commission guidance", "Komisyon rehberi"), url: "https://eur-lex.europa.eu/eli/C/2026/6013/oj" },
+  ];
 
   /**
    * Whether the Cyber Resilience Act (CRA) seems to apply, and why. A hint, not legal advice.
@@ -229,5 +235,5 @@ Adapted from the [ENISA CVD policy template](https://www.enisa.europa.eu/sites/d
     { time: L("after you become aware", "öğrendikten sonra"), what: L("Tell the affected users and say what they can do", "Etkilenen kullanıcılara haber verin ve ne yapabileceklerini söyleyin"), ref: "Art. 14(8)" },
   ];
 
-  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW };
+  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW, SOURCES };
 })();
