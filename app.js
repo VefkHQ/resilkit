@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW, SOURCES } = globalThis.resilkit;
+  const { scope, checklist, problems, securityTxt, policy, reports, DUTIES, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -30,6 +30,9 @@
       noReport: "No report is needed for a flaw that nobody has exploited as far as you know, or for a flaw in a third-party component that cannot be or has not been exploited in your product, even if attackers use it elsewhere. The same goes for exploitation you already knew about before 11 September 2026. But if you only knew the flaw then and learn later that attackers use it, you must report it. Where no report is needed, you can still report voluntarily (Art. 15). This is about flaws only: a severe incident, such as malicious code in your update, can need a report even if no flaw was exploited (Art. 14(5)).",
       stillFix: "Do not ignore such flaws. For products supplied from 11 December 2027 you must fix them during the support period, and if the flaw is in a component, tell whoever makes or maintains it (Art. 13(6), Annex I Part II (2)). You do not have to tell them if you can confirm that they already know, or if nobody maintains it any more.",
       awareSource: "The explanations of when the clock starts and what needs no report follow the Commission's guidance, which is not binding:", awareLink: "C/2026/6013, points 213-218, 223 and 225",
+      drafts: "Drafts for your reports", draftsHint: "Copy a draft, fill in the parts in [brackets] and paste them into the fields of the ENISA platform. The drafts are in English, like the platform, and use the names of its fields. A * marks what the form requires at that step. The law also asks for the points marked \"where available\" or \"where applicable\", although the form may leave them optional. Nothing is sent from here. Do not wait for missing details: send what you know in time and add to it later. For each case the platform takes the early warning first, then the 72-hour notification, then the final report.",
+      draftsSource: "Fields as published by ENISA on 21 December 2026; the form can change:", draftsLink: "glossary of the platform",
+      draftKind: { vulnerability: "Exploited vulnerability", incident: "Severe incident" }, draftStage: { "24h": "early warning, 24 hours", "72h": "notification, 72 hours", final: "final report" },
       when: "When", what: "What", files: "Your files", fix: "Fill in or correct these fields to get the policy and security.txt: ",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
@@ -63,6 +66,9 @@
       noReport: "Bildiğiniz kadarıyla kimsenin kullanmadığı bir açık için bildirim gerekmez. Hazır bir bileşendeki açık, saldırganlar onu başka yerde kullansa bile, ürününüzde kötüye kullanılamıyorsa ya da kullanılmadıysa yine gerekmez. Kullanıldığını 11 Eylül 2026'dan önce zaten bildiğiniz açıklar için de gerekmez. O tarihte yalnızca açığı biliyor, kullanıldığını sonradan öğreniyorsanız bildirim gerekir. Bildirimin gerekmediği durumlarda isterseniz gönüllü olarak bildirebilirsiniz (Madde 15). Bu yalnızca açıklar içindir: güncellemenize zararlı kod karışması gibi ciddi bir olay, hiçbir açık kullanılmamış olsa da bildirim gerektirebilir (Madde 14(5)).",
       stillFix: "Bu açıkları görmezden gelmeyin. 11 Aralık 2027'den itibaren piyasaya arz edilen ürünlerde bunları destek süresi boyunca kapatmanız zorunludur. Sorun hazır bir bileşenden geliyorsa onu üreten ya da bakımını yapan kişiye de bildirmeniz gerekir (Madde 13(6), Annex I Part II (2)). Açığı zaten bildiklerini doğrulayabiliyorsanız ya da bileşenin bakımını artık kimse yapmıyorsa bu gerekmez.",
       awareSource: "Sürenin ne zaman başladığı ve neyin bildirilmediği, Komisyon'un bağlayıcı olmayan rehberine göre açıklanmıştır:", awareLink: "C/2026/6013, 213-218, 223 ve 225. noktalar",
+      drafts: "Bildirim taslakları", draftsHint: "Bir taslağı kopyalayın, [köşeli parantez] içindeki yerleri doldurun ve ENISA platformundaki alanlara yapıştırın. Taslaklar, platform gibi İngilizcedir ve oradaki alan adlarını kullanır. * işareti, formun o adımda zorunlu tuttuğu alanları gösterir. Yasa, \"where available\" (bilgi varsa) ve \"where applicable\" (geçerliyse) yazan noktaları da ister; form bunları isteğe bağlı bırakmış olabilir. Buradan hiçbir şey gönderilmez. Eksik ayrıntıları beklemeyin: bildiklerinizi süresinde gönderin, sonra tamamlayın. Platform her olay için önce ilk uyarıyı, sonra 72 saatlik bildirimi, en son da son raporu alır.",
+      draftsSource: "Alanlar ENISA'nın 21 Aralık 2026'da yayımladığı hâliyledir; form değişebilir:", draftsLink: "platformun alan sözlüğü",
+      draftKind: { vulnerability: "Kullanılan açık", incident: "Ciddi olay" }, draftStage: { "24h": "ilk uyarı, 24 saat", "72h": "bildirim, 72 saat", final: "son rapor" },
       when: "Ne zaman", what: "Ne", files: "Dosyalarınız", fix: "Politika ve security.txt için şu alanları doldurun ya da düzeltin: ",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
@@ -155,7 +161,7 @@
     }
   }
 
-  function fileBlock(name, title, hint, text) {
+  function textBlock(name, text) {
     const t = T[lang];
     const copy = el("button", { type: "button", className: "plain" }, t.copy);
     const pre = el("pre", { tabIndex: 0 }, text);
@@ -173,8 +179,9 @@
       el("a", { href: url, download: name }).click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
-    return [el("h3", {}, title), el("p", { className: "hint" }, hint), el("div", { className: "actions" }, save, copy), pre];
+    return [el("div", { className: "actions" }, save, copy), pre];
   }
+  const fileBlock = (name, title, hint, text) => [el("h3", {}, title), el("p", { className: "hint" }, hint), ...textBlock(name, text)];
 
   function drawResults() {
     const t = T[lang];
@@ -202,7 +209,10 @@
         el("p", {}, link("https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp", t.srp), " · ", link(LAW, t.law)),
         el("p", {}, t.where), el("p", {}, t.noReport), el("p", {}, t.stillFix),
         el("p", { className: "note" }, t.awareSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.awareLink)),
-        el("p", { className: "note" }, t.small));
+        el("p", { className: "note" }, t.small),
+        el("h3", {}, t.drafts), el("p", {}, t.draftsHint),
+        ...reports(a).map((r) => el("details", {}, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text))),
+        el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)));
     }
     const wrong = problems(a);
     // step 3 is optional: nothing is marked as wrong before one of its fields is filled in
@@ -231,6 +241,15 @@
     drawResults();
     $("results").focus({ preventScroll: true });
     $("results").scrollIntoView();
+  });
+  // a closed draft would be missing on paper
+  let closed = [];
+  addEventListener("beforeprint", () => {
+    closed = [...document.querySelectorAll("#results details:not([open])")];
+    for (const d of closed) d.open = true;
+  });
+  addEventListener("afterprint", () => {
+    for (const d of closed) d.open = false;
   });
   // a result that no longer matches the answers must not be read, copied or downloaded
   $("form").addEventListener("input", () => {
