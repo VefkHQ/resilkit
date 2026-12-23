@@ -32,7 +32,11 @@ No dependencies. `core.js` holds the rules and texts, `app.js` draws the page.
 node --test test/*.test.mjs
 ```
 
-A change to a duty or a date needs a link to the text of the law.
+A change to a duty or a date needs a link to the text of the law:
+
+- [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj)
+- [Correction of 2 July 2025](https://eur-lex.europa.eu/eli/reg/2024/2847/corrigendum/2025-07-02/oj), which changes Article 64(10)
+- [Commission guidance C/2026/6013](https://eur-lex.europa.eu/eli/C/2026/6013/oj), not binding
 
 ## Related
 

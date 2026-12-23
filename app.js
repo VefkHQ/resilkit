@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW } = globalThis.resilkit;
+  const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW, SOURCES } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -108,6 +108,7 @@
     const old = $("form").childElementCount ? answers() : null;
     document.documentElement.lang = lang;
     for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
+    $("footer").append(" ", ...SOURCES.flatMap((s, i) => [i ? " · " : "", link(s.url, s.name[lang])]));
     $("lang").textContent = t.other;
     $("lang").lang = lang === "tr" ? "en" : "tr";
     $("form").replaceChildren(
