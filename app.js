@@ -20,7 +20,7 @@
       when: "When", what: "What", files: "Your files", fix: "Fill in or correct these fields to get the policy and security.txt: ",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
-      copy: "Copy", copied: "Copied", download: "Download", law: "Law text",
+      print: "Print or save as PDF", copy: "Copy", copied: "Copied", download: "Download", law: "Law text",
       footer: "This is a guide, not legal advice. Based on Regulation (EU) 2024/2847, the Commission's guidance C/2026/6013, RFC 9116 and ENISA's draft advisory of October 2026. Last checked on 23 December 2026.",
     },
     tr: {
@@ -40,7 +40,7 @@
       when: "Ne zaman", what: "Ne", files: "Dosyalarınız", fix: "Politika ve security.txt için şu alanları doldurun ya da düzeltin: ",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
-      copy: "Kopyala", copied: "Kopyalandı", download: "İndir", law: "Yasa metni",
+      print: "Yazdır ya da PDF olarak kaydet", copy: "Kopyala", copied: "Kopyalandı", download: "İndir", law: "Yasa metni",
       footer: "Bu bir rehberdir, hukuki danışmanlık değildir. Kaynak: (AB) 2024/2847 sayılı Tüzük, Komisyon'un C/2026/6013 sayılı rehberi, RFC 9116 ve ENISA'nın Ekim 2026 taslak rehberi. Son kontrol: 23 Aralık 2026.",
     },
   };
@@ -155,6 +155,9 @@
     const s = scope(a);
     const out = [el("h2", {}, t.scopeTitle), el("div", { className: "verdict" }, el("strong", {}, t[s.result]), s.reason[lang], " ", el("small", {}, s.ref))];
     if (s.duties) {
+      const print = el("button", { type: "button", className: "plain" }, t.print);
+      print.addEventListener("click", () => window.print());
+      out.push(el("div", { className: "actions print" }, print));
       const list = checklist(a);
       for (const when of ["now", "2027", "good"]) {
         const items = list.filter((d) => d.when === when).sort((x, y) => (x.status === "yes") - (y.status === "yes"));
