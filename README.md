@@ -8,6 +8,7 @@ You get:
 
 - a to-do list with the article behind each item, sorted by the date it applies from
 - a card with the reporting deadlines (24 hours, 72 hours, 14 days, one month)
+- drafts of the reports themselves, with the field names of the ENISA platform
 - a draft vulnerability disclosure policy
 - a `security.txt` file ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116))
 
