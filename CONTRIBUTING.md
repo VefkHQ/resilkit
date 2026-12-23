@@ -22,6 +22,7 @@ installed, but CI always runs them. Set `CHROME` when it is in an unusual place.
 | --- | --- |
 | `core.js` | the rules, the duties and the two files, without the page |
 | `app.js` | draws the page and holds its texts |
+| `SOURCES.md` | the outside texts behind the page, and when to check them |
 | `test/core.test.mjs` | tests of the rules and the files |
 | `test/page.test.mjs` | tests of the page in a real browser |
 
@@ -30,6 +31,7 @@ installed, but CI always runs them. Set `CHROME` when it is in an unusual place.
 - **Every change to a duty, a date or an explanation of the law needs a link to the
   text of the law** and the article, in the description of the pull request. If the
   source is guidance, say so: it is not binding.
+  If the source or its version is new, update [SOURCES.md](SOURCES.md) too.
 - **English and Turkish change together**, and they say the same thing.
 - **Nothing is sent or stored.** No requests to a server, no cookies, no browser storage.
 - **No packages.** The page has to work when the file is opened from disk.
