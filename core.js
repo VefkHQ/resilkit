@@ -74,7 +74,7 @@
     { id: "components", when: "2027", ref: "Art. 13(5)-(6)",
       question: L("Do you check components made by others, including open source, before you use them, and report the flaws you find in them?", "Başkalarının geliştirdiği bileşenleri (açık kaynak dahil) kullanmadan önce kontrol ediyor, bulduğunuz açıkları geliştiricisine bildiriyor musunuz?"),
       title: L("Check third-party components", "Hazır bileşenleri kontrol edin"),
-      how: L("Before you add a component, check that it is still maintained and has no known flaw that puts your product at risk. If you find a flaw in one, tell its maintainer, fix it in your product, and share your fix with them where appropriate.", "Bir bileşeni eklemeden önce bakımının sürdüğünü ve ürününüzü riske atan bilinen bir açığı olmadığını kontrol edin. Bileşende açık bulursanız geliştiricisine bildirin, kendi ürününüzde kapatın ve uygunsa düzeltmenizi onunla paylaşın.") },
+      how: L("Before you add a component, check that it is still maintained and has no known flaw that puts your product at risk. If you find a flaw in one, tell its maintainer, and fix it in your product. If you wrote a fix for it, share that with them too.", "Bir bileşeni eklemeden önce bakımının sürdüğünü ve ürününüzü riske atan bilinen bir açığı olmadığını kontrol edin. Bileşende açık bulursanız geliştiricisine bildirin ve kendi ürününüzde kapatın. Bunun için bir düzeltme yazdıysanız onu da geliştiricisiyle paylaşın.") },
     { id: "updates", when: "2027", ref: "Art. 13(9), Annex I Part II (2), (7), (8)",
       question: L("Can you deliver security fixes to all users quickly, safely and free of charge?", "Güvenlik düzeltmelerini bütün kullanıcılara hızlı, güvenli ve ücretsiz ulaştırabiliyor musunuz?"),
       title: L("Deliver security updates free of charge", "Güvenlik güncellemelerini ücretsiz verin"),
@@ -110,10 +110,10 @@
 
   const line = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
   // company text goes into Markdown: keep it text, whatever is typed
-  const md = (value) => line(value).replace(/[\\`*_[\]<>|#]/g, "\\$&");
+  const md = (value) => line(value).replace(/[\\`*_[\]<>|#~]/g, "\\$&");
 
   // at the start of a line, "3. Nesil" or "- Acme" would become a list
-  const lineStart = (text) => text.replace(/^(\d+)([.)])(?=\s)/, "$1\\$2").replace(/^[+-](?=\s)/, "\\$&");
+  const lineStart = (text) => text.replace(/^(\d+)([.)])(?=\s|$)/, "$1\\$2").replace(/^[+-](?=\s|$)/, "\\$&");
 
   function https(value) {
     try {

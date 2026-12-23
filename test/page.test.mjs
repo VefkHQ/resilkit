@@ -81,6 +81,13 @@ test("page: software and devices get their own text about products already on sa
     maker(); show(); const software = both(); pick("kind", "device"); show(); const device = both();
     $("form").reset(); show(); return { software, device, open: both() };`);
   const says = { en: [/operating system/, /each unit counts/], tr: [/işletim sistemi/, /her bir ürün ayrı/] };
+  // Art. 69(2): only a substantial modification from this date on; Art. 3(30): also a change of purpose
+  assert.match(out.software.en, /changes what the product is for/);
+  assert.match(out.software.en, /substantial modification from 11 December 2027 on/);
+  assert.match(out.device.en, /substantially modified on or after that date/);
+  assert.match(out.software.tr, /kullanım amacını değiştiriyorsa/);
+  assert.match(out.software.tr, /11 Aralık 2027'den itibaren yapılan önemli bir değişiklikten/);
+  assert.match(out.device.tr, /bu tarihten itibaren önemli ölçüde değiştirilmedikçe/);
   for (const [lang, [software, device]] of Object.entries(says)) {
     assert.match(out.software[lang], software);
     assert.doesNotMatch(out.software[lang], device);
