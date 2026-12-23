@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem / Güvenlik açığı
+    url: https://github.com/VefkHQ/resilkit/security/policy
+    about: Please report it in private, not in an issue. / Lütfen issue açmayın, özel olarak bildirin.
