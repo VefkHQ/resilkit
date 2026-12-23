@@ -79,6 +79,20 @@ test("updates and user information stay available for the longer of the two peri
   }
 });
 
+test("the list says what to do when the product does not comply or the company closes", () => {
+  const find = (id) => DUTIES.find((d) => d.id === id);
+  const design = find("design");
+  assert.equal(design.when, "2027");
+  assert.match(design.ref, /13\(21\)/);
+  assert.match(design.how.en, /know, or have reason to believe, .* act immediately\. Correct it or, where appropriate, .*\(withdrawal\) .*\(recall\)/);
+  assert.match(design.how.tr, /nedeniniz varsa hemen harekete geçin\. Sorunu giderin ya da duruma göre .*\(piyasadan çekme\) .*\(geri çağırma\)/);
+  const support = find("support");
+  assert.equal(support.when, "2027");
+  assert.match(support.ref, /13\(23\)/);
+  assert.match(support.how.en, /closes .*authorities before it closes and, as far as possible, your users/);
+  assert.match(support.how.tr, /kapanmadan önce piyasa gözetimi makamlarına ve mümkün olduğunca kullanıcılarınıza/);
+});
+
 test("every text exists in both languages", () => {
   const texts = [...SOURCES.map((s) => s.name), ...DUTIES.flatMap((d) => [d.question, d.title, d.how]), ...DEADLINES.flatMap((d) => [d.time, d.what])];
   for (const t of texts) assert.ok(t.en && t.tr && t.en !== t.tr);
