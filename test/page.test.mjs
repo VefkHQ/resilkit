@@ -85,3 +85,15 @@ test("page: typed HTML stays text", { skip }, () => {
   assert.equal(out.images, 0);
   assert.ok(out.file.includes("img src=x"));
 });
+
+test("page: the reporting card says when the 24 hours start and what needs no report", { skip }, () => {
+  const out = inPage(`const read = () => [document.documentElement.lang, results.textContent];
+    maker(); show(); const first = read(); $("lang").click();
+    return { text: Object.fromEntries([first, read()]), source: !!results.querySelector('a[href="https://eur-lex.europa.eu/eli/C/2026/6013/oj"]') };`);
+  const says = {
+    en: [/first check makes you reasonably certain/, /Start this check immediately/, /No report is needed for a flaw that nobody has exploited/, /has not been exploited in your product/, /knew about before 11 September 2026/, /even if no flaw was exploited/, /from 11 December 2027 you must fix them/, /tell whoever makes or maintains it/, /not binding/],
+    tr: [/makul ölçüde emin olduğunuz anda/, /Bu kontrole hemen başlayın/, /kimsenin kullanmadığı bir açık için bildirim gerekmez/, /ürününüzde kötüye kullanılamıyorsa ya da kullanılmadıysa/, /11 Eylül 2026'dan önce zaten bildiğiniz/, /hiçbir açık kullanılmamış olsa da/, /11 Aralık 2027'den itibaren piyasaya arz edilen ürünlerde bunları/, /üreten ya da bakımını yapan kişiye/, /bağlayıcı olmayan/],
+  };
+  for (const [lang, texts] of Object.entries(says)) for (const text of texts) assert.match(out.text[lang], text);
+  assert.equal(out.source, true);
+});
