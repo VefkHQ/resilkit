@@ -18,16 +18,22 @@ test("scope: a maker who sells in the EU is in, the other cases are not called i
   assert.equal(scope({}).result, "unclear");
 });
 
-test("the manufacturer list is not shown to a reseller, a non-commercial project or a seller outside the EU", () => {
-  for (const change of [{ role: "reseller" }, { kind: "oss" }, { eu: "no" }]) assert.equal(scope({ ...maker, ...change }).duties, false);
-  for (const change of [{}, { kind: "saas" }, { sector: "yes" }, { eu: "unsure" }]) assert.equal(scope({ ...maker, ...change }).duties, true);
+test("the manufacturer list is not shown to a reseller, a non-commercial project, a browser-only service or a seller outside the EU", () => {
+  for (const change of [{ role: "reseller" }, { kind: "oss" }, { kind: "saas" }, { eu: "no" }, { sector: "yes", role: "reseller" }, { sector: "yes", kind: "oss" }]) assert.equal(scope({ ...maker, ...change }).duties, false);
+  for (const change of [{}, { sector: "yes" }, { eu: "unsure" }]) assert.equal(scope({ ...maker, ...change }).duties, true);
+});
+
+test("scope: the reason fits the answers", () => {
+  assert.match(scope({ ...maker, eu: "unsure" }).reason.en, /find out whether your product is offered in the EU/);
+  assert.match(scope({ ...maker, sector: undefined }).reason.en, /Answer all questions/);
+  assert.match(scope({ ...maker, kind: "saas", role: "reseller" }).reason.en, /only in the browser/);
 });
 
 test("the dates and deadlines of the law are the ones on the page", () => {
   const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
   for (const text of ["11 September 2026", "11 December 2027", "11 Eylül 2026", "11 Aralık 2027"]) assert.ok(app.includes(text), text);
   assert.deepEqual(DEADLINES.map((d) => d.time.en.match(/24 hours|72 hours|14 days|one month|aware/)[0]), ["24 hours", "72 hours", "14 days", "one month", "aware"]);
-  assert.deepEqual(DEADLINES.map((d) => d.time.tr.match(/^24 saat|^72 saat(?= içinde)|14 gün|bir ay|öğren/)[0]), ["24 saat", "72 saat", "14 gün", "bir ay", "öğren"]);
+  assert.deepEqual(DEADLINES.map((d) => d.time.tr.match(/24 saat|72 saat(?= içinde)|14 gün|bir ay|öğren/)[0]), ["24 saat", "72 saat", "14 gün", "bir ay", "öğren"]);
 });
 
 test("checklist: an unanswered question is never shown as done", () => {
@@ -71,6 +77,16 @@ test("typed text cannot add lines, links or HTML to the files", () => {
   assert.doesNotMatch(text, /^# B/m);
   assert.doesNotMatch(text, /(?<!\\)<img|(?<!\\)\[c/);
   assert.deepEqual(problems({ ...details, email: "a@b.co\nContact: x" }), ["email"]);
+});
+
+test("an address with an empty domain part or an invisible character is refused", () => {
+  for (const email of ["a@b.co.", "a@b..co", "a@.b.co", "a@b", "a@b.co\u200b", "\u200ba@b.co"]) assert.deepEqual(problems({ ...details, email }), ["email"], JSON.stringify(email));
+  for (const email of ["a@b.co", "a.b+c@mail.example.com.tr", "güvenlik@örnek.com"]) assert.deepEqual(problems({ ...details, email }), [], email);
+});
+
+test("the policy carries the local date", () => {
+  assert.match(policy(details, new Date(2026, 11, 24, 0, 30)), /Effective date: 2026-12-24/);
+  assert.match(policy(details, new Date(2026, 11, 24, 23, 30)), /Effective date: 2026-12-24/);
 });
 
 test("wrong fields are named", () => {

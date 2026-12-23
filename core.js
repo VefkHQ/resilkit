@@ -13,35 +13,40 @@
   function scope(a) {
     if (a.eu === "no") {
       return { result: "out", duties: false, reason: L(
-        "The CRA covers products made available on the EU market. You said yours is not. This changes when you start selling there.",
-        "Yasa, AB pazarına sunulan ürünleri kapsar. Ürününüzü AB'de sunmadığınızı söylediniz. AB'ye satmaya başlarsanız durum değişir."), ref: "Art. 2(1)" };
+        "The CRA covers products made available on the EU market. You said yours is not. This changes when you start offering it there, even free of charge.",
+        "Yasa, AB pazarına sunulan ürünleri kapsar. Ürününüzü AB'de sunmadığınızı söylediniz. Ücretsiz bile olsa AB'de sunmaya başlarsanız durum değişir."), ref: "Art. 2(1)" };
     }
-    if (a.sector === "yes") {
-      return { result: "unclear", duties: true, reason: L(
-        "Medical devices, vehicles, aviation, marine equipment and defence products mostly have their own EU rules and are excluded. Check which rule covers yours. The list below applies only if the CRA does.",
-        "Tıbbi cihaz, araç, havacılık, gemi donanımı ve savunma ürünlerinin çoğu kendi AB kurallarına tabidir ve bu yasanın dışındadır. Sizinkini hangi kuralın kapsadığını kontrol edin. Aşağıdaki liste yalnızca bu yasa sizi kapsıyorsa geçerlidir."), ref: "Art. 2(2)-(7)" };
+    if (a.kind === "saas") {
+      return { result: "unclear", duties: false, reason: L(
+        "A service used only in the browser is usually not a \"product\" here, so the to-do list is not shown. It is covered when an app or device you offer needs it for even one of its functions, and you developed it or had it developed. In that case, answer again for the app or device. Other rules, such as NIS2, may apply.",
+        "Yalnızca tarayıcıdan kullanılan bir hizmet genelde bu yasadaki \"ürün\" sayılmaz; bu yüzden liste gösterilmiyor. Sunduğunuz bir uygulama ya da cihazın tek bir işlevi bile bu hizmete bağlıysa ve hizmeti siz geliştirdiyseniz ya da geliştirttiyseniz kapsama girer. Bu durumda soruları o uygulama ya da cihaz için yeniden cevaplayın. NIS2 gibi başka kurallar geçerli olabilir."), ref: "Art. 3(1)-(2)" };
     }
     if (a.role === "reseller") {
       return { result: "unclear", duties: false, reason: L(
-        "You sell a product under someone else's brand. The to-do list of this page is for manufacturers, so it is not shown. Importers and distributors have their own duties, for example to check the CE mark and to tell the manufacturer about a vulnerability they learn of. If you put your own name on the product or change it substantially, you count as the manufacturer.",
-        "Başkasının markasını taşıyan bir ürünü satıyorsunuz. Bu sayfadaki liste üreticiler için olduğundan gösterilmiyor. İthalatçı ve dağıtıcıların ayrı yükümlülükleri var; örneğin CE işaretini kontrol etmek ve öğrendikleri bir açığı üreticiye bildirmek. Ürüne kendi adınızı koyar ya da onu önemli ölçüde değiştirirseniz üretici sayılırsınız."), ref: "Art. 19-21" };
+        "You sell a product under someone else's brand. The to-do list of this page is for manufacturers, so it is not shown. Importers and distributors have their own duties from 11 December 2027, for example to check the CE mark and to tell the manufacturer about a vulnerability they learn of. If you put your own name on the product or change it substantially, you count as the manufacturer.",
+        "Başkasının markasını taşıyan bir ürünü satıyorsunuz. Bu sayfadaki liste üreticiler için olduğundan gösterilmiyor. İthalatçı ve dağıtıcıların 11 Aralık 2027'den itibaren ayrı yükümlülükleri var; örneğin CE işaretini kontrol etmek ve öğrendikleri bir açığı üreticiye bildirmek. Ürüne kendi adınızı koyar ya da onu önemli ölçüde değiştirirseniz üretici sayılırsınız."), ref: "Art. 19-21, 71(2)" };
     }
     if (a.kind === "oss") {
       return { result: "unclear", duties: false, reason: L(
-        "Free and open source software that is not part of a commercial activity is generally not covered, so the to-do list is not shown. If you earn money with it, answer again as software. An organisation that supports such a project long term (a steward) has a few lighter duties and is not fined.",
-        "Ticari faaliyetin parçası olmayan özgür ve açık kaynak yazılım genelde kapsam dışıdır; bu yüzden liste gösterilmiyor. Bundan para kazanıyorsanız soruyu yazılım olarak yeniden cevaplayın. Böyle bir projeyi sürekli destekleyen kuruluşun birkaç hafif yükümlülüğü vardır ve ona para cezası kesilmez."), ref: "Art. 3(14), 3(22), 3(48), 24, 64(10)" };
+        "Free and open source software that is not part of a commercial activity is generally not covered, so the to-do list is not shown. If you charge for it, sell a paid edition or make money through it, answer again as software. Donations or optional paid support alone usually do not count. A company or foundation that keeps up such a project for commercial use (a steward) has a few lighter duties from 11 December 2027 and is not fined.",
+        "Ticari faaliyetin parçası olmayan özgür ve açık kaynak yazılım genelde kapsam dışıdır; bu yüzden liste gösterilmiyor. Yazılımı ücretli veriyor, ücretli sürüm satıyor ya da onun üzerinden para kazanıyorsanız soruyu yazılım olarak yeniden cevaplayın. Yalnızca bağış ya da isteğe bağlı ücretli destek genelde sayılmaz. Böyle bir projeyi ticari kullanım için sürekli destekleyen şirket ya da vakfın 11 Aralık 2027'den itibaren birkaç hafif yükümlülüğü vardır ve ona para cezası kesilmez."), ref: "Art. 3(14), 3(22), 3(48), 24, 64(10)" };
     }
-    if (a.kind === "saas") {
+    if (a.sector === "yes") {
       return { result: "unclear", duties: true, reason: L(
-        "A service used only in the browser is usually not a \"product\" here. It is covered when an app or device of yours needs it to work. Other rules, such as NIS2, may apply.",
-        "Yalnızca tarayıcıdan kullanılan bir hizmet genelde bu yasadaki \"ürün\" sayılmaz. Sattığınız bir uygulama ya da cihaz onsuz çalışmıyorsa kapsama girer. NIS2 gibi başka kurallar geçerli olabilir."), ref: "Art. 3(1)-(2)" };
+        "Many medical devices, vehicles, certified aviation products, marine equipment and products made only for defence are excluded. General-purpose products or parts that are also sold to these sectors are usually still covered. Check which rule covers yours. The list below applies only if the CRA does.",
+        "Birçok tıbbi cihaz, araç, sertifikalı havacılık ürünü, gemi donanımı ve yalnızca savunma için üretilen ürün kapsam dışıdır. Bu sektörlere de satılan genel amaçlı ürün ve parçalar ise genelde kapsamdadır. Sizinkini hangi kuralın kapsadığını kontrol edin. Aşağıdaki liste yalnızca bu yasa sizi kapsıyorsa geçerlidir."), ref: "Art. 2(2)-(7)" };
     }
-    if (a.eu !== "yes" || !a.kind || !a.role || !a.sector) {
+    if (!a.eu || !a.kind || !a.role || !a.sector) {
       return { result: "unclear", duties: true, reason: L("Answer all questions of step 1 to see this.", "Bunu görmek için 1. adımdaki bütün soruları cevaplayın."), ref: "" };
     }
+    if (a.eu !== "yes") {
+      return { result: "unclear", duties: true, reason: L(
+        "First find out whether your product is offered in the EU, also through a reseller, an app store or free of charge. If it is, the CRA probably applies, and so does the list below.",
+        "Önce ürününüzün AB'de sunulup sunulmadığını öğrenin; bayi, uygulama mağazası ya da ücretsiz dağıtım da sayılır. Sunuluyorsa yasa ve aşağıdaki liste büyük olasılıkla sizin için geçerlidir."), ref: "Art. 2(1), 3(22)" };
+    }
     return { result: "in", duties: true, reason: L(
-      "You make software or a device under your own name and offer it in the EU. That usually makes you a manufacturer under the CRA, also when your company is outside the EU. A product that never connects to a device or network, not even indirectly, is not covered.",
-      "Kendi adınızla yazılım ya da cihaz üretip AB'de sunuyorsunuz. Şirketiniz AB dışında olsa bile bu genelde sizi yasadaki \"üretici\" yapar. Hiçbir cihaza ya da ağa dolaylı olarak bile bağlanmayan ürün kapsam dışıdır."), ref: "Art. 2(1), 3(13)" };
+      "You make software or a device under your own name and offer it in the EU. That usually makes you a manufacturer under the CRA, also when your company is outside the EU. A product that never connects to a device or network, not even indirectly, is not covered. An authorised representative in the EU is optional. An EU importer must check your documents and CE mark from 11 December 2027.",
+      "Kendi adınızla yazılım ya da cihaz üretip AB'de sunuyorsunuz. Şirketiniz AB dışında olsa bile bu genelde sizi yasadaki \"üretici\" yapar. Hiçbir cihaza ya da ağa dolaylı olarak bile bağlanmayan ürün kapsam dışıdır. AB'de yetkili temsilci atamak isteğe bağlıdır. AB'deki ithalatçı 11 Aralık 2027'den itibaren belgelerinizi ve CE işaretinizi kontrol etmek zorundadır."), ref: "Art. 2(1), 3(13), 18(1), 19(2)" };
   }
 
   /** when: "now" applies since 11 September 2026, "2027" from 11 December 2027, "good" is advice, not law. */
@@ -49,11 +54,15 @@
     { id: "report", when: "now", ref: "Art. 14",
       question: L("Does someone know what to do within 24 hours when a flaw in your product is being used by attackers?", "Ürününüzdeki bir açık saldırganlarca kullanılırsa ilk 24 saatte ne yapacağını bilen biri var mı?"),
       title: L("Prepare for the 24-hour report", "24 saatlik bildirime hazırlanın"),
-      how: L("Name one person and a stand-in. Bookmark ENISA's Single Reporting Platform. Keep the reporting card below where both can find it.", "Bir sorumlu ve bir yedek belirleyin. ENISA'nın bildirim platformunu kaydedin. Aşağıdaki bildirim kartını ikisinin de bulacağı yere koyun.") },
+      how: L("Name one person and a stand-in. Create a personal EU Login account with two-step sign-in for each of them now; ENISA advises registering on its platform only when you need to report. Keep the reporting card below where both can find it.", "Bir sorumlu ve bir yedek belirleyin. Her biri için iki adımlı girişli kişisel bir EU Login hesabını şimdiden açın; ENISA, platforma yalnızca bildirim yapmanız gerektiğinde kaydolmanızı öneriyor. Aşağıdaki bildirim kartını ikisinin de bulacağı yere koyun.") },
+    { id: "design", when: "2027", ref: "Art. 13(1), Annex I Part I",
+      question: L("Is security built into the product: safe default settings, access control, protected data, no known exploitable flaws at release?", "Güvenlik ürünün içinde mi: güvenli varsayılan ayarlar, erişim denetimi, korunan veriler, yayımlarken bilinen ve kullanılabilir açık olmaması?"),
+      title: L("Build the product securely", "Ürünü güvenli tasarlayın"),
+      how: L("Release without known exploitable flaws, with safe default settings, access control and protected data. Your risk assessment decides which points of Annex I Part I apply to you.", "Bilinen ve kullanılabilir açıkla piyasaya çıkmayın; güvenli varsayılan ayarlar, erişim denetimi ve veri koruması sağlayın. Annex I Part I'deki hangi maddelerin sizin için geçerli olduğunu risk değerlendirmeniz belirler.") },
     { id: "contact", when: "2027", ref: "Art. 13(17), Annex I Part II (6)",
       question: L("Is there a public address for security reports that someone reads?", "Güvenlik bildirimleri için herkese açık ve okunan bir adresiniz var mı?"),
       title: L("Publish one contact point for security reports", "Güvenlik bildirimleri için tek bir iletişim noktası yayımlayın"),
-      how: L("Set up an address such as security@ that reaches a person, and put it on your website and in the product documents. A chatbot alone is not enough.", "security@ gibi, gerçek bir kişiye ulaşan bir adres açın; web sitenize ve ürün belgelerine koyun. Yalnızca sohbet robotu yetmez.") },
+      how: L("Set up an address such as security@ that reaches a person, and put it on your website and in the product documents. Offer more than one way to reach you; a chatbot alone is not enough.", "security@ gibi, gerçek bir kişiye ulaşan bir adres açın; web sitenize ve ürün belgelerine koyun. Birden fazla iletişim yolu sunun; yalnızca sohbet robotu yetmez.") },
     { id: "policy", when: "2027", ref: "Art. 13(8), Annex I Part II (5)",
       question: L("Have you published a policy that says how you handle these reports?", "Bu bildirimleri nasıl ele aldığınızı anlatan bir politika yayımladınız mı?"),
       title: L("Publish a disclosure policy and follow it", "Bildirim politikası yayımlayın ve uygulayın"),
@@ -61,11 +70,11 @@
     { id: "sbom", when: "2027", ref: "Annex I Part II (1)",
       question: L("Do you have a machine-readable list of the components in your product (SBOM)?", "Ürününüzdeki hazır bileşenlerin makinece okunan bir listesi (SBOM) var mı?"),
       title: L("Keep a component list (SBOM)", "Bileşen listesi (SBOM) tutun"),
-      how: L("Create it with every release, in SPDX or CycloneDX format, with at least the direct dependencies.", "Her sürümde SPDX ya da CycloneDX biçiminde, en az doğrudan kullanılan bileşenlerle oluşturun.") },
-    { id: "updates", when: "2027", ref: "Annex I Part II (2), (7), (8)",
+      how: L("Create it with every release, in a common machine-readable format (for example SPDX or CycloneDX), with at least the direct dependencies.", "Her sürümde, yaygın ve makinece okunan bir biçimde (örneğin SPDX ya da CycloneDX), en az doğrudan kullanılan bileşenlerle oluşturun.") },
+    { id: "updates", when: "2027", ref: "Art. 13(9), Annex I Part II (2), (7), (8)",
       question: L("Can you deliver security fixes to all users quickly, safely and free of charge?", "Güvenlik düzeltmelerini bütün kullanıcılara hızlı, güvenli ve ücretsiz ulaştırabiliyor musunuz?"),
       title: L("Deliver security updates free of charge", "Güvenlik güncellemelerini ücretsiz verin"),
-      how: L("Have a secure update channel. Where possible, ship security fixes apart from new features. Only for a product made to order for a business can you agree on something else about the price.", "Güvenli bir güncelleme yolu kurun. Mümkünse güvenlik düzeltmesini yeni özelliklerden ayrı yayımlayın. Ücret konusunda yalnızca bir işletmeye özel yapılan üründe farklı anlaşabilirsiniz.") },
+      how: L("Have a secure update channel. Where possible, ship security fixes apart from new features. Keep each update available for at least 10 years. Only for a product made to order for a business can you agree on something else about the price.", "Güvenli bir güncelleme yolu kurun. Mümkünse güvenlik düzeltmesini yeni özelliklerden ayrı yayımlayın. Her güncellemeyi en az 10 yıl erişilebilir tutun. Ücret konusunda yalnızca bir işletmeye özel yapılan üründe farklı anlaşabilirsiniz.") },
     { id: "support", when: "2027", ref: "Art. 13(8), 13(19), Annex II (7)",
       question: L("Have you told users until which date the product gets security updates?", "Ürünün hangi tarihe kadar güvenlik güncellemesi alacağını kullanıcılara söylediniz mi?"),
       title: L("Set and publish the end of support", "Destek bitiş tarihini belirleyip yayımlayın"),
@@ -77,11 +86,11 @@
     { id: "tests", when: "2027", ref: "Annex I Part II (3)",
       question: L("Do you test the security of the product regularly?", "Ürünün güvenliğini düzenli olarak test ediyor musunuz?"),
       title: L("Test security regularly", "Güvenliği düzenli test edin"),
-      how: L("Scan dependencies on every change, and review the product on a fixed schedule.", "Her değişiklikte bileşenleri tarayın, ürünü belirli aralıklarla gözden geçirin.") },
-    { id: "docs", when: "2027", ref: "Art. 13(2)-(4), 13(12)-(13), Annex VII",
+      how: L("For example, scan dependencies on every change and review the product on a fixed schedule.", "Örneğin her değişiklikte bileşenleri tarayın ve ürünü belirli aralıklarla gözden geçirin.") },
+    { id: "docs", when: "2027", ref: "Art. 13(2)-(4), 13(12)-(13), 32, Annex VII",
       question: L("Do you have a written risk assessment and technical file for the product?", "Ürün için yazılı bir risk değerlendirmeniz ve teknik dosyanız var mı?"),
       title: L("Write the risk assessment and technical file", "Risk değerlendirmesi ve teknik dosya hazırlayın"),
-      how: L("This is the largest part: it also leads to the EU declaration of conformity and the CE mark. Start early and get expert help.", "En büyük iş budur; AB uygunluk beyanına ve CE işaretine de temel olur. Erken başlayın ve uzman desteği alın.") },
+      how: L("This is the largest part: it also leads to the EU declaration of conformity and the CE mark. Some product types (Annex III and IV, for example password managers, VPNs and browsers) may need an outside assessment. Start early and get expert help.", "En büyük iş budur; AB uygunluk beyanına ve CE işaretine de temel olur. Bazı ürün türleri (Annex III ve IV; örneğin parola yöneticisi, VPN, tarayıcı) dış değerlendirme gerektirebilir. Erken başlayın ve uzman desteği alın.") },
     { id: "securitytxt", when: "good", ref: "RFC 9116",
       question: L("Does your website have a security.txt file?", "Web sitenizde security.txt dosyası var mı?"),
       title: L("Add a security.txt file", "security.txt dosyası ekleyin"),
@@ -103,7 +112,8 @@
       return null;
     }
   }
-  const email = (value) => (/^[^\s@<>"(),:;[\]\\]+@[^\s@<>"(),:;[\]\\/?#]+\.[^\s@<>"(),:;[\]\\/?#]+$/.test(line(value)) ? line(value) : null);
+  // \p{Cf}: invisible characters that come along when an address is copied
+  const email = (value) => (/^[^\s\p{Cf}@<>"(),:;[\]\\]+@(?:[^\s\p{Cf}@<>"(),:;[\]\\/?#.]+\.)+[^\s\p{Cf}@<>"(),:;[\]\\/?#.]+$/u.test(line(value)) ? line(value) : null);
   const days = (value) => (/^[1-9]\d{0,2}$/.test(line(value)) ? Number(line(value)) : null);
 
   /** The names of the fields that are missing or wrong, for the two files. */
@@ -121,6 +131,9 @@
 
   const date = (d) => d.toISOString().slice(0, 10);
 
+  // the policy carries the date on the calendar of the user, not the UTC date
+  const localDate = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+
   /** RFC 9116 file. Expires in 11 months: the RFC recommends less than a year. */
   function securityTxt(a, now) {
     const expires = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 11, Math.min(now.getUTCDate(), 28)));
@@ -137,7 +150,7 @@
     return `# Vulnerability disclosure policy
 
 Organisation: ${c}
-Effective date: ${date(now)}
+Effective date: ${localDate(now)}
 Version: 1.0
 
 ## 1. Our commitment
@@ -209,8 +222,8 @@ Adapted from the [ENISA CVD policy template](https://www.enisa.europa.eu/sites/d
 
   /** Reporting deadlines of Art. 14, in order. */
   const DEADLINES = [
-    { time: L("within 24 hours", "24 saat içinde"), what: L("Early warning: what happened and, if you know, in which EU countries the product is sold or offered. For an incident, also whether an unlawful or malicious act is suspected", "İlk uyarı: ne oldu ve biliyorsanız ürün hangi AB ülkelerinde sunuluyor. Olayda ayrıca yasa dışı ya da kötü niyetli bir eylemden şüphelenip şüphelenmediğiniz"), ref: "Art. 14(2)(a), 14(4)(a)" },
-    { time: L("within 72 hours", "72 saat içinde"), what: L("Notification: the product, the kind of flaw or incident, what you did and what users can do", "Bildirim: ürün, açığın ya da olayın türü, sizin yaptıklarınız ve kullanıcının yapabilecekleri"), ref: "Art. 14(2)(b), 14(4)(b)" },
+    { time: L("without delay, at the latest within 24 hours", "gecikmeden, en geç 24 saat içinde"), what: L("Early warning: what happened and, if you know, in which EU countries the product is sold or offered. For an incident, also whether an unlawful or malicious act is suspected", "İlk uyarı: ne oldu ve biliyorsanız ürün hangi AB ülkelerinde sunuluyor. Olayda ayrıca yasa dışı ya da kötü niyetli bir eylemden şüphelenip şüphelenmediğiniz"), ref: "Art. 14(2)(a), 14(4)(a)" },
+    { time: L("without delay, at the latest within 72 hours", "gecikmeden, en geç 72 saat içinde"), what: L("Notification: the product, the kind of flaw or incident, what you did and what users can do", "Bildirim: ürün, açığın ya da olayın türü, sizin yaptıklarınız ve kullanıcının yapabilecekleri"), ref: "Art. 14(2)(b), 14(4)(b)" },
     { time: L("within 14 days after a fix or workaround is available", "düzeltme ya da geçici önlem hazır olduktan sonra 14 gün içinde"), what: L("Final report about an exploited vulnerability", "Kullanılan açık için son rapor"), ref: "Art. 14(2)(c)" },
     { time: L("within one month after the 72-hour notification", "72 saatlik bildirimden sonra bir ay içinde"), what: L("Final report about a severe incident", "Ciddi olay için son rapor"), ref: "Art. 14(4)(c)" },
     { time: L("after you become aware", "öğrendikten sonra"), what: L("Tell the affected users and say what they can do", "Etkilenen kullanıcılara haber verin ve ne yapabileceklerini söyleyin"), ref: "Art. 14(8)" },

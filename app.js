@@ -13,14 +13,15 @@
       in: "Probably yes", out: "Probably no", unclear: "It depends",
       now: "Required now (since 11 September 2026)", 2027: "Required from 11 December 2027", good: "Recommended",
       state: { yes: "You have this", no: "To do", unsure: "Find out" },
-      placed: "Products placed on the market before 11 December 2027 only have the reporting duty, unless they are substantially modified later (Art. 69). If you keep selling or changing the product after that date, ask a lawyer which rules apply.",
-      card: "Reporting card", cardIntro: "For a vulnerability that attackers are using, or a severe security incident. The clock starts when you become aware of it.",
-      srp: "Report here: ENISA Single Reporting Platform", small: "Micro and small enterprises are not fined for missing the 24-hour deadline, but the duty to report stays (Art. 64(10)).",
+      placed: "Products first supplied in the EU before 11 December 2027 only have the reporting duty, unless they are substantially modified later (Art. 69). For devices this counts for each unit, not for the model. The reporting duty continues after support ends. If you keep selling or changing the product after that date, ask a lawyer which rules apply.",
+      card: "Reporting card", cardIntro: "For a vulnerability that attackers are using, or a severe incident that affects or could affect the security of your product (for example malicious code in an update). The clock starts when you become aware of it.",
+      srp: "Report here: ENISA Single Reporting Platform", where: "The report goes to one national team (CSIRT), in the country of your main establishment in the EU. If you have none, choose the country of your authorised representative, otherwise of your importer, then of your distributor, then the one with most users (Art. 14(7)).",
+      small: "Micro and small enterprises are not fined for missing the 24-hour deadline (Art. 64(10)), but the duty to report stays. They can still be fined for the later reports or other breaches. Medium-sized companies have no such exception.",
       when: "When", what: "What", files: "Your files", fix: "Fill in or correct these fields to get the policy and security.txt: ",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
       copy: "Copy", copied: "Copied", download: "Download", law: "Law text",
-      footer: "This is a guide, not legal advice. Based on Regulation (EU) 2024/2847, RFC 9116 and ENISA's draft advisory of October 2026. Last checked on 23 December 2026.",
+      footer: "This is a guide, not legal advice. Based on Regulation (EU) 2024/2847, the Commission's guidance C/2026/6013, RFC 9116 and ENISA's draft advisory of October 2026. Last checked on 23 December 2026.",
     },
     tr: {
       other: "English", title: "Şirketiniz AB Siber Dayanıklılık Yasası'na hazır mı?",
@@ -32,14 +33,15 @@
       in: "Büyük olasılıkla evet", out: "Büyük olasılıkla hayır", unclear: "Duruma bağlı",
       now: "Şimdi zorunlu (11 Eylül 2026'dan beri)", 2027: "11 Aralık 2027'den itibaren zorunlu", good: "Önerilir",
       state: { yes: "Hazır", no: "Yapılacak", unsure: "Öğrenin" },
-      placed: "11 Aralık 2027'den önce piyasaya sunulan ürünler için, sonradan önemli ölçüde değiştirilmedikçe yalnızca bildirim yükümlülüğü geçerlidir (Madde 69). Ürünü bu tarihten sonra da satacak ya da değiştirecekseniz hangi kuralların geçerli olduğunu bir hukukçuya sorun.",
-      card: "Bildirim kartı", cardIntro: "Saldırganların kullandığı bir açık ya da ciddi bir güvenlik olayı için. Süre, öğrendiğiniz anda başlar.",
-      srp: "Bildirim yeri: ENISA Tek Bildirim Platformu", small: "Mikro ve küçük işletmelere 24 saatlik süreyi kaçırdıkları için ceza kesilmez, ama bildirme yükümlülüğü sürer (Madde 64(10)).",
+      placed: "AB'de 11 Aralık 2027'den önce piyasaya arz edilen (ilk kez sunulan) ürünler için, sonradan önemli ölçüde değiştirilmedikçe yalnızca bildirim yükümlülüğü geçerlidir (Madde 69). Cihazlarda bu, model için değil her bir ürün için ayrı hesaplanır. Bildirim yükümlülüğü destek bittikten sonra da sürer. Ürünü bu tarihten sonra da satacak ya da değiştirecekseniz hangi kuralların geçerli olduğunu bir hukukçuya sorun.",
+      card: "Bildirim kartı", cardIntro: "Saldırganların kullandığı bir açık ya da ürününüzün güvenliğini etkileyen veya etkileyebilecek ciddi bir olay (örneğin güncellemeye zararlı kod karışması) için. Süre, öğrendiğiniz anda başlar.",
+      srp: "Bildirim yeri: ENISA Tek Bildirim Platformu", where: "Bildirim tek bir ulusal ekibe (CSIRT) gider: AB'deki ana merkezinizin bulunduğu ülkeninkine. AB'de merkeziniz yoksa sırasıyla yetkili temsilcinizin, ithalatçınızın, dağıtıcınızın, o da yoksa en çok kullanıcınızın bulunduğu ülkeyi seçin (Madde 14(7)).",
+      small: "Mikro ve küçük işletmelere 24 saatlik süreyi kaçırdıkları için ceza kesilmez (Madde 64(10)), ama bildirme yükümlülüğü sürer. Sonraki bildirimler ve diğer ihlaller için ceza kesilebilir. Orta ölçekli şirketler için bu istisna yoktur.",
       when: "Ne zaman", what: "Ne", files: "Dosyalarınız", fix: "Politika ve security.txt için şu alanları doldurun ya da düzeltin: ",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
       copy: "Kopyala", copied: "Kopyalandı", download: "İndir", law: "Yasa metni",
-      footer: "Bu bir rehberdir, hukuki danışmanlık değildir. Kaynak: (AB) 2024/2847 sayılı Tüzük, RFC 9116 ve ENISA'nın Ekim 2026 taslak rehberi. Son kontrol: 23 Aralık 2026.",
+      footer: "Bu bir rehberdir, hukuki danışmanlık değildir. Kaynak: (AB) 2024/2847 sayılı Tüzük, Komisyon'un C/2026/6013 sayılı rehberi, RFC 9116 ve ENISA'nın Ekim 2026 taslak rehberi. Son kontrol: 23 Aralık 2026.",
     },
   };
 
@@ -56,7 +58,7 @@
     { id: "sector", q: { en: "Is it a medical, vehicle, aviation, marine or defence product?", tr: "Tıbbi cihaz, araç, havacılık, denizcilik ya da savunma ürünü mü?" }, options: ["yes", "no"] },
   ];
   const FIELDS = [
-    { id: "company", label: { en: "Company name", tr: "Şirket adı" }, auto: "organization" },
+    { id: "company", label: { en: "Company name", tr: "Şirket adı" } },
     { id: "products", label: { en: "Products and versions the policy covers", tr: "Politikanın kapsadığı ürünler ve sürümler" }, hint: "Acme Desktop 3.x, Acme Mobile" },
     { id: "email", label: { en: "Email address for security reports", tr: "Güvenlik bildirimleri için e-posta" }, hint: "security@example.com", type: "email" },
     { id: "site", label: { en: "Website, starting with https://", tr: "Web sitesi, https:// ile" }, hint: "https://example.com", type: "url" },
@@ -96,7 +98,7 @@
   }
 
   function field(f) {
-    const input = el("input", { id: f.id, name: f.id, type: f.type || "text", value: f.value || "", placeholder: f.hint || "", autocomplete: f.auto || "off" });
+    const input = el("input", { id: f.id, name: f.id, type: f.type || "text", value: f.value || "", placeholder: f.hint || "", autocomplete: "off" });
     if (f.days) input.inputMode = "numeric";
     return el("div", { className: "field" }, el("label", { htmlFor: f.id }, f.label[lang]), input);
   }
@@ -164,11 +166,13 @@
       out.push(el("h2", {}, t.card), el("p", {}, t.cardIntro),
         el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, t.when), el("th", { scope: "col" }, t.what))), el("tbody", {}, ...rows)),
         el("p", {}, link("https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp", t.srp), " · ", link(LAW, t.law)),
-        el("p", { className: "note" }, t.small));
+        el("p", {}, t.where), el("p", { className: "note" }, t.small));
     }
     const wrong = problems(a);
+    // step 3 is optional: nothing is marked as wrong before one of its fields is filled in
+    const started = FIELDS.some((f) => !f.days && a[f.id].trim());
     for (const f of FIELDS) {
-      const bad = wrong.includes(f.id);
+      const bad = started && wrong.includes(f.id);
       $(f.id).setAttribute("aria-invalid", String(bad));
       if (bad) $(f.id).setAttribute("aria-describedby", "fix");
       else $(f.id).removeAttribute("aria-describedby");
@@ -176,7 +180,7 @@
     }
     out.push(el("h2", {}, t.files));
     if (wrong.length) {
-      out.push(el("p", { className: "error", id: "fix" }, t.fix + FIELDS.filter((f) => wrong.includes(f.id)).map((f) => f.label[lang]).join("; ")));
+      out.push(el("p", { className: started ? "error" : "hint", id: "fix" }, t.fix + FIELDS.filter((f) => wrong.includes(f.id)).map((f) => f.label[lang]).join("; ")));
     } else {
       const now = new Date();
       out.push(...fileBlock("disclosure-policy.md", t.policy, t.policyHint, policy(a, now)), ...fileBlock("security.txt", "security.txt", t.txtHint, securityTxt(a, now)));
@@ -191,6 +195,11 @@
     drawResults();
     $("results").focus({ preventScroll: true });
     $("results").scrollIntoView();
+  });
+  // a result that no longer matches the answers must not be read, copied or downloaded
+  $("form").addEventListener("input", () => {
+    $("results").hidden = true;
+    shown = false;
   });
   $("lang").addEventListener("click", () => {
     lang = lang === "tr" ? "en" : "tr";
