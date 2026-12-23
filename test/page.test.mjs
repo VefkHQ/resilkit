@@ -138,3 +138,17 @@ test("page: the drafts of the reports are there without step 3, open for printin
   assert.deepEqual([out.printing, out.after, out.images, out.other, out.reseller], [6, 1, 0, 6, 0]);
   assert.ok(out.html.includes("Manufacturer name *: <img src=x>"));
 });
+
+test("page: duties that start later are always open and have no status, whatever the answers are", { skip }, () => {
+  const out = inPage(`const read = () => [...results.querySelectorAll(".later")].map((p) => ({ text: p.textContent, open: !p.closest("details"), status: !!p.closest(".duties") }));
+    maker(); for (const input of document.querySelectorAll('input[value="yes"]')) if (input.name !== "sector") input.click();
+    show(); const first = read(); $("lang").click(); const second = read(); pick("role", "reseller"); show(); return { first, second, reseller: read().length };`);
+  for (const items of [out.first, out.second]) {
+    assert.equal(items.length, 2);
+    assert.ok(items.every((d) => d.open && !d.status));
+    assert.match(items[0].text, /13\(21\)$/);
+    assert.match(items[1].text, /13\(23\)$/);
+  }
+  assert.notEqual(out.first[0].text, out.second[0].text);
+  assert.equal(out.reseller, 0);
+});
