@@ -72,7 +72,7 @@
     { id: "policy", when: "2027", ref: "Art. 13(8), Annex I Part II (5)",
       question: L("Have you published a policy that says how you handle these reports?", "Bu bildirimleri nasıl ele aldığınızı anlatan bir politika yayımladınız mı?"),
       title: L("Publish a disclosure policy and follow it", "Bildirim politikası yayımlayın ve uygulayın"),
-      how: L("Use the draft below. Change every promise you cannot keep before you publish it.", "Aşağıdaki taslağı kullanın. Tutamayacağınız her sözü yayımlamadan önce değiştirin.") },
+      how: L("Use the draft from the last step (Files). Change every promise you cannot keep before you publish it.", "Son adımdaki (Dosyalar) taslağı kullanın. Tutamayacağınız her sözü yayımlamadan önce değiştirin.") },
     { id: "sbom", when: "2027", ref: "Annex I Part II (1)",
       question: L("Do you have a machine-readable list of the components in your product (SBOM)?", "Ürününüzdeki hazır bileşenlerin makinece okunan bir listesi (SBOM) var mı?"),
       title: L("Keep a component list (SBOM)", "Bileşen listesi (SBOM) tutun"),
@@ -108,11 +108,11 @@
     { id: "securitytxt", when: "good", ref: "RFC 9116",
       question: L("Does your website have a security.txt file?", "Web sitenizde security.txt dosyası var mı?"),
       title: L("Add a security.txt file", "security.txt dosyası ekleyin"),
-      how: L("Upload the file below to /.well-known/security.txt. The CRA does not ask for it; ENISA recommends it.", "Aşağıdaki dosyayı /.well-known/security.txt adresine yükleyin. Yasa bunu istemiyor; ENISA öneriyor.") },
+      how: L("Upload the file from the last step (Files) to /.well-known/security.txt. The CRA does not ask for it; ENISA recommends it.", "Son adımdaki (Dosyalar) dosyayı /.well-known/security.txt adresine yükleyin. Yasa bunu istemiyor; ENISA öneriyor.") },
   ];
 
-  /** The duties with the answer to each: "yes", "no" or "unsure" (also when it was not answered). */
-  const checklist = (a) => DUTIES.map((d) => ({ ...d, status: ["yes", "no"].includes(a[d.id]) ? a[d.id] : "unsure" }));
+  /** The duties with the answer to each: "yes", "no", "unsure", or "open" when it was not answered. */
+  const checklist = (a) => DUTIES.map((d) => ({ ...d, status: ["yes", "no", "unsure"].includes(a[d.id]) ? a[d.id] : "open" }));
 
   const line = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
   // company text goes into Markdown: keep it text, whatever is typed
@@ -241,11 +241,11 @@ Adapted from the [ENISA CVD policy template](https://www.enisa.europa.eu/sites/d
 
   /** Reporting deadlines of Art. 14, in order. */
   const DEADLINES = [
-    { time: L("without delay, at the latest within 24 hours", "gecikmeden, en geç 24 saat içinde"), what: L("Early warning: what happened and, if you know, in which EU countries the product is sold or offered. For an incident, also whether an unlawful or malicious act is suspected", "İlk uyarı: ne oldu ve biliyorsanız ürün hangi AB ülkelerinde sunuluyor. Olayda ayrıca yasa dışı ya da kötü niyetli bir eylemden şüphelenip şüphelenmediğiniz"), ref: "Art. 14(2)(a), 14(4)(a)" },
-    { time: L("without delay, at the latest within 72 hours", "gecikmeden, en geç 72 saat içinde"), what: L("Notification: the product, the kind of flaw or incident, what you did and what users can do", "Bildirim: ürün, açığın ya da olayın türü, sizin yaptıklarınız ve kullanıcının yapabilecekleri"), ref: "Art. 14(2)(b), 14(4)(b)" },
-    { time: L("within 14 days after a fix or workaround is available", "düzeltme ya da geçici önlem hazır olduktan sonra 14 gün içinde"), what: L("Final report about an exploited vulnerability", "Kullanılan açık için son rapor"), ref: "Art. 14(2)(c)" },
-    { time: L("within one month after the 72-hour notification", "72 saatlik bildirimden sonra bir ay içinde"), what: L("Final report about a severe incident", "Ciddi olay için son rapor"), ref: "Art. 14(4)(c)" },
-    { time: L("after you become aware", "öğrendikten sonra"), what: L("Tell the affected users and say what they can do", "Etkilenen kullanıcılara haber verin ve ne yapabileceklerini söyleyin"), ref: "Art. 14(8)" },
+    { mark: L("24 h", "24 sa"), time: L("without delay, at the latest within 24 hours", "gecikmeden, en geç 24 saat içinde"), what: L("Early warning: what happened and, if you know, in which EU countries the product is sold or offered. For an incident, also whether an unlawful or malicious act is suspected", "İlk uyarı: ne oldu ve biliyorsanız ürün hangi AB ülkelerinde sunuluyor. Olayda ayrıca yasa dışı ya da kötü niyetli bir eylemden şüphelenip şüphelenmediğiniz"), ref: "Art. 14(2)(a), 14(4)(a)" },
+    { mark: L("72 h", "72 sa"), time: L("without delay, at the latest within 72 hours", "gecikmeden, en geç 72 saat içinde"), what: L("Notification: the product, the kind of flaw or incident, what you did and what users can do", "Bildirim: ürün, açığın ya da olayın türü, sizin yaptıklarınız ve kullanıcının yapabilecekleri"), ref: "Art. 14(2)(b), 14(4)(b)" },
+    { mark: L("14 days", "14 gün"), time: L("within 14 days after a fix or workaround is available", "düzeltme ya da geçici önlem hazır olduktan sonra 14 gün içinde"), what: L("Final report about an exploited vulnerability", "Kullanılan açık için son rapor"), ref: "Art. 14(2)(c)" },
+    { mark: L("1 month", "1 ay"), time: L("within one month after the 72-hour notification", "72 saatlik bildirimden sonra bir ay içinde"), what: L("Final report about a severe incident", "Ciddi olay için son rapor"), ref: "Art. 14(4)(c)" },
+    { mark: L("Notify", "Haber"), time: L("after you become aware", "öğrendikten sonra"), what: L("Tell the affected users and say what they can do", "Etkilenen kullanıcılara haber verin ve ne yapabileceklerini söyleyin"), ref: "Art. 14(8)" },
   ];
 
   globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW, SOURCES };
