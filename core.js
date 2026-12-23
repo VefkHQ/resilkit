@@ -71,14 +71,22 @@
       question: L("Do you have a machine-readable list of the components in your product (SBOM)?", "Ürününüzdeki hazır bileşenlerin makinece okunan bir listesi (SBOM) var mı?"),
       title: L("Keep a component list (SBOM)", "Bileşen listesi (SBOM) tutun"),
       how: L("Create it with every release, in a common machine-readable format (for example SPDX or CycloneDX), with at least the direct dependencies.", "Her sürümde, yaygın ve makinece okunan bir biçimde (örneğin SPDX ya da CycloneDX), en az doğrudan kullanılan bileşenlerle oluşturun.") },
+    { id: "components", when: "2027", ref: "Art. 13(5)-(6)",
+      question: L("Do you check components made by others, including open source, before you use them, and report the flaws you find in them?", "Başkalarının geliştirdiği bileşenleri (açık kaynak dahil) kullanmadan önce kontrol ediyor, bulduğunuz açıkları geliştiricisine bildiriyor musunuz?"),
+      title: L("Check third-party components", "Hazır bileşenleri kontrol edin"),
+      how: L("Before you add a component, check that it is still maintained and has no known flaw that puts your product at risk. If you find a flaw in one, tell its maintainer, fix it in your product, and share your fix with them where appropriate.", "Bir bileşeni eklemeden önce bakımının sürdüğünü ve ürününüzü riske atan bilinen bir açığı olmadığını kontrol edin. Bileşende açık bulursanız geliştiricisine bildirin, kendi ürününüzde kapatın ve uygunsa düzeltmenizi onunla paylaşın.") },
     { id: "updates", when: "2027", ref: "Art. 13(9), Annex I Part II (2), (7), (8)",
       question: L("Can you deliver security fixes to all users quickly, safely and free of charge?", "Güvenlik düzeltmelerini bütün kullanıcılara hızlı, güvenli ve ücretsiz ulaştırabiliyor musunuz?"),
       title: L("Deliver security updates free of charge", "Güvenlik güncellemelerini ücretsiz verin"),
-      how: L("Have a secure update channel. Where possible, ship security fixes apart from new features. Keep each update available for at least 10 years. Only for a product made to order for a business can you agree on something else about the price.", "Güvenli bir güncelleme yolu kurun. Mümkünse güvenlik düzeltmesini yeni özelliklerden ayrı yayımlayın. Her güncellemeyi en az 10 yıl erişilebilir tutun. Ücret konusunda yalnızca bir işletmeye özel yapılan üründe farklı anlaşabilirsiniz.") },
+      how: L("Have a secure update channel. Where possible, ship security fixes apart from new features. Keep each update available for at least 10 years, or for the rest of the support period if that is longer. Only for a product made to order for a business can you agree on something else about the price.", "Güvenli bir güncelleme yolu kurun. Mümkünse güvenlik düzeltmesini yeni özelliklerden ayrı yayımlayın. Her güncellemeyi en az 10 yıl, kalan destek süresi daha uzunsa o süre boyunca erişilebilir tutun. Ücret konusunda yalnızca bir işletmeye özel yapılan üründe farklı anlaşabilirsiniz.") },
     { id: "support", when: "2027", ref: "Art. 13(8), 13(19), Annex II (7)",
       question: L("Have you told users until which date the product gets security updates?", "Ürünün hangi tarihe kadar güvenlik güncellemesi alacağını kullanıcılara söylediniz mi?"),
       title: L("Set and publish the end of support", "Destek bitiş tarihini belirleyip yayımlayın"),
       how: L("It must match how long people are expected to use the product: at least five years, longer if they use it longer, shorter only if they use it for less. Show the month and year at the time of purchase, and write down how you chose them.", "Süre, ürünün beklenen kullanım süresine uymalı: en az beş yıl, daha uzun kullanılacaksa daha uzun, yalnızca daha kısa kullanılacaksa daha kısa. Ay ve yılı satın alma anında gösterin, nasıl seçtiğinizi de yazın.") },
+    { id: "userinfo", when: "2027", ref: "Art. 13(15)-(16), 13(18), Annex II",
+      question: L("Do users get written information on who you are, how to set the product up securely, how to install updates and how to remove their data?", "Kullanıcılara kim olduğunuzu, ürünün nasıl güvenli kurulacağını, güncellemelerin nasıl yükleneceğini ve verilerin nasıl silineceğini yazılı olarak anlatıyor musunuz?"),
+      title: L("Give users the required information", "Kullanıcıya zorunlu bilgileri verin"),
+      how: L("On paper or online, in a language your users understand easily: what identifies the product, your contact details, intended use, known risks, secure setup, how to install updates and turn automatic ones off, and how to remove data at the end. Annex II has the full list. Keep it available for at least 10 years, or for the support period if that is longer.", "Kâğıtta ya da internette, kullanıcının kolayca anlayacağı bir dilde: ürünü tanıtan bilgi, iletişim bilgileriniz, kullanım amacı, bilinen riskler, güvenli kurulum, güncellemelerin nasıl yükleneceği ve otomatik olanların nasıl kapatılacağı, kullanım bitince verilerin nasıl silineceği. Tam liste Annex II'de. Bu bilgileri en az 10 yıl, destek süresi daha uzunsa o süre boyunca erişilebilir tutun.") },
     { id: "advisories", when: "2027", ref: "Annex I Part II (4)",
       question: L("After a fix, do you publish what the flaw was and what users should do?", "Bir açığı kapattıktan sonra ne olduğunu ve kullanıcının ne yapacağını yayımlıyor musunuz?"),
       title: L("Publish an advisory for each fixed flaw", "Kapatılan her açık için duyuru yayımlayın"),
@@ -103,6 +111,9 @@
   const line = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
   // company text goes into Markdown: keep it text, whatever is typed
   const md = (value) => line(value).replace(/[\\`*_[\]<>|#]/g, "\\$&");
+
+  // at the start of a line, "3. Nesil" or "- Acme" would become a list
+  const lineStart = (text) => text.replace(/^(\d+)([.)])(?=\s)/, "$1\\$2").replace(/^[+-](?=\s)/, "\\$&");
 
   function https(value) {
     try {
@@ -147,15 +158,17 @@
   /** Disclosure policy in Markdown, adapted from ENISA's template (CC BY 4.0). In English: reporters come from everywhere. */
   function policy(a, now) {
     const c = md(a.company);
+    const within = (n) => (n === 1 ? "within 1 day" : `within ${n} days`);
+    const every = (n) => (n === 1 ? "every day" : `every ${n} days`);
     return `# Vulnerability disclosure policy
 
-Organisation: ${c}
-Effective date: ${localDate(now)}
-Version: 1.0
+- Organisation: ${c}
+- Effective date: ${localDate(now)}
+- Version: 1.0
 
 ## 1. Our commitment
 
-${c} takes the security of its products seriously. If you find a possible security problem, please tell us. We review every report, work with the reporter where needed, and fix confirmed vulnerabilities as quickly as we can.
+${lineStart(c)} takes the security of its products seriously. If you find a possible security problem, please tell us. We review every report, work with the reporter where needed, and fix confirmed vulnerabilities as quickly as we can.
 
 ## 2. Scope
 
@@ -167,7 +180,7 @@ Not authorised under this policy: testing systems that ${c} does not own or cont
 
 ## 3. How to report
 
-Send an email to ${md(email(a.email))}${a.turkish ? ", in English or Turkish" : ", in English"}.
+Send an email to <${email(a.email)}>${a.turkish ? ", in English or Turkish" : ", in English"}.
 
 Please include:
 
@@ -189,16 +202,16 @@ Send only the personal data that is needed. Please do not send data of other peo
 
 | Step | Our target |
 | --- | --- |
-| We confirm that we received your report | within ${days(a.ackDays)} days |
-| First assessment | within ${days(a.triageDays)} days |
-| Status update | at least every ${days(a.updateDays)} days until the case is closed |
-| Fix or mitigation | within ${days(a.fixDays)} days |
+| We confirm that we received your report | ${within(days(a.ackDays))} |
+| First assessment | ${within(days(a.triageDays))} |
+| Status update | at least ${every(days(a.updateDays))} until the case is closed |
+| Fix or mitigation | ${within(days(a.fixDays))} |
 
 If we need more time, we tell you why and agree on a new date with you.
 
 ## 6. Legal notice
 
-${c} will not take legal action against people who act in good faith and make an effort to follow this policy. We consider research that follows it to be authorised.
+${lineStart(c)} will not take legal action against people who act in good faith and make an effort to follow this policy. We consider research that follows it to be authorised.
 
 This covers only our own systems and our own claims. It does not release anyone from the law or from the rights of third parties.
 

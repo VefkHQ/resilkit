@@ -13,7 +13,16 @@
       in: "Probably yes", out: "Probably no", unclear: "It depends",
       now: "Required now (since 11 September 2026)", 2027: "Required from 11 December 2027", good: "Recommended",
       state: { yes: "You have this", no: "To do", unsure: "Find out" },
-      placed: "Products first supplied in the EU before 11 December 2027 only have the reporting duty, unless they are substantially modified later (Art. 69). For devices this counts for each unit, not for the model. The reporting duty continues after support ends. If you keep selling or changing the product after that date, ask a lawyer which rules apply.",
+      placed: {
+        software: [
+          "Already on sale? A version of your software that was first offered in the EU before 11 December 2027 only has the reporting duty, also when people download it later. Updates do not change this as long as they are not a substantial modification (Art. 69). A version for another operating system counts as its own product.",
+          "An update can be substantial when it brings a risk that your risk assessment did not cover: a new way in, a new kind of attack, an attack that becomes easier, or more damage when one succeeds. An update that only closes a flaw is generally not substantial. A new \"remember me\" login that stores access tokens can be. After a substantial modification the other duties apply to the changed parts, or to the whole product if the change harms its security as a whole.",
+        ],
+        device: [
+          "Already on sale? For devices each unit counts, not the model. Units first supplied in the EU before 11 December 2027 only have the reporting duty, unless they are substantially modified later (Art. 69). Units supplied from that date have all duties, also when the model is older. An older design can stay as it is if your risk assessment shows that it is secure enough; the technical file, the declaration of conformity and the CE mark are still needed.",
+        ],
+      },
+      placedSource: "The reporting duty continues after support ends. The explanation above follows the Commission's guidance, which is not binding. In case of doubt, ask a lawyer.", guidance: "Commission guidance C/2026/6013",
       card: "Reporting card", cardIntro: "For a vulnerability that attackers are using, or a severe incident that affects or could affect the security of your product (for example malicious code in an update). The clock starts when you become aware of it.",
       srp: "Report here: ENISA Single Reporting Platform", where: "The report goes to one national team (CSIRT), in the country of your main establishment in the EU. If you have none, choose the country of your authorised representative, otherwise of your importer, then of your distributor, then the one with most users (Art. 14(7)).",
       small: "Micro and small enterprises are not fined for missing the 24-hour deadline (Art. 64(10)), but the duty to report stays. They can still be fined for the later reports or other breaches. Medium-sized companies have no such exception.",
@@ -33,7 +42,16 @@
       in: "Büyük olasılıkla evet", out: "Büyük olasılıkla hayır", unclear: "Duruma bağlı",
       now: "Şimdi zorunlu (11 Eylül 2026'dan beri)", 2027: "11 Aralık 2027'den itibaren zorunlu", good: "Önerilir",
       state: { yes: "Hazır", no: "Yapılacak", unsure: "Öğrenin" },
-      placed: "AB'de 11 Aralık 2027'den önce piyasaya arz edilen (ilk kez sunulan) ürünler için, sonradan önemli ölçüde değiştirilmedikçe yalnızca bildirim yükümlülüğü geçerlidir (Madde 69). Cihazlarda bu, model için değil her bir ürün için ayrı hesaplanır. Bildirim yükümlülüğü destek bittikten sonra da sürer. Ürünü bu tarihten sonra da satacak ya da değiştirecekseniz hangi kuralların geçerli olduğunu bir hukukçuya sorun.",
+      placed: {
+        software: [
+          "Ürününüz zaten satışta mı? Yazılımınızın AB'de ilk kez 11 Aralık 2027'den önce sunulan sürümü için, sonradan indirilse bile yalnızca bildirim yükümlülüğü geçerlidir. Güncellemeler, önemli değişiklik sayılmadıkça bunu değiştirmez (Madde 69). Başka bir işletim sistemi için çıkan sürüm ayrı bir ürün sayılır.",
+          "Bir güncelleme, risk değerlendirmenizde olmayan bir risk getiriyorsa önemli değişiklik sayılabilir: yeni bir giriş yolu, yeni bir saldırı türü, kolaylaşan bir saldırı ya da başarılı bir saldırıda daha büyük zarar. Yalnızca bir açığı kapatan güncelleme genelde böyle sayılmaz. Erişim anahtarlarını cihazda saklayan yeni bir \"beni hatırla\" girişi ise sayılabilir. Önemli değişiklikten sonra diğer yükümlülükler değişen kısımlar için, değişiklik ürünün genel güvenliğini bozuyorsa ürünün tamamı için geçerli olur.",
+        ],
+        device: [
+          "Ürününüz zaten satışta mı? Cihazlarda model değil, her bir ürün ayrı sayılır. AB'de 11 Aralık 2027'den önce piyasaya arz edilen (ilk kez sunulan) cihazlar için, sonradan önemli ölçüde değiştirilmedikçe yalnızca bildirim yükümlülüğü geçerlidir (Madde 69). Bu tarihten itibaren arz edilenler için, model eski olsa bile bütün yükümlülükler geçerlidir. Risk değerlendirmeniz yeterince güvenli olduğunu gösteriyorsa eski tasarım aynen kalabilir; teknik dosya, uygunluk beyanı ve CE işareti yine gerekir.",
+        ],
+      },
+      placedSource: "Bildirim yükümlülüğü destek bittikten sonra da sürer. Yukarıdaki açıklama Komisyon'un bağlayıcı olmayan rehberine dayanır. Emin olamadığınız durumda bir hukukçuya sorun.", guidance: "Komisyon rehberi C/2026/6013",
       card: "Bildirim kartı", cardIntro: "Saldırganların kullandığı bir açık ya da ürününüzün güvenliğini etkileyen veya etkileyebilecek ciddi bir olay (örneğin güncellemeye zararlı kod karışması) için. Süre, öğrendiğiniz anda başlar.",
       srp: "Bildirim yeri: ENISA Tek Bildirim Platformu", where: "Bildirim tek bir ulusal ekibe (CSIRT) gider: AB'deki ana merkezinizin bulunduğu ülkeninkine. AB'de merkeziniz yoksa sırasıyla yetkili temsilcinizin, ithalatçınızın, dağıtıcınızın, o da yoksa en çok kullanıcınızın bulunduğu ülkeyi seçin (Madde 14(7)).",
       small: "Mikro ve küçük işletmelere 24 saatlik süreyi kaçırdıkları için ceza kesilmez (Madde 64(10)), ama bildirme yükümlülüğü sürer. Sonraki bildirimler ve diğer ihlaller için ceza kesilebilir. Orta ölçekli şirketler için bu istisna yoktur.",
@@ -160,7 +178,11 @@
         const items = list.filter((d) => d.when === when).sort((x, y) => (x.status === "yes") - (y.status === "yes"));
         out.push(el("h2", {}, t[when]), el("ul", { className: "duties" }, ...items.map((d) => el("li", { className: d.status },
           el("span", { className: "state" }, t.state[d.status]), el("h3", { style: "margin:0" }, d.title[lang]), el("p", {}, d.how[lang]), el("small", {}, d.ref)))));
-        if (when === "2027") out.push(el("p", { className: "note" }, t.placed));
+        if (when === "2027") {
+          const kinds = t.placed[a.kind] ? [a.kind] : ["software", "device"];
+          out.push(...kinds.flatMap((kind) => t.placed[kind]).map((text) => el("p", { className: "note placed" }, text)),
+            el("p", { className: "note" }, t.placedSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance)));
+        }
       }
       const rows = DEADLINES.map((d) => el("tr", {}, el("td", {}, d.time[lang]), el("td", {}, d.what[lang], " ", el("small", {}, d.ref))));
       out.push(el("h2", {}, t.card), el("p", {}, t.cardIntro),

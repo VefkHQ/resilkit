@@ -75,6 +75,22 @@ test("page: the other language keeps the answers and the result", { skip }, () =
   assert.deepEqual([out.company, out.eu, out.hidden, out.files], ["Acme", "yes", false, 2]);
 });
 
+test("page: software and devices get their own text about products already on sale", { skip }, () => {
+  const out = inPage(`const read = () => [...results.querySelectorAll(".placed")].map((p) => p.textContent).join(" ");
+    const both = () => { const first = [document.documentElement.lang, read()]; $("lang").click(); const second = [document.documentElement.lang, read()]; return Object.fromEntries([first, second]); };
+    maker(); show(); const software = both(); pick("kind", "device"); show(); const device = both();
+    $("form").reset(); show(); return { software, device, open: both() };`);
+  const says = { en: [/operating system/, /each unit counts/], tr: [/işletim sistemi/, /her bir ürün ayrı/] };
+  for (const [lang, [software, device]] of Object.entries(says)) {
+    assert.match(out.software[lang], software);
+    assert.doesNotMatch(out.software[lang], device);
+    assert.match(out.device[lang], device);
+    assert.doesNotMatch(out.device[lang], software);
+    assert.match(out.open[lang], software);
+    assert.match(out.open[lang], device);
+  }
+});
+
 test("page: step 3 is optional, but a half-filled one is marked", { skip }, () => {
   const out = inPage(`maker(); show(); const empty = marked(); type("company", "Acme"); show(); return { empty, half: marked(), files: files().length };`);
   assert.deepEqual(out, { empty: 0, half: 3, files: 0 });
