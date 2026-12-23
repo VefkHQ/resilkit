@@ -51,6 +51,27 @@ test("only reporting is due now, and security.txt is not called a legal duty", (
   assert.deepEqual(DUTIES.filter((d) => d.when === "good").map((d) => d.id), ["securitytxt"]);
 });
 
+test("the list names third-party components and the information for users", () => {
+  const find = (id) => DUTIES.find((d) => d.id === id);
+  assert.deepEqual([find("components").when, find("components").ref], ["2027", "Art. 13(5)-(6)"]);
+  assert.deepEqual([find("userinfo").when, find("userinfo").ref], ["2027", "Art. 13(15)-(16), 13(18), Annex II"]);
+});
+
+test("sharing a fix for a component is not called optional", () => {
+  const { how } = DUTIES.find((d) => d.id === "components");
+  assert.match(how.en, /If you wrote a fix for it, share that/);
+  assert.match(how.tr, /düzeltme yazdıysanız onu da/);
+  assert.doesNotMatch(how.en + how.tr, /where appropriate|uygunsa/);
+});
+
+test("updates and user information stay available for the longer of the two periods", () => {
+  for (const id of ["updates", "userinfo"]) {
+    const { how } = DUTIES.find((d) => d.id === id);
+    assert.match(how.en, /at least 10 years, or for the (rest of the )?support period if that is longer/);
+    assert.match(how.tr, /en az 10 yıl, (kalan )?destek süresi daha uzunsa/);
+  }
+});
+
 test("every text exists in both languages", () => {
   const texts = [...SOURCES.map((s) => s.name), ...DUTIES.flatMap((d) => [d.question, d.title, d.how]), ...DEADLINES.flatMap((d) => [d.time, d.what])];
   for (const t of texts) assert.ok(t.en && t.tr && t.en !== t.tr);
@@ -75,11 +96,38 @@ test("the policy holds the promises that were typed and names its source", () =>
   assert.doesNotMatch(text, /undefined|null|NaN|\[x/);
 });
 
+test("a target of one day is written in the singular", () => {
+  const ones = { ackDays: "1", triageDays: "1", updateDays: "1", fixDays: "1" };
+  const text = policy({ ...details, ...ones }, NOW);
+  assert.equal(text.match(/within 1 day \|/g).length, 3);
+  assert.match(text, /at least every day until/);
+  assert.doesNotMatch(text, /1 days/);
+  const twos = policy({ ...details, ackDays: "2", triageDays: "2", updateDays: "2", fixDays: "2" }, NOW);
+  assert.equal(twos.match(/within 2 days \|/g).length, 3);
+  assert.match(twos, /at least every 2 days until/);
+});
+
+test("the email address in the policy is right as plain text", () => {
+  for (const email of ["sec_team@example.com", "a*b@example.com", "a`b@example.com"]) {
+    assert.ok(policy({ ...details, email }, NOW).includes(`Send an email to <${email}>, in English.`), email);
+  }
+});
+
+test("a company name that looks like a list item stays text at the start of a line", () => {
+  for (const [company, start] of [["3. Nesil", "3\\. Nesil"], ["3) Nesil", "3\\) Nesil"], ["+ Acme", "\\+ Acme"], ["- Acme", "\\- Acme"], ["Acme 3.0", "Acme 3.0"], ["3.Nesil", "3.Nesil"], ["3.", "3\\."], ["-", "\\-"]]) {
+    const text = policy({ ...details, company }, NOW);
+    assert.ok(text.includes(`\n${start} takes the security`), company);
+    assert.ok(text.includes(`\n${start} will not take legal action`), company);
+    assert.ok(text.includes(`\n- Organisation: ${company}\n- Effective date: `), company);
+  }
+});
+
 test("typed text cannot add lines, links or HTML to the files", () => {
   const evil = { ...details, company: "A\n# B <img src=x> [c](https://x.example)" };
   const text = policy(evil, NOW);
   assert.doesNotMatch(text, /^# B/m);
   assert.doesNotMatch(text, /(?<!\\)<img|(?<!\\)\[c/);
+  assert.doesNotMatch(policy({ ...details, company: "~~~ Acme" }, NOW), /^~~~/m); // would open a code block
   assert.deepEqual(problems({ ...details, email: "a@b.co\nContact: x" }), ["email"]);
 });
 
