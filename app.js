@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW, SOURCES } = globalThis.resilkit;
+  const { scope, checklist, problems, securityTxt, policy, reports, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -29,13 +29,17 @@
         ],
       },
       placedSource: "The reporting duty continues after support ends. The explanation above follows the Commission's guidance, which is not binding. In case of doubt, ask a lawyer.", guidance: "Commission guidance C/2026/6013",
+      later: "If something changes later (from 11 December 2027)",
       card: "Reporting card", cardIntro: "For a vulnerability that attackers are using, or a severe incident that affects or could affect the security of your product (for example malicious code in an update). The clock starts when you become aware of it.",
       srp: "Report here: ENISA Single Reporting Platform", where: "The report goes to one national team (CSIRT), in the country of your main establishment in the EU. If you have none, choose the country of your authorised representative, otherwise of your importer, then of your distributor, then the one with most users (Art. 14(7)).",
       small: "Micro and small enterprises are not fined for missing the 24-hour deadline (Art. 64(10)), but the duty to report stays. They can still be fined for the later reports or other breaches. Medium-sized companies have no such exception.",
       aware: "When are you \"aware\"? Not automatically with the first message from a customer or researcher. It is the moment when a first check makes you reasonably certain that attackers have used the flaw in your product, or that a severe incident has happened. Start this check immediately and do not delay it. Sometimes it is clear from the start; then the 24 hours are already running.",
-      noReport: "No report is needed for a flaw that nobody has exploited as far as you know, or for a flaw in a third-party component that cannot be or has not been exploited in your product, even if attackers use it elsewhere. The same goes for exploitation you already knew about before 11 September 2026. But if you only knew the flaw then and learn later that attackers use it, you must report it. Where no report is needed, you can still report voluntarily (Art. 15). This is about flaws only: a severe incident, such as malicious code in your update, can need a report even if no flaw was exploited (Art. 14(5)).",
+      noReport: "No report is needed for a flaw that nobody has exploited as far as you know, or for a flaw in a third-party component that cannot be or has not been exploited in your product, even if attackers use it elsewhere. The same goes for exploitation you already knew about before 11 September 2026. But if you only knew the flaw then and learn later that attackers use it, you must report it. This is about flaws only: a severe incident, such as malicious code in your update, can need a report even if no flaw was exploited (Art. 14(5)). Where no report is needed, you can still report voluntarily to a national CSIRT or to ENISA (Art. 15), but ENISA's platform did not take such reports yet on 17 November 2026:", voluntaryLink: "questions about the platform, number 27",
       stillFix: "Do not ignore such flaws. For products supplied from 11 December 2027 you must fix them during the support period, and if the flaw is in a component, tell whoever makes or maintains it (Art. 13(6), Annex I Part II (2)). You do not have to tell them if you can confirm that they already know, or if nobody maintains it any more.",
       awareSource: "The explanations of when the clock starts and what needs no report follow the Commission's guidance, which is not binding:", awareLink: "C/2026/6013, points 213-218, 223 and 225",
+      drafts: "Drafts for your reports", draftsHint: "Copy a draft, fill in the parts in [brackets] and paste them into the fields of the ENISA platform. The drafts are in English, like the platform, and use the names of its fields. A * marks what the form requires at that step. The law also asks for the points marked \"where available\" or \"where applicable\", although the form may leave them optional. Nothing is sent from here. Do not wait for missing details: send what you know in time and add to it later. For each case the platform takes the early warning first, then the 72-hour notification, then the final report.",
+      draftsSource: "Fields as published by ENISA on 21 December 2026; the form can change:", draftsLink: "glossary of the platform",
+      draftKind: { vulnerability: "Exploited vulnerability", incident: "Severe incident" }, draftStage: { "24h": "early warning, 24 hours", "72h": "notification, 72 hours", final: "final report" },
       files: "Your files",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
@@ -68,13 +72,17 @@
         ],
       },
       placedSource: "Bildirim yükümlülüğü destek bittikten sonra da sürer. Yukarıdaki açıklama Komisyon'un bağlayıcı olmayan rehberine dayanır. Emin olamadığınız durumda bir hukukçuya sorun.", guidance: "Komisyon rehberi C/2026/6013",
+      later: "Sonradan bir şey değişirse (11 Aralık 2027'den itibaren)",
       card: "Bildirim kartı", cardIntro: "Saldırganların kullandığı bir açık ya da ürününüzün güvenliğini etkileyen veya etkileyebilecek ciddi bir olay (örneğin güncellemeye zararlı kod karışması) için. Süre, öğrendiğiniz anda başlar.",
       srp: "Bildirim yeri: ENISA Tek Bildirim Platformu", where: "Bildirim tek bir ulusal ekibe (CSIRT) gider: AB'deki ana merkezinizin bulunduğu ülkeninkine. AB'de merkeziniz yoksa sırasıyla yetkili temsilcinizin, ithalatçınızın, dağıtıcınızın, o da yoksa en çok kullanıcınızın bulunduğu ülkeyi seçin (Madde 14(7)).",
       small: "Mikro ve küçük işletmelere 24 saatlik süreyi kaçırdıkları için ceza kesilmez (Madde 64(10)), ama bildirme yükümlülüğü sürer. Sonraki bildirimler ve diğer ihlaller için ceza kesilebilir. Orta ölçekli şirketler için bu istisna yoktur.",
       aware: "Ne zaman \"öğrenmiş\" sayılırsınız? Müşteriden ya da araştırmacıdan gelen ilk mesajla kendiliğinden değil. İlk kontrolden sonra, saldırganların ürününüzdeki açığı kullandığından ya da ciddi bir olay yaşandığından makul ölçüde emin olduğunuz anda. Bu kontrole hemen başlayın, geciktirmeyin. Bazen durum baştan bellidir; o zaman 24 saat çoktan işlemeye başlamıştır.",
-      noReport: "Bildiğiniz kadarıyla kimsenin kullanmadığı bir açık için bildirim gerekmez. Hazır bir bileşendeki açık, saldırganlar onu başka yerde kullansa bile, ürününüzde kötüye kullanılamıyorsa ya da kullanılmadıysa yine gerekmez. Kullanıldığını 11 Eylül 2026'dan önce zaten bildiğiniz açıklar için de gerekmez. O tarihte yalnızca açığı biliyor, kullanıldığını sonradan öğreniyorsanız bildirim gerekir. Bildirimin gerekmediği durumlarda isterseniz gönüllü olarak bildirebilirsiniz (Madde 15). Bu yalnızca açıklar içindir: güncellemenize zararlı kod karışması gibi ciddi bir olay, hiçbir açık kullanılmamış olsa da bildirim gerektirebilir (Madde 14(5)).",
+      noReport: "Bildiğiniz kadarıyla kimsenin kullanmadığı bir açık için bildirim gerekmez. Hazır bir bileşendeki açık, saldırganlar onu başka yerde kullansa bile, ürününüzde kötüye kullanılamıyorsa ya da kullanılmadıysa yine gerekmez. Kullanıldığını 11 Eylül 2026'dan önce zaten bildiğiniz açıklar için de gerekmez. O tarihte yalnızca açığı biliyor, kullanıldığını sonradan öğreniyorsanız bildirim gerekir. Bu yalnızca açıklar içindir: güncellemenize zararlı kod karışması gibi ciddi bir olay, hiçbir açık kullanılmamış olsa da bildirim gerektirebilir (Madde 14(5)). Bildirimin gerekmediği durumlarda isterseniz ulusal bir CSIRT'e ya da ENISA'ya gönüllü olarak bildirebilirsiniz (Madde 15), ancak ENISA'nın platformu 17 Kasım 2026'da bu tür bildirimleri henüz almıyordu:", voluntaryLink: "platform hakkında sorular, 27. soru",
       stillFix: "Bu açıkları görmezden gelmeyin. 11 Aralık 2027'den itibaren piyasaya arz edilen ürünlerde bunları destek süresi boyunca kapatmanız zorunludur. Sorun hazır bir bileşenden geliyorsa onu üreten ya da bakımını yapan kişiye de bildirmeniz gerekir (Madde 13(6), Annex I Part II (2)). Açığı zaten bildiklerini doğrulayabiliyorsanız ya da bileşenin bakımını artık kimse yapmıyorsa bu gerekmez.",
       awareSource: "Sürenin ne zaman başladığı ve neyin bildirilmediği, Komisyon'un bağlayıcı olmayan rehberine göre açıklanmıştır:", awareLink: "C/2026/6013, 213-218, 223 ve 225. noktalar",
+      drafts: "Bildirim taslakları", draftsHint: "Bir taslağı kopyalayın, [köşeli parantez] içindeki yerleri doldurun ve ENISA platformundaki alanlara yapıştırın. Taslaklar, platform gibi İngilizcedir ve oradaki alan adlarını kullanır. * işareti, formun o adımda zorunlu tuttuğu alanları gösterir. Yasa, \"where available\" (bilgi varsa) ve \"where applicable\" (geçerliyse) yazan noktaları da ister; form bunları isteğe bağlı bırakmış olabilir. Buradan hiçbir şey gönderilmez. Eksik ayrıntıları beklemeyin: bildiklerinizi süresinde gönderin, sonra tamamlayın. Platform her olay için önce ilk uyarıyı, sonra 72 saatlik bildirimi, en son da son raporu alır.",
+      draftsSource: "Alanlar ENISA'nın 21 Aralık 2026'da yayımladığı hâliyledir; form değişebilir:", draftsLink: "platformun alan sözlüğü",
+      draftKind: { vulnerability: "Kullanılan açık", incident: "Ciddi olay" }, draftStage: { "24h": "ilk uyarı, 24 saat", "72h": "bildirim, 72 saat", final: "son rapor" },
       files: "Dosyalarınız",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
@@ -242,7 +250,7 @@
     }
   }
 
-  function fileBlock(name, title, hint, text) {
+  function textBlock(name, text) {
     const t = T[lang];
     const copy = el("button", { type: "button", className: "plain" }, t.copy);
     const pre = el("pre", { tabIndex: 0 }, text);
@@ -260,8 +268,9 @@
       el("a", { href: url, download: name }).click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
-    return [el("h3", {}, title), el("p", { className: "hint" }, hint), el("div", { className: "actions" }, save, copy), pre];
+    return [el("div", { className: "actions" }, save, copy), pre];
   }
+  const fileBlock = (name, title, hint, text) => [el("h3", {}, title), el("p", { className: "hint" }, hint), ...textBlock(name, text)];
 
   function filesOffer() {
     const t = T[lang];
@@ -289,6 +298,7 @@
           return items.length ? [el("h4", {}, t[when]), rows(items)] : [];
         }));
       if (done.length) out.push(el("details", { className: "more" }, el("summary", {}, t.done(done.length)), rows(done)));
+      out.push(el("h3", { className: "section" }, t.later), ...LATER.map((d) => el("p", { className: "later" }, d.text[lang], " ", refLink(d.ref))));
       out.push(filesOffer());
       const kinds = t.placed[a.kind] ? [a.kind] : ["software", "device"];
       out.push(el("details", { className: "more" }, el("summary", {}, t.placedTitle),
@@ -299,9 +309,12 @@
           el("strong", {}, d.mark[lang]), el("div", {}, el("span", { className: "time" }, d.time[lang]), el("p", {}, d.what[lang]), refLink(d.ref))))),
         el("p", {}, link("https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp", t.srp), " · ", link(LAW, t.law)),
         el("p", {}, t.where),
-        el("details", { className: "more" }, el("summary", {}, t.noReportTitle), el("p", {}, t.noReport), el("p", {}, t.stillFix)),
+        el("details", { className: "more" }, el("summary", {}, t.noReportTitle), el("p", {}, t.noReport, " ", link("https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions", t.voluntaryLink)), el("p", {}, t.stillFix)),
         el("p", { className: "note" }, t.awareSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.awareLink)),
-        el("p", { className: "note" }, t.small));
+        el("p", { className: "note" }, t.small),
+        el("h3", { className: "section" }, t.drafts), el("p", {}, t.draftsHint),
+        ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text))),
+        el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)));
     }
     if (!s.duties) out.push(filesOffer());
     out.push(navRow(...(s.duties ? [button(t.print, () => window.print(), { className: "plain" })] : []),

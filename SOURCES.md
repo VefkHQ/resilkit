@@ -1,0 +1,53 @@
+# Sources
+
+The outside texts that the page depends on. They change, and a wrong text about the
+law is worse than none. Last full check: **23 December 2026**.
+
+## The law and guidance
+
+| Source | Version we used | What depends on it | Look again |
+| --- | --- | --- | --- |
+| [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj), also [as one page](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402847) | Official Journal of 20 November 2024 | every duty, date and article on the page | every 3 months: [corrections and changes](https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32024R2847), under "Modified by" |
+| [Correction of 2 July 2025](https://eur-lex.europa.eu/eli/reg/2024/2847/corrigendum/2025-07-02/oj) | the only correction that changes a text of the page | the sentence about fines for small companies (Art. 64(10)) | together with the law |
+| [Commission guidance C/2026/6013](https://eur-lex.europa.eu/eli/C/2026/6013/oj), not binding | 17 November 2026 | products already on sale, when the 24 hours start, what needs no report, when to tell the maker of a component | every 3 months |
+
+## ENISA and the reporting platform
+
+| Source | Version we used | What depends on it | Look again |
+| --- | --- | --- | --- |
+| [Glossary of the platform](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp/cra-srp-glossary2) | 1.8, 21 December 2026 | the six report drafts: field names, `*` marks and length limits; the date under them (`draftsSource`) | every month |
+| [Questions about the platform](https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions) | 17 November 2026 | no voluntary reports yet (question 27) and the date in that sentence (`noReport`), register only when you need to report (9), English only (24) | every month |
+| [Main page of the platform](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp) | platform version 1.6, 15 December 2026 | the link on the reporting card | every month: it names new versions of the platform |
+| [Advisory on security.txt and disclosure policies](https://www.enisa.europa.eu/sites/default/files/2026-10/Technical%20Advisory%20on%20security.txt%20CVD%20Policies%20and%20Security%20Advisories%20Public%20Consultation.pdf) | draft for consultation, October 2026 | the text of the disclosure policy, and the advice to add `security.txt` | every month, until the final version is out |
+
+## Standards
+
+| Source | Version we used | What depends on it | Look again |
+| --- | --- | --- | --- |
+| [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) | April 2022 | the `security.txt` file | once a year |
+
+## Texts that will become wrong
+
+- **"ENISA's platform did not take such reports yet"** (`noReport` in `app.js`): wrong as
+  soon as the platform takes voluntary reports. ENISA has announced this without a date.
+- **"public consultation draft"** (`policy()` in `core.js`, `README.md`, `SECURITY.md`) and
+  **"draft advisory"** (footer in `app.js`): when ENISA publishes the final version. The
+  link to the PDF changes too.
+- **"The drafts are in English, like the platform"** (`draftsHint` in `app.js`): ENISA is
+  looking into more languages.
+- **The 72-hour counter of the platform** (question 26): not on the page yet, #37 adds it.
+  It shows a due date 48 hours after the early warning; ENISA plans to change this.
+- **Art. 13(4), 31(3) and 32** (`docs` in `core.js`): [Regulation (EU) 2025/327](https://eur-lex.europa.eu/eli/reg/2025/327/oj)
+  changes them from 26 March 2027, for health record systems. The page does not mention
+  these systems.
+
+## How to check
+
+1. Open each link and compare its version or date with the table.
+2. If it changed, read the texts named in the third column again, in English and Turkish.
+3. Correct them, or open an issue. Then change the version here.
+4. After a full check, change the date at the top, and "Last checked" / "Son kontrol" in
+   the footer (`app.js`).
+
+`test/core.test.mjs` fails when the page links to a source that is not listed here,
+or when a date that the page repeats differs. It does not open the links.

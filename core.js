@@ -111,6 +111,12 @@
       how: L("Upload the file from the last step (Files) to /.well-known/security.txt. The CRA does not ask for it; ENISA recommends it.", "Son adımdaki (Dosyalar) dosyayı /.well-known/security.txt adresine yükleyin. Yasa bunu istemiyor; ENISA öneriyor.") },
   ];
 
+  /** Duties that only start when something happens. Nobody can have done them in advance, so they have no question and no status. */
+  const LATER = [
+    { ref: "Art. 13(21)", text: L("From the day the product is on the EU market until support ends: if you know, or have reason to believe, that the product or your processes do not meet Annex I, act immediately. Correct it or, where appropriate, stop it from being supplied further (withdrawal) or get it back from users (recall).", "Ürünün AB pazarına çıktığı günden destek bitene kadar: ürünün ya da süreçlerinizin Annex I'e uymadığını biliyorsanız ya da böyle düşünmek için nedeniniz varsa hemen harekete geçin. Sorunu giderin ya da duruma göre ürünün sunulmasını durdurun (piyasadan çekme) veya ürünü kullanıcılardan geri alın (geri çağırma).") },
+    { ref: "Art. 13(23)", text: L("If your company closes and can therefore no longer meet its duties under this law, tell the market surveillance authorities before it closes and, as far as possible, your users.", "Şirketiniz kapanıyor ve bu yüzden yasadaki yükümlülüklerini artık yerine getiremeyecekse, kapanmadan önce piyasa gözetimi makamlarına ve mümkün olduğunca kullanıcılarınıza haber verin.") },
+  ];
+
   /** The duties with the answer to each: "yes", "no", "unsure", or "open" when it was not answered. */
   const checklist = (a) => DUTIES.map((d) => ({ ...d, status: ["yes", "no", "unsure"].includes(a[d.id]) ? a[d.id] : "open" }));
 
@@ -248,5 +254,64 @@ Adapted from the [ENISA CVD policy template](https://www.enisa.europa.eu/sites/d
     { mark: L("Notify", "Haber"), time: L("after you become aware", "öğrendikten sonra"), what: L("Tell the affected users and say what they can do", "Etkilenen kullanıcılara haber verin ve ne yapabileceklerini söyleyin"), ref: "Art. 14(8)" },
   ];
 
-  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW, SOURCES };
+  // field names and required fields as in version 1.8 of the glossary (21 December 2026)
+  const GLOSSARY = "https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp/cra-srp-glossary2";
+
+  /**
+   * Six drafts for the ENISA platform, as plain text: what Art. 14(2) and 14(4) ask for, under the field names of the form.
+   * They also work when company and product are not filled in.
+   */
+  function reports(a) {
+    const products = line(a.products);
+    // mark: "*" for what the form requires at this step, otherwise when the law asks for it; max: the length the form accepts
+    const field = (name, mark, gap, max) => `${name} ${mark === "*" ? "*" : `(${mark})`}: ${gap}${max ? ` (max. ${max} characters)` : ""}`;
+    const first = (type, event) => [
+      field("Notification type", "*", type),
+      field("Title", "*", "[product, version and problem in one line]", 255),
+      field("Summary", "*", "[what happened, which product and version, the known impact, what users can do now]", 4000),
+      field("Manufacturer name", "*", `${line(a.company) || "[your company]"} (filled in by the platform; only check it)`),
+      field("Product name", "*", products ? `[which one is affected: ${products}]` : "[official name of the product]", 255),
+      field("Product version", "*", "[all affected versions, for example 4.0 to 4.2.1]", 255),
+      field("Member States where product available", "*", "[EU countries where you know the product is available]"),
+      field(`Date and time when you became aware of the ${event}`, "*", "[date, time and time zone]"),
+    ];
+    const measures = [
+      field("Corrective or mitigating measures taken", "where available", "[what you have done so far, with dates]", 2000),
+      field("Corrective or mitigating measures that users can take", "where available", "[steps for users, for example a workaround]", 4000),
+      field("Considered sensitivity of information", "where applicable", "[which detail is sensitive, and what could happen if it becomes known]", 255),
+    ];
+    const lastMeasures = [
+      field("Corrective or mitigating measures taken", "*", "[everything you have done, with dates]", 2000),
+      field("Corrective or mitigating measures that users can take", "*", "[the update to install, and what to do until then]", 4000),
+    ];
+    const in24 = "without delay, at the latest 24 hours after you became aware";
+    const in72 = "without delay, at the latest 72 hours after you became aware";
+    const draft = (kind, stage, title, deadline, ref, fields) => ({
+      kind, stage, name: `${kind}-${stage}.txt`,
+      text: `${title}\nDeadline: ${deadline} (${ref})\n* = the ENISA form requires it at this step. "Where available" and "where applicable" = the law asks for it if you have it or if it applies.\n\n${fields.join("\n\n")}\n`,
+    });
+    return [
+      draft("vulnerability", "24h", "EARLY WARNING: actively exploited vulnerability", in24, "Art. 14(2)(a)", first("Actively Exploited Vulnerability", "Actively Exploited Vulnerability")),
+      draft("vulnerability", "72h", "72-HOUR NOTIFICATION: actively exploited vulnerability", in72, "Art. 14(2)(b)", [
+        field("General information", "*", "[the product; what kind of vulnerability it is; how attackers use it, as far as you know]", 4000), ...measures]),
+      draft("vulnerability", "final", "FINAL REPORT: actively exploited vulnerability", "at the latest 14 days after a fix or workaround is available", "Art. 14(2)(c)", [
+        field("Description of the severity of the vulnerability", "*", "[what the vulnerability is, how severe it is and why]", 4000),
+        field("Description of the impact of the vulnerability", "*", "[affected systems, data and users]", 4000),
+        field("Malicious actor that has exploited/is exploiting the vulnerability", "where available; then the form requires it", "[what you know for certain]", 100),
+        field("Details about the security update/corrective measure available", "*", "[version, what it changes, where users get it]", 2000),
+        field("Date when corrective or mitigating measure has been available", "*", "[date, time and time zone]"), ...lastMeasures]),
+      draft("incident", "24h", "EARLY WARNING: severe incident", in24, "Art. 14(4)(a)", [...first("Severe Incident", "incident"),
+        field("Incident is suspected of unlawful or malicious acts", "*", "[Yes, No or Unknown; if yes, say why]")]),
+      draft("incident", "72h", "72-HOUR NOTIFICATION: severe incident", in72, "Art. 14(4)(b)", [
+        field("General information, about the nature of the incident", "*", "[what happened, and what in the product is affected]", 4000),
+        field("Initial assessment of the incident", "*", "[how severe it looks, who and what is affected; keep confirmed facts apart from open questions]", 4000), ...measures]),
+      draft("incident", "final", "FINAL REPORT: severe incident", "at the latest one month after you sent the 72-hour notification", "Art. 14(4)(c)", [
+        field("Detailed description of the severity of the incident", "*", "[what happened in order, how severe it was and why]", 4000),
+        field("Detailed description of the impact of the incident", "*", "[effect on the product, data, functions and users]", 4000),
+        field("Type of threat or root cause that is likely to have triggered the incident", "*", "[most likely cause; say so if it is not certain]", 255),
+        field("Applied and ongoing mitigation measures", "*", "[what is done, and what is still going on]", 4000), ...lastMeasures]),
+    ];
+  }
+
+  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, reports, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();
