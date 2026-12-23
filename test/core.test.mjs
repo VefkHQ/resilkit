@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES } = globalThis.resilkit;
+const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, SOURCES } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -36,6 +36,10 @@ test("the dates and deadlines of the law are the ones on the page", () => {
   assert.deepEqual(DEADLINES.map((d) => d.time.tr.match(/24 saat|72 saat(?= içinde)|14 gün|bir ay|öğren/)[0]), ["24 saat", "72 saat", "14 gün", "bir ay", "öğren"]);
 });
 
+test("the sources are official texts", () => {
+  for (const { url } of SOURCES) assert.match(url, /^https:\/\/eur-lex\.europa\.eu\/eli\//);
+});
+
 test("checklist: an unanswered question is never shown as done", () => {
   assert.ok(checklist({}).every((d) => d.status === "unsure"));
   const list = checklist({ report: "yes", policy: "no", sbom: "x" });
@@ -48,7 +52,7 @@ test("only reporting is due now, and security.txt is not called a legal duty", (
 });
 
 test("every text exists in both languages", () => {
-  const texts = [...DUTIES.flatMap((d) => [d.question, d.title, d.how]), ...DEADLINES.flatMap((d) => [d.time, d.what])];
+  const texts = [...SOURCES.map((s) => s.name), ...DUTIES.flatMap((d) => [d.question, d.title, d.how]), ...DEADLINES.flatMap((d) => [d.time, d.what])];
   for (const t of texts) assert.ok(t.en && t.tr && t.en !== t.tr);
 });
 
