@@ -28,7 +28,8 @@ function inPage(steps) {
     const show = () => document.querySelector("#form button[type=submit]").click();
     const maker = () => { pick("eu", "yes"); pick("kind", "software"); pick("role", "own"); pick("sector", "no"); };
     const details = () => { type("company", "Acme"); type("products", "Acme 1"); type("email", "security@example.com"); type("site", "https://example.com"); };
-    const files = () => [...results.querySelectorAll("pre")].map((pre) => pre.textContent);
+    const files = () => [...results.querySelectorAll("pre")].filter((pre) => !pre.closest("details")).map((pre) => pre.textContent);
+    const drafts = () => [...results.querySelectorAll("details pre")].map((pre) => pre.textContent);
     const marked = () => document.querySelectorAll('[aria-invalid="true"]').length;`;
   const script = `<script>{ let out; try { ${helpers} out = { value: (() => { ${steps} })() }; } catch (error) { out = { error: String(error) }; }
     document.documentElement.setAttribute("data-out", encodeURIComponent(JSON.stringify(out))); }</script>`;
@@ -124,4 +125,16 @@ test("page: the reporting card says when the 24 hours start and what needs no re
     const at = [aware, deadline, noReport].map((text) => out.text[lang].indexOf(text));
     assert.ok(at[0] >= 0 && at[0] < at[1] && at[1] < at[2], `${lang}: ${at}`);
   }
+});
+
+test("page: the drafts of the reports are there without step 3, open for printing, and keep typed HTML as text", { skip }, () => {
+  const out = inPage(`const open = () => results.querySelectorAll("details[open]").length;
+    maker(); show(); const empty = drafts(); results.querySelector("details").open = true;
+    dispatchEvent(new Event("beforeprint")); const printing = open(); dispatchEvent(new Event("afterprint")); const after = open();
+    type("company", "<img src=x>"); show(); const html = drafts()[0]; $("lang").click();
+    return { empty, printing, after, html, images: document.images.length, other: drafts().length, reseller: (pick("role", "reseller"), show(), drafts().length) };`);
+  assert.equal(out.empty.length, 6);
+  assert.match(out.empty[0], /^EARLY WARNING/);
+  assert.deepEqual([out.printing, out.after, out.images, out.other, out.reseller], [6, 1, 0, 6, 0]);
+  assert.ok(out.html.includes("Manufacturer name *: <img src=x>"));
 });

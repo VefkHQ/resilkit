@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, SOURCES } = globalThis.resilkit;
+const { scope, checklist, problems, securityTxt, policy, reports, DUTIES, DEADLINES, SOURCES } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -159,4 +159,42 @@ test("the page loads nothing from other servers and stores nothing", () => {
   assert.doesNotMatch(read("index.html") + read("style.css"), /(?:src|href)="(?:https?:)?\/\/|url\(|@import/);
   assert.match(read("index.html"), /default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; form-action 'none'/);
   assert.doesNotMatch(read("app.js") + read("core.js"), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|cookie|innerHTML/);
+});
+
+test("each draft names its deadline and every point the law asks for", () => {
+  const points = {
+    "vulnerability-24h": ["24 hours", "Art. 14(2)(a)", "Member States"],
+    "vulnerability-72h": ["72 hours", "Art. 14(2)(b)", "the product", "how attackers use it", "kind of vulnerability", "measures taken (where available)", "users can take (where available)", "sensitivity of information (where applicable)"],
+    "vulnerability-final": ["14 days after a fix or workaround", "Art. 14(2)(c)", "severity", "impact", "Malicious actor that has exploited/is exploiting the vulnerability (where available; then the form requires it)", "security update"],
+    "incident-24h": ["24 hours", "Art. 14(4)(a)", "unlawful or malicious acts *", "Member States"],
+    "incident-72h": ["72 hours", "Art. 14(4)(b)", "nature of the incident", "Initial assessment", "measures taken (where available)", "users can take (where available)", "sensitivity of information (where applicable)"],
+    "incident-final": ["one month after you sent the 72-hour notification", "Art. 14(4)(c)", "severity", "impact", "root cause", "Applied and ongoing mitigation measures"],
+  };
+  const all = reports({});
+  assert.deepEqual(all.map((r) => r.name), Object.keys(points).map((id) => `${id}.txt`));
+  for (const r of all) for (const point of points[`${r.kind}-${r.stage}`]) assert.ok(r.text.includes(point), `${r.name}: ${point}`);
+});
+
+test("the drafts use the company and product when they are filled in, on one line", () => {
+  const [first] = reports({ company: "Acme\nTitle: x", products: "Acme 1, Acme 2" });
+  assert.match(first.text, /^Manufacturer name \*: Acme Title: x \(filled in/m);
+  assert.match(first.text, /which one is affected: Acme 1, Acme 2\]/);
+  for (const r of reports({})) assert.doesNotMatch(r.text, /undefined|null/);
+  assert.match(reports({})[0].text, /\[your company\]/);
+});
+
+test("the drafts mark what the ENISA form requires at each step", () => {
+  // glossary of the platform, version 1.8 of 21 December 2026
+  const first = ["Notification type", "Title", "Summary", "Manufacturer name", "Product name", "Product version", "Member States where product available"];
+  const last = ["Corrective or mitigating measures taken", "Corrective or mitigating measures that users can take"];
+  assert.deepEqual(Object.fromEntries(reports({}).map((r) => [r.name, [...r.text.matchAll(/^(.+) \*: /gm)].map((m) => m[1])])), {
+    "vulnerability-24h.txt": [...first, "Date and time when you became aware of the Actively Exploited Vulnerability"],
+    "vulnerability-72h.txt": ["General information"],
+    "vulnerability-final.txt": ["Description of the severity of the vulnerability", "Description of the impact of the vulnerability", "Details about the security update/corrective measure available", "Date when corrective or mitigating measure has been available", ...last],
+    "incident-24h.txt": [...first, "Date and time when you became aware of the incident", "Incident is suspected of unlawful or malicious acts"],
+    "incident-72h.txt": ["General information, about the nature of the incident", "Initial assessment of the incident"],
+    "incident-final.txt": ["Detailed description of the severity of the incident", "Detailed description of the impact of the incident", "Type of threat or root cause that is likely to have triggered the incident", "Applied and ongoing mitigation measures", ...last],
+  });
+  assert.match(reports({})[0].text, /^Title \*: .*\(max\. 255 characters\)$/m);
+  assert.match(reports({})[0].text, /^Summary \*: .*\(max\. 4000 characters\)$/m);
 });

@@ -45,6 +45,9 @@ button.plain { background: transparent; color: var(--accent); padding: .35rem .8
 .duties p { margin: .2rem 0; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; vertical-align: top; padding: .5rem .8rem .5rem 0; border-top: 1px solid var(--line); }
+details { border-top: 1px solid var(--line); padding: .7rem 0; }
+details[open] summary { margin-bottom: .7rem; }
+summary { cursor: pointer; font-weight: 600; }
 pre { background: var(--panel); border: 1px solid var(--line); border-radius: .5rem; padding: 1rem; overflow: auto; max-height: 22rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .88rem; }
 .actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .actions.print { margin-top: 1rem; }
