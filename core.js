@@ -366,5 +366,60 @@ ${company || "[şirketiniz]"}
     ];
   }
 
-  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  const NOT_YET = `DRAFT, NOT A DECLARATION. Do not sign it or give it to anyone before
+- the conformity assessment is done (Art. 32), and it has shown that the product and your processes meet Annex I
+- the technical file is complete (Art. 31)
+By drawing up the declaration, the manufacturer takes responsibility for the compliance of the product (Art. 28(4)).
+Fill in or remove everything in [brackets], then delete these lines.`;
+
+  /**
+   * The EU declaration of conformity with the points of Annex V, and the simplified one of Annex VI. In English: the wording is that of the law.
+   * The top says that it is not one yet, whatever the answers are.
+   */
+  function declarations(a) {
+    const company = line(a.company) || "[name of the manufacturer]";
+    const product = line(a.products) ? `[the product, or the variants this declaration covers, with type and version: ${line(a.products)}]` : "[name, type and version of the product]";
+    return [
+      { name: "declaration-of-conformity-draft.txt", kind: "full", text: `${NOT_YET}
+
+EU DECLARATION OF CONFORMITY
+Regulation (EU) 2024/2847, Art. 28 and Annex V
+
+1. Product (name, type and anything else that identifies it without doubt): ${product} [for example a model, batch or serial number]
+
+2. Manufacturer or its authorised representative (name and address): ${company}, [postal address]
+
+3. This declaration of conformity is issued under the sole responsibility of the manufacturer. [Annex V writes "provider"; delete this note]
+
+4. Object of the declaration (so that the product can be traced; a photograph may be added where appropriate): [description of the product, with the versions this declaration covers]
+
+5. [Use this point as it is, only if the conformity assessment has shown it, and then delete this note. If it has not, do not draw up this declaration]
+The object of the declaration described above is in conformity with the relevant Union harmonisation legislation: Regulation (EU) 2024/2847 (OJ L, 2024/2847, 20.11.2024). The fulfilment of the applicable essential cybersecurity requirements set out in Annex I to that Regulation has been demonstrated.
+[Every other EU law that asks for a declaration for this product, with its publication reference, for example Directive 2014/53/EU (OJ L 153, 22.5.2014, p. 62) for a device with radio]
+
+6. Harmonised standards, common specifications or cybersecurity certification used, in relation to which conformity is declared: [number, title and date of each one, or "none"]
+
+7. Notified body, where applicable: [name and number], performed [description of the assessment procedure] and issued the certificate [number and date] [remove this point if no notified body was involved]
+
+8. Additional information: [anything else, or "none"]
+
+Signed for and on behalf of: ${company}
+Place and date of issue: [place, date]
+Name, function: [name, function]
+Signature: [signature]
+` },
+      { name: "simplified-declaration-draft.txt", kind: "simple", text: `${NOT_YET}
+It also needs the full declaration to be online already, at the exact address below (Art. 13(20)).
+
+SIMPLIFIED EU DECLARATION OF CONFORMITY
+Regulation (EU) 2024/2847, Art. 13(20) and Annex VI
+
+[Use the next sentence as it is, only if the conformity assessment has shown it, and then delete this note. If it has not, do not draw up this declaration]
+Hereby, ${company} declares that the product with digital elements type ${product} is in compliance with Regulation (EU) 2024/2847 (OJ L, 2024/2847, 20.11.2024, ELI: http://data.europa.eu/eli/reg/2024/2847/oj).
+The full text of the EU declaration of conformity is available at the following internet address: [exact address of the full declaration]
+` },
+    ];
+  }
+
+  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

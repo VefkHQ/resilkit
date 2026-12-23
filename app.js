@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -48,6 +48,10 @@
       noticesSource: "It need not all be public at once: details may be limited to the users concerned, above all in sensitive environments. This follows the Commission's guidance, which is not binding:", noticesLink: "C/2026/6013, points 219-221",
       noticeLang: { en: "Message in English", tr: "Message in Turkish" },
       files: "Your files",
+      declarations: "Later: EU declaration of conformity",
+      declarationsHint: "From 11 December 2027 a product needs this declaration before you put it on the EU market (Art. 13(12)). It comes last, after the conformity assessment and the technical file. So these are only drafts, and they do not show that your product complies.",
+      declarationsKeep: "Give a copy with the product, or the simplified one with the exact internet address of the full one (Art. 13(20)). Update it when needed. Keep it for the authorities for at least 10 years after the product is placed on the market, or for the support period if that is longer (Art. 13(13)). One declaration covers all EU laws that ask for one (Art. 28(3)). The drafts are in English; each EU country decides which languages it requires (Art. 28(2)).",
+      declarationKind: { full: "Draft: full declaration", simple: "Draft: simplified declaration" },
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
       print: "Print or save as PDF", copy: "Copy", copied: "Copied", download: "Download", law: "Law text",
@@ -98,6 +102,10 @@
       noticesSource: "Her şeyin hemen herkese açıklanması gerekmez: ayrıntılar, özellikle hassas ortamlarda, ilgili kullanıcılarla sınırlı tutulabilir. Bu, Komisyon'un bağlayıcı olmayan rehberine dayanır:", noticesLink: "C/2026/6013, 219-221. noktalar",
       noticeLang: { en: "İngilizce mesaj", tr: "Türkçe mesaj" },
       files: "Dosyalarınız",
+      declarations: "Daha sonra: AB uygunluk beyanı",
+      declarationsHint: "11 Aralık 2027'den itibaren bir ürünü AB pazarına sunmadan önce bu beyan gerekir (Madde 13(12)). Beyan en son, uygunluk değerlendirmesinden ve teknik dosyadan sonra hazırlanır. Bu yüzden bunlar yalnızca taslaktır ve ürününüzün yasaya uyduğunu göstermez.",
+      declarationsKeep: "Ürünle birlikte beyanın bir kopyasını ya da tam beyanın internet adresini aynen veren kısa beyanı verin (Madde 13(20)). Gerektiğinde güncelleyin. Yetkililer için, ürün piyasaya arz edildikten sonra en az 10 yıl, destek süresi daha uzunsa o süre boyunca saklayın (Madde 13(13)). Beyan isteyen bütün AB yasaları için tek bir beyan hazırlanır (Madde 28(3)). Taslaklar İngilizcedir; hangi dillerin gerektiğini her AB ülkesi kendisi belirler (Madde 28(2)).",
+      declarationKind: { full: "Taslak: tam beyan", simple: "Taslak: kısa beyan" },
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
       print: "Yazdır ya da PDF olarak kaydet", copy: "Kopyala", copied: "Kopyalandı", download: "İndir", law: "Yasa metni",
@@ -351,7 +359,11 @@
     if (problems(a).length) return $("files").replaceChildren();
     const now = new Date();
     $("files").replaceChildren(heading(t.files),
-      ...fileBlock("disclosure-policy.md", t.policy, t.policyHint, policy(a, now)), ...fileBlock("security.txt", "security.txt", t.txtHint, securityTxt(a, now)));
+      ...fileBlock("disclosure-policy.md", t.policy, t.policyHint, policy(a, now)), ...fileBlock("security.txt", "security.txt", t.txtHint, securityTxt(a, now)),
+      // only the manufacturer draws it up
+      ...(scope(a).duties ? [el("h3", { className: "section" }, t.declarations), el("p", {}, t.declarationsHint),
+        ...declarations(a).map((d) => el("details", { className: "more draft" }, el("summary", {}, t.declarationKind[d.kind]), ...textBlock(d.name, d.text))),
+        el("p", { className: "note" }, t.declarationsKeep)] : []));
   }
 
   function show() {
