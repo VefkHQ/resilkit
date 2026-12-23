@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, reports, DUTIES, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { scope, checklist, problems, securityTxt, policy, reports, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -23,6 +23,7 @@
         ],
       },
       placedSource: "The reporting duty continues after support ends. The explanation above follows the Commission's guidance, which is not binding. In case of doubt, ask a lawyer.", guidance: "Commission guidance C/2026/6013",
+      later: "If something changes later (from 11 December 2027)",
       card: "Reporting card", cardIntro: "For a vulnerability that attackers are using, or a severe incident that affects or could affect the security of your product (for example malicious code in an update). The clock starts when you become aware of it.",
       srp: "Report here: ENISA Single Reporting Platform", where: "The report goes to one national team (CSIRT), in the country of your main establishment in the EU. If you have none, choose the country of your authorised representative, otherwise of your importer, then of your distributor, then the one with most users (Art. 14(7)).",
       small: "Micro and small enterprises are not fined for missing the 24-hour deadline (Art. 64(10)), but the duty to report stays. They can still be fined for the later reports or other breaches. Medium-sized companies have no such exception.",
@@ -59,6 +60,7 @@
         ],
       },
       placedSource: "Bildirim yükümlülüğü destek bittikten sonra da sürer. Yukarıdaki açıklama Komisyon'un bağlayıcı olmayan rehberine dayanır. Emin olamadığınız durumda bir hukukçuya sorun.", guidance: "Komisyon rehberi C/2026/6013",
+      later: "Sonradan bir şey değişirse (11 Aralık 2027'den itibaren)",
       card: "Bildirim kartı", cardIntro: "Saldırganların kullandığı bir açık ya da ürününüzün güvenliğini etkileyen veya etkileyebilecek ciddi bir olay (örneğin güncellemeye zararlı kod karışması) için. Süre, öğrendiğiniz anda başlar.",
       srp: "Bildirim yeri: ENISA Tek Bildirim Platformu", where: "Bildirim tek bir ulusal ekibe (CSIRT) gider: AB'deki ana merkezinizin bulunduğu ülkeninkine. AB'de merkeziniz yoksa sırasıyla yetkili temsilcinizin, ithalatçınızın, dağıtıcınızın, o da yoksa en çok kullanıcınızın bulunduğu ülkeyi seçin (Madde 14(7)).",
       small: "Mikro ve küçük işletmelere 24 saatlik süreyi kaçırdıkları için ceza kesilmez (Madde 64(10)), ama bildirme yükümlülüğü sürer. Sonraki bildirimler ve diğer ihlaller için ceza kesilebilir. Orta ölçekli şirketler için bu istisna yoktur.",
@@ -203,6 +205,7 @@
             el("p", { className: "note" }, t.placedSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance)));
         }
       }
+      out.push(el("h2", {}, t.later), ...LATER.map((d) => el("p", { className: "later" }, d.text[lang], " ", el("small", {}, d.ref))));
       const rows = DEADLINES.map((d) => el("tr", {}, el("td", {}, d.time[lang]), el("td", {}, d.what[lang], " ", el("small", {}, d.ref))));
       out.push(el("h2", {}, t.card), el("p", {}, t.cardIntro), el("p", {}, t.aware),
         el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, t.when), el("th", { scope: "col" }, t.what))), el("tbody", {}, ...rows)),
