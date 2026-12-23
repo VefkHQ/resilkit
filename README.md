@@ -47,6 +47,7 @@ options, use the [disclose.io policymaker](https://policymaker.disclose.io).
 
 ## License
 
-[MIT](LICENSE). The policy text is adapted from ENISA's CVD policy template (public
+[MIT](LICENSE). The font in `fonts/` is [DM Sans](https://github.com/googlefonts/dm-fonts), under the
+[SIL Open Font License](fonts/OFL.txt). The policy text is adapted from ENISA's CVD policy template (public
 consultation draft, October 2026), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

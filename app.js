@@ -4,22 +4,28 @@
 
   const T = {
     en: {
-      other: "Türkçe", title: "Is your company ready for the EU Cyber Resilience Act?",
+      title: "Is your company ready for the EU Cyber Resilience Act?",
       intro: "Answer a few questions. You get a to-do list, a draft disclosure policy and a security.txt file.",
       privacy: "Everything stays in this tab. Nothing is sent or stored, and the answers are gone when you close the page.",
-      step1: "1. Your product", step2: "2. What you already have", step3: "3. For the policy and security.txt",
-      step3hint: "Only needed for the two files. Leave it empty to see just the to-do list.",
+      steps: ["Product", "Current state", "Result", "Files"], step1: "Your product", step2: "What you already have", step3: "For the policy and security.txt",
+      step3hint: "The two files are created as soon as these fields are complete.",
+      stepsLabel: "Steps", next: "Continue", back: "Back", toResult: "See the result", toFiles: "Create the two files", create: "Create the files",
+      unanswered: (n) => `Not answered yet: ${n}. You can still continue; they are listed as "Not answered".`,
+      progress: (n, total, name) => `Step ${n} of ${total} · ${name}`, why: "Why?", tasks: "What is coming up", allDone: "You answered yes to all of these.",
+      optional: "Optional", optionalTitle: "Disclosure policy and security.txt", optionalText: "Turn your contact details into two ready files. You can skip this.",
+      done: (n) => `Done (${n})`, placedTitle: "Already on sale?", noReportTitle: "What needs no report?",
+      errors: { required: "Fill in this field.", email: "Enter an email address, like security@example.com.", url: "Enter an address that starts with https://.", days: "Enter a whole number from 1 to 999." },
       yes: "Yes", no: "No", unsure: "Not sure", show: "Show the result", scopeTitle: "Does the law apply to you?",
       in: "Probably yes", out: "Probably no", unclear: "It depends",
       now: "Required now (since 11 September 2026)", 2027: "Required from 11 December 2027", good: "Recommended",
-      state: { yes: "You have this", no: "To do", unsure: "Find out" },
+      state: { yes: "You have this", no: "To do", unsure: "Find out", open: "Not answered" },
       placed: {
         software: [
-          "Already on sale? A version of your software that was first offered in the EU before 11 December 2027 only has the reporting duty, also when people download it later. Updates do not change this as long as they are not a substantial modification (Art. 69). A version for another operating system counts as its own product.",
+          "A version of your software that was first offered in the EU before 11 December 2027 only has the reporting duty, also when people download it later. Updates do not change this as long as they are not a substantial modification (Art. 69). A version for another operating system counts as its own product.",
           "An update can be substantial when it changes what the product is for, or when it brings a risk that your risk assessment did not cover: a new way in, a new kind of attack, an attack that becomes easier, or more damage when one succeeds. An update that only closes a flaw is generally not substantial. A new \"remember me\" login that stores access tokens can be. After a substantial modification from 11 December 2027 on, the other duties apply to the changed parts, or to the whole product if the change harms its security as a whole.",
         ],
         device: [
-          "Already on sale? For devices each unit counts, not the model. Units first supplied in the EU before 11 December 2027 only have the reporting duty, unless they are substantially modified on or after that date (Art. 69). Units supplied from that date have all duties, also when the model is older. An older design can stay as it is if your risk assessment shows that it is secure enough; the technical file, the declaration of conformity and the CE mark are still needed.",
+          "For devices each unit counts, not the model. Units first supplied in the EU before 11 December 2027 only have the reporting duty, unless they are substantially modified on or after that date (Art. 69). Units supplied from that date have all duties, also when the model is older. An older design can stay as it is if your risk assessment shows that it is secure enough; the technical file, the declaration of conformity and the CE mark are still needed.",
         ],
       },
       placedSource: "The reporting duty continues after support ends. The explanation above follows the Commission's guidance, which is not binding. In case of doubt, ask a lawyer.", guidance: "Commission guidance C/2026/6013",
@@ -30,29 +36,35 @@
       noReport: "No report is needed for a flaw that nobody has exploited as far as you know, or for a flaw in a third-party component that cannot be or has not been exploited in your product, even if attackers use it elsewhere. The same goes for exploitation you already knew about before 11 September 2026. But if you only knew the flaw then and learn later that attackers use it, you must report it. Where no report is needed, you can still report voluntarily (Art. 15). This is about flaws only: a severe incident, such as malicious code in your update, can need a report even if no flaw was exploited (Art. 14(5)).",
       stillFix: "Do not ignore such flaws. For products supplied from 11 December 2027 you must fix them during the support period, and if the flaw is in a component, tell whoever makes or maintains it (Art. 13(6), Annex I Part II (2)). You do not have to tell them if you can confirm that they already know, or if nobody maintains it any more.",
       awareSource: "The explanations of when the clock starts and what needs no report follow the Commission's guidance, which is not binding:", awareLink: "C/2026/6013, points 213-218, 223 and 225",
-      when: "When", what: "What", files: "Your files", fix: "Fill in or correct these fields to get the policy and security.txt: ",
+      files: "Your files",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
       print: "Print or save as PDF", copy: "Copy", copied: "Copied", download: "Download", law: "Law text",
       footer: "This is a guide, not legal advice. Based on Regulation (EU) 2024/2847, the Commission's guidance C/2026/6013, RFC 9116 and ENISA's draft advisory of October 2026. Last checked on 23 December 2026.",
     },
     tr: {
-      other: "English", title: "Şirketiniz AB Siber Dayanıklılık Yasası'na hazır mı?",
+      title: "Şirketiniz AB Siber Dayanıklılık Yasası'na hazır mı?",
       intro: "Birkaç soruyu cevaplayın. Yapılacaklar listesi, bildirim politikası taslağı ve security.txt dosyası alın.",
       privacy: "Her şey bu sekmede kalır. Hiçbir şey gönderilmez ya da saklanmaz; sayfayı kapatınca cevaplar silinir.",
-      step1: "1. Ürününüz", step2: "2. Şu an neler hazır?", step3: "3. Politika ve security.txt için bilgiler",
-      step3hint: "Yalnızca iki dosya için gerekli. Sadece yapılacaklar listesini görmek için boş bırakın.",
+      steps: ["Ürün", "Mevcut durum", "Sonuç", "Dosyalar"], step1: "Ürününüz", step2: "Şu an neler hazır?", step3: "Politika ve security.txt için bilgiler",
+      step3hint: "Bu alanlar tamamlanınca iki dosya oluşturulur.",
+      stepsLabel: "Adımlar", next: "Devam et", back: "Geri", toResult: "Sonucu gör", toFiles: "İki dosyayı oluştur", create: "Dosyaları oluştur",
+      unanswered: (n) => `Henüz cevaplanmayan: ${n}. Devam edebilirsiniz; listede "Cevaplanmadı" görünür.`,
+      progress: (n, total, name) => `Adım ${n}/${total} · ${name}`, why: "Neden?", tasks: "Sırada ne var", allDone: "Bunların hepsine evet dediniz.",
+      optional: "İsteğe bağlı", optionalTitle: "Bildirim politikası ve security.txt", optionalText: "İletişim bilgilerinizden iki hazır dosya oluşturun. Bu adımı atlayabilirsiniz.",
+      done: (n) => `Tamamlanan (${n})`, placedTitle: "Ürününüz zaten satışta mı?", noReportTitle: "Ne için bildirim gerekmez?",
+      errors: { required: "Bu alanı doldurun.", email: "security@example.com gibi bir e-posta adresi yazın.", url: "https:// ile başlayan bir adres yazın.", days: "1 ile 999 arasında bir tam sayı yazın." },
       yes: "Evet", no: "Hayır", unsure: "Emin değilim", show: "Sonucu göster", scopeTitle: "Yasa sizi kapsıyor mu?",
       in: "Büyük olasılıkla evet", out: "Büyük olasılıkla hayır", unclear: "Duruma bağlı",
       now: "Şimdi zorunlu (11 Eylül 2026'dan beri)", 2027: "11 Aralık 2027'den itibaren zorunlu", good: "Önerilir",
-      state: { yes: "Hazır", no: "Yapılacak", unsure: "Öğrenin" },
+      state: { yes: "Hazır", no: "Yapılacak", unsure: "Öğrenin", open: "Cevaplanmadı" },
       placed: {
         software: [
-          "Ürününüz zaten satışta mı? Yazılımınızın AB'de ilk kez 11 Aralık 2027'den önce sunulan sürümü için, sonradan indirilse bile yalnızca bildirim yükümlülüğü geçerlidir. Güncellemeler, önemli değişiklik sayılmadıkça bunu değiştirmez (Madde 69). Başka bir işletim sistemi için çıkan sürüm ayrı bir ürün sayılır.",
+          "Yazılımınızın AB'de ilk kez 11 Aralık 2027'den önce sunulan sürümü için, sonradan indirilse bile yalnızca bildirim yükümlülüğü geçerlidir. Güncellemeler, önemli değişiklik sayılmadıkça bunu değiştirmez (Madde 69). Başka bir işletim sistemi için çıkan sürüm ayrı bir ürün sayılır.",
           "Bir güncelleme, ürünün kullanım amacını değiştiriyorsa ya da risk değerlendirmenizde olmayan bir risk getiriyorsa önemli değişiklik sayılabilir: yeni bir giriş yolu, yeni bir saldırı türü, kolaylaşan bir saldırı ya da başarılı bir saldırıda daha büyük zarar. Yalnızca bir açığı kapatan güncelleme genelde böyle sayılmaz. Erişim anahtarlarını cihazda saklayan yeni bir \"beni hatırla\" girişi ise sayılabilir. 11 Aralık 2027'den itibaren yapılan önemli bir değişiklikten sonra diğer yükümlülükler değişen kısımlar için, değişiklik ürünün genel güvenliğini bozuyorsa ürünün tamamı için geçerli olur.",
         ],
         device: [
-          "Ürününüz zaten satışta mı? Cihazlarda model değil, her bir ürün ayrı sayılır. AB'de 11 Aralık 2027'den önce piyasaya arz edilen (ilk kez sunulan) cihazlar için, bu tarihten itibaren önemli ölçüde değiştirilmedikçe yalnızca bildirim yükümlülüğü geçerlidir (Madde 69). 11 Aralık 2027'den itibaren arz edilenler için, model eski olsa bile bütün yükümlülükler geçerlidir. Risk değerlendirmeniz yeterince güvenli olduğunu gösteriyorsa eski tasarım aynen kalabilir; teknik dosya, uygunluk beyanı ve CE işareti yine gerekir.",
+          "Cihazlarda model değil, her bir ürün ayrı sayılır. AB'de 11 Aralık 2027'den önce piyasaya arz edilen (ilk kez sunulan) cihazlar için, bu tarihten itibaren önemli ölçüde değiştirilmedikçe yalnızca bildirim yükümlülüğü geçerlidir (Madde 69). 11 Aralık 2027'den itibaren arz edilenler için, model eski olsa bile bütün yükümlülükler geçerlidir. Risk değerlendirmeniz yeterince güvenli olduğunu gösteriyorsa eski tasarım aynen kalabilir; teknik dosya, uygunluk beyanı ve CE işareti yine gerekir.",
         ],
       },
       placedSource: "Bildirim yükümlülüğü destek bittikten sonra da sürer. Yukarıdaki açıklama Komisyon'un bağlayıcı olmayan rehberine dayanır. Emin olamadığınız durumda bir hukukçuya sorun.", guidance: "Komisyon rehberi C/2026/6013",
@@ -63,7 +75,7 @@
       noReport: "Bildiğiniz kadarıyla kimsenin kullanmadığı bir açık için bildirim gerekmez. Hazır bir bileşendeki açık, saldırganlar onu başka yerde kullansa bile, ürününüzde kötüye kullanılamıyorsa ya da kullanılmadıysa yine gerekmez. Kullanıldığını 11 Eylül 2026'dan önce zaten bildiğiniz açıklar için de gerekmez. O tarihte yalnızca açığı biliyor, kullanıldığını sonradan öğreniyorsanız bildirim gerekir. Bildirimin gerekmediği durumlarda isterseniz gönüllü olarak bildirebilirsiniz (Madde 15). Bu yalnızca açıklar içindir: güncellemenize zararlı kod karışması gibi ciddi bir olay, hiçbir açık kullanılmamış olsa da bildirim gerektirebilir (Madde 14(5)).",
       stillFix: "Bu açıkları görmezden gelmeyin. 11 Aralık 2027'den itibaren piyasaya arz edilen ürünlerde bunları destek süresi boyunca kapatmanız zorunludur. Sorun hazır bir bileşenden geliyorsa onu üreten ya da bakımını yapan kişiye de bildirmeniz gerekir (Madde 13(6), Annex I Part II (2)). Açığı zaten bildiklerini doğrulayabiliyorsanız ya da bileşenin bakımını artık kimse yapmıyorsa bu gerekmez.",
       awareSource: "Sürenin ne zaman başladığı ve neyin bildirilmediği, Komisyon'un bağlayıcı olmayan rehberine göre açıklanmıştır:", awareLink: "C/2026/6013, 213-218, 223 ve 225. noktalar",
-      when: "Ne zaman", what: "Ne", files: "Dosyalarınız", fix: "Politika ve security.txt için şu alanları doldurun ya da düzeltin: ",
+      files: "Dosyalarınız",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
       print: "Yazdır ya da PDF olarak kaydet", copy: "Kopyala", copied: "Kopyalandı", download: "İndir", law: "Yasa metni",
@@ -97,7 +109,9 @@
 
   const $ = (id) => document.getElementById(id);
   let lang = (navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en";
-  let shown = false;
+  let step = 1;
+  // fields whose error may be shown: left by the user, or checked with the button
+  const touched = new Set();
 
   // everything typed by the user is added as text, never as HTML
   function el(tag, props = {}, ...children) {
@@ -107,18 +121,37 @@
   }
   const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
 
+  // the plain HTML of the Official Journal: the only view of EUR-Lex that jumps to an article
+  const ARTICLES = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402847";
+
+  /** An article reference, linked to the first article or annex it names. */
+  function refLink(ref) {
+    if (ref.startsWith("RFC")) return el("small", {}, link("https://www.rfc-editor.org/rfc/rfc9116", ref));
+    const article = ref.match(/Art\. (\d+)/);
+    const annex = ref.match(/Annex ([IVX]+)/);
+    const anchor = article ? `#art_${article[1]}` : annex ? `#anx_${annex[1]}` : "";
+    return el("small", {}, ref ? link(ARTICLES + anchor, ref) : "");
+  }
+
   function answers() {
     const a = Object.fromEntries(new FormData($("form")));
     a.turkish = a.turkish === "on";
     return a;
   }
 
+  function button(text, onClick, props = {}) {
+    const node = el("button", { type: "button", ...props }, text);
+    if (onClick) node.addEventListener("click", onClick);
+    return node;
+  }
+  const heading = (text) => el("h2", { tabIndex: -1 }, text);
+
   function choice(id, question, options) {
     const t = T[lang];
-    const row = el("div", { className: "options" });
+    const row = el("div", { className: Array.isArray(options[0]) ? "options radios stacked" : "options radios" });
     for (const option of options) {
       const [value, text] = Array.isArray(option) ? [option[0], option[1][lang]] : [option, t[option]];
-      row.append(el("label", {}, el("input", { type: "radio", name: id, value }), text));
+      row.append(el("label", {}, el("input", { type: "radio", name: id, value }), el("span", {}, text)));
     }
     return el("fieldset", {}, el("legend", {}, question[lang]), row);
   }
@@ -126,8 +159,12 @@
   function field(f) {
     const input = el("input", { id: f.id, name: f.id, type: f.type || "text", value: f.value || "", placeholder: f.hint || "", autocomplete: "off" });
     if (f.days) input.inputMode = "numeric";
-    return el("div", { className: "field" }, el("label", { htmlFor: f.id }, f.label[lang]), input);
+    return el("div", { className: "field" }, el("label", { htmlFor: f.id }, f.label[lang]), input,
+      el("p", { className: "error", id: `${f.id}-error`, hidden: true }));
   }
+
+  const panel = (number, ...children) => el("div", { id: `panel${number}`, className: "panel" }, ...children);
+  const navRow = (...children) => el("div", { className: "actions nav-row" }, ...children);
 
   function drawForm() {
     const t = T[lang];
@@ -135,23 +172,73 @@
     document.documentElement.lang = lang;
     for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
     $("footer").append(" ", ...SOURCES.flatMap((s, i) => [i ? " · " : "", link(s.url, s.name[lang])]));
-    $("lang").textContent = t.other;
-    $("lang").lang = lang === "tr" ? "en" : "tr";
+    for (const b of $("lang").children) b.setAttribute("aria-pressed", String(b.value === lang));
+    $("steps").setAttribute("aria-label", t.stepsLabel);
+    $("steps").replaceChildren(el("ol", {}, ...t.steps.map((name, i) =>
+      el("li", {}, button("", () => go(i + 1), { className: "step", id: `step${i + 1}` })))));
+    t.steps.forEach((name, i) => $("steps").querySelectorAll("button")[i].replaceChildren(
+      el("span", { className: "label" }, name), ...(i === 3 ? [el("span", { className: "optional" }, t.optional)] : [])));
     $("form").replaceChildren(
-      el("h2", {}, t.step1), ...STEP1.map((q) => choice(q.id, q.q, q.options)),
-      el("h2", {}, t.step2), ...DUTIES.map((d) => choice(d.id, d.question, YNU)),
-      el("h2", {}, t.step3), el("p", { className: "hint" }, t.step3hint),
-      ...FIELDS.filter((f) => !f.days).map(field),
-      el("div", { className: "days" }, ...FIELDS.filter((f) => f.days).map(field)),
-      el("div", { className: "options" }, el("label", {}, el("input", { type: "checkbox", name: "turkish" }),
-        { en: "We can also read reports in Turkish", tr: "Türkçe bildirimleri de okuyabiliriz" }[lang])),
-      el("p", {}), el("button", { type: "submit" }, t.show));
+      panel(1, heading(t.step1), ...STEP1.map((q) => choice(q.id, q.q, q.options)),
+        el("div", { id: "interim", ariaLive: "polite" }), navRow(el("button", { type: "submit", id: "next" }))),
+      panel(2, heading(t.step2), ...DUTIES.map((d) => choice(d.id, d.question, YNU)),
+        el("p", { className: "hint", id: "unanswered" }),
+        navRow(el("button", { type: "submit" }, t.show), button(t.back, () => go(1), { className: "plain" }))),
+      panel(4, heading(t.step3), el("p", { className: "hint" }, t.step3hint),
+        ...FIELDS.filter((f) => !f.days).map(field),
+        el("div", { className: "days" }, ...FIELDS.filter((f) => f.days).map(field)),
+        el("label", { className: "check" }, el("input", { type: "checkbox", name: "turkish" }),
+          { en: "We can also read reports in Turkish", tr: "Türkçe bildirimleri de okuyabiliriz" }[lang]),
+        navRow(el("button", { type: "submit" }, t.create), button(t.back, () => go(3), { className: "plain" }))));
     if (old) {
       for (const input of $("form").elements) {
         if (input.type === "radio") input.checked = old[input.name] === input.value;
         else if (input.type === "checkbox") input.checked = old[input.name];
         else if (input.name) input.value = old[input.name] ?? "";
       }
+    }
+  }
+
+  /** The decision first. A clear "yes" keeps its reason closed; the other answers need theirs to be read. */
+  function verdict(s, Title = "strong") {
+    const t = T[lang];
+    const reason = [el("p", {}, s.reason[lang], " ", refLink(s.ref))];
+    return el("div", { className: "verdict" }, el("span", { className: "question" }, t.scopeTitle), el(Title, { tabIndex: -1 }, t[s.result]),
+      ...(s.result === "in" ? [el("details", { className: "more" }, el("summary", {}, t.why), ...reason)] : reason));
+  }
+
+  /** The parts that follow every answer: the early verdict, the step buttons and the count of open questions. */
+  function update() {
+    const t = T[lang];
+    const a = answers();
+    const s = scope(a);
+    const complete = STEP1.every((q) => a[q.id]);
+    // drawn only when it changes, so a screen reader does not repeat it
+    const early = complete || !s.duties ? s.reason[lang] : "";
+    if ($("interim").dataset.reason !== early) {
+      $("interim").dataset.reason = early;
+      $("interim").replaceChildren(...(early ? [verdict(s)] : []));
+    }
+    $("next").textContent = s.duties ? t.next : t.toResult;
+    $("step2").disabled = !s.duties;
+    const open = DUTIES.filter((d) => !a[d.id]).length;
+    $("unanswered").textContent = open ? t.unanswered(open) : "";
+    drawErrors(a);
+    if (step === 4) drawFiles(a);
+  }
+
+  function drawErrors(a) {
+    const t = T[lang];
+    const wrong = problems(a);
+    for (const f of FIELDS) {
+      const bad = touched.has(f.id) && wrong.includes(f.id);
+      const message = $(`${f.id}-error`);
+      const kind = f.days ? "days" : !a[f.id].trim() ? "required" : f.type;
+      message.textContent = bad ? t.errors[kind] : "";
+      message.hidden = !bad;
+      $(f.id).setAttribute("aria-invalid", String(bad));
+      if (bad) $(f.id).setAttribute("aria-describedby", message.id);
+      else $(f.id).removeAttribute("aria-describedby");
     }
   }
 
@@ -176,71 +263,147 @@
     return [el("h3", {}, title), el("p", { className: "hint" }, hint), el("div", { className: "actions" }, save, copy), pre];
   }
 
+  function filesOffer() {
+    const t = T[lang];
+    return el("div", { className: "offer" }, el("span", { className: "question" }, t.optional), el("h3", {}, t.optionalTitle),
+      el("p", {}, t.optionalText), button(t.toFiles, () => go(4)));
+  }
+
   function drawResults() {
     const t = T[lang];
     const a = answers();
     const s = scope(a);
-    const out = [el("h2", {}, t.scopeTitle), el("div", { className: "verdict" }, el("strong", {}, t[s.result]), s.reason[lang], " ", el("small", {}, s.ref))];
+    const out = [verdict(s, "h2")];
     if (s.duties) {
-      const print = el("button", { type: "button", className: "plain" }, t.print);
-      print.addEventListener("click", () => window.print());
-      out.push(el("div", { className: "actions print" }, print));
       const list = checklist(a);
-      for (const when of ["now", "2027", "good"]) {
-        const items = list.filter((d) => d.when === when).sort((x, y) => (x.status === "yes") - (y.status === "yes"));
-        out.push(el("h2", {}, t[when]), el("ul", { className: "duties" }, ...items.map((d) => el("li", { className: d.status },
-          el("span", { className: "state" }, t.state[d.status]), el("h3", { style: "margin:0" }, d.title[lang]), el("p", {}, d.how[lang]), el("small", {}, d.ref)))));
-        if (when === "2027") {
-          const kinds = t.placed[a.kind] ? [a.kind] : ["software", "device"];
-          out.push(...kinds.flatMap((kind) => t.placed[kind]).map((text) => el("p", { className: "note placed" }, text)),
-            el("p", { className: "note" }, t.placedSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance)));
-        }
-      }
-      const rows = DEADLINES.map((d) => el("tr", {}, el("td", {}, d.time[lang]), el("td", {}, d.what[lang], " ", el("small", {}, d.ref))));
-      out.push(el("h2", {}, t.card), el("p", {}, t.cardIntro), el("p", {}, t.aware),
-        el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, t.when), el("th", { scope: "col" }, t.what))), el("tbody", {}, ...rows)),
+      const open = list.filter((d) => d.status !== "yes");
+      const done = list.filter((d) => d.status === "yes");
+      const rows = (items) => el("ul", { className: "duties" }, ...items.map((d) => el("li", { className: d.status },
+        el("details", {},
+          el("summary", {}, el("span", { className: "state" }, t.state[d.status]), el("span", { className: "name" }, d.title[lang])),
+          el("p", {}, d.how[lang]), refLink(d.ref)))));
+      // one group for each date, in the order the duties apply
+      out.push(el("h3", { className: "section" }, t.tasks), ...(open.length ? [] : [el("p", {}, t.allDone)]),
+        ...["now", "2027", "good"].flatMap((when) => {
+          const items = open.filter((d) => d.when === when);
+          return items.length ? [el("h4", {}, t[when]), rows(items)] : [];
+        }));
+      if (done.length) out.push(el("details", { className: "more" }, el("summary", {}, t.done(done.length)), rows(done)));
+      out.push(filesOffer());
+      const kinds = t.placed[a.kind] ? [a.kind] : ["software", "device"];
+      out.push(el("details", { className: "more" }, el("summary", {}, t.placedTitle),
+        ...kinds.flatMap((kind) => t.placed[kind]).map((text) => el("p", { className: "placed" }, text)),
+        el("p", { className: "note" }, t.placedSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance))));
+      out.push(el("h3", { className: "section" }, t.card), el("p", {}, t.cardIntro), el("p", {}, t.aware),
+        el("ol", { className: "timeline" }, ...DEADLINES.map((d) => el("li", {},
+          el("strong", {}, d.mark[lang]), el("div", {}, el("span", { className: "time" }, d.time[lang]), el("p", {}, d.what[lang]), refLink(d.ref))))),
         el("p", {}, link("https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp", t.srp), " · ", link(LAW, t.law)),
-        el("p", {}, t.where), el("p", {}, t.noReport), el("p", {}, t.stillFix),
+        el("p", {}, t.where),
+        el("details", { className: "more" }, el("summary", {}, t.noReportTitle), el("p", {}, t.noReport), el("p", {}, t.stillFix)),
         el("p", { className: "note" }, t.awareSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.awareLink)),
         el("p", { className: "note" }, t.small));
     }
-    const wrong = problems(a);
-    // step 3 is optional: nothing is marked as wrong before one of its fields is filled in
-    const started = FIELDS.some((f) => !f.days && a[f.id].trim());
-    for (const f of FIELDS) {
-      const bad = started && wrong.includes(f.id);
-      $(f.id).setAttribute("aria-invalid", String(bad));
-      if (bad) $(f.id).setAttribute("aria-describedby", "fix");
-      else $(f.id).removeAttribute("aria-describedby");
-      $(f.id).parentElement.classList.toggle("wrong", bad);
-    }
-    out.push(el("h2", {}, t.files));
-    if (wrong.length) {
-      out.push(el("p", { className: started ? "error" : "hint", id: "fix" }, t.fix + FIELDS.filter((f) => wrong.includes(f.id)).map((f) => f.label[lang]).join("; ")));
-    } else {
-      const now = new Date();
-      out.push(...fileBlock("disclosure-policy.md", t.policy, t.policyHint, policy(a, now)), ...fileBlock("security.txt", "security.txt", t.txtHint, securityTxt(a, now)));
-    }
+    if (!s.duties) out.push(filesOffer());
+    out.push(navRow(...(s.duties ? [button(t.print, () => window.print(), { className: "plain" })] : []),
+      button(t.back, () => go(s.duties ? 2 : 1), { className: "plain" })));
     $("results").replaceChildren(...out);
-    $("results").hidden = false;
-    shown = true;
+  }
+
+  // drawn again on every change, so the files never differ from the answers
+  function drawFiles(a) {
+    const t = T[lang];
+    if (problems(a).length) return $("files").replaceChildren();
+    const now = new Date();
+    $("files").replaceChildren(heading(t.files),
+      ...fileBlock("disclosure-policy.md", t.policy, t.policyHint, policy(a, now)), ...fileBlock("security.txt", "security.txt", t.txtHint, securityTxt(a, now)));
+  }
+
+  function show() {
+    const t = T[lang];
+    for (const n of [1, 2, 4]) $(`panel${n}`).hidden = n !== step;
+    $("results").hidden = step !== 3;
+    $("files").hidden = step !== 4;
+    $("progress").textContent = t.progress(step, t.steps.length, t.steps[step - 1]);
+    t.steps.forEach((_, i) => {
+      if (i + 1 === step) $(`step${i + 1}`).setAttribute("aria-current", "step");
+      else $(`step${i + 1}`).removeAttribute("aria-current");
+    });
+    if (step === 3) drawResults();
+    update();
+  }
+
+  /** Opens a step. The browser's Back button returns to the one before, with the answers kept. */
+  function go(next, remember = true) {
+    const target = next === 2 && !scope(answers()).duties ? 3 : next;
+    if (remember && target !== step) history.pushState({ step: target }, "");
+    step = target;
+    show();
+    scrollTo(0, 0);
+    (step === 3 ? $("results") : $(`panel${step}`)).querySelector("h2").focus({ preventScroll: true });
   }
 
   $("form").addEventListener("submit", (event) => {
     event.preventDefault();
-    drawResults();
-    $("results").focus({ preventScroll: true });
-    $("results").scrollIntoView();
+    if (step === 1) return go(2);
+    if (step === 2) return go(3);
+    for (const f of FIELDS) touched.add(f.id);
+    update();
+    const invalid = $("form").querySelector('[aria-invalid="true"]');
+    if (invalid) return invalid.focus();
+    $("files").querySelector("h2").focus();
   });
-  // a result that no longer matches the answers must not be read, copied or downloaded
-  $("form").addEventListener("input", () => {
-    $("results").hidden = true;
-    shown = false;
+  $("form").addEventListener("input", update);
+  $("form").addEventListener("change", (event) => {
+    const { id, value } = event.target;
+    if (FIELDS.some((f) => f.id === id) && value.trim()) {
+      touched.add(id);
+      drawErrors(answers());
+    }
   });
-  $("lang").addEventListener("click", () => {
-    lang = lang === "tr" ? "en" : "tr";
+  addEventListener("popstate", (event) => go(event.state?.step || 1, false));
+  // closed rows would be missing on paper
+  let closed = [];
+  addEventListener("beforeprint", () => {
+    closed = [...document.querySelectorAll("details:not([open])")];
+    for (const d of closed) d.open = true;
+  });
+  addEventListener("afterprint", () => {
+    for (const d of closed) d.open = false;
+  });
+
+  // <details> cannot animate its height in every browser, so the click is taken over here
+  const moving = new Map();
+  document.addEventListener("click", (event) => {
+    const summary = event.target.closest("summary");
+    if (!summary || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    const d = summary.parentElement;
+    const from = d.offsetHeight;
+    const running = moving.get(d);
+    const opening = running ? !running.opening : !d.open;
+    running?.animation.cancel();
+    d.open = true;
+    const style = getComputedStyle(d);
+    const closedHeight = summary.getBoundingClientRect().bottom - d.getBoundingClientRect().top + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth);
+    const to = opening ? d.offsetHeight : closedHeight;
+    d.classList.toggle("closing", !opening);
+    const animation = d.animate({ height: [`${from}px`, `${to}px`], overflow: ["hidden", "hidden"] }, { duration: 150, easing: "ease-out" });
+    moving.set(d, { animation, opening });
+    animation.onfinish = () => {
+      d.open = opening;
+      d.classList.remove("closing");
+      moving.delete(d);
+    };
+  });
+
+  $("lang").addEventListener("click", (event) => {
+    const chosen = event.target.closest("button")?.value;
+    if (!chosen || chosen === lang) return;
+    lang = chosen;
     drawForm();
-    if (shown) drawResults();
+    show();
   });
+  history.replaceState({ step }, "");
   drawForm();
+  show();
 })();

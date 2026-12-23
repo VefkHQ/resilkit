@@ -8,6 +8,9 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import "../build.mjs";
+import "../core.js";
+
+const DUTIES = globalThis.resilkit.DUTIES.length;
 
 const chrome = [
   process.env.CHROME,
@@ -25,10 +28,12 @@ function inPage(steps) {
     const results = $("results");
     const pick = (name, value) => document.querySelector('input[name="' + name + '"][value="' + value + '"]').click();
     const type = (id, text) => { $(id).value = text; $(id).dispatchEvent(new Event("input", { bubbles: true })); };
-    const show = () => document.querySelector("#form button[type=submit]").click();
+    const step = (n) => $("step" + n).click();
+    const show = () => step(3);
+    const otherLang = () => document.querySelector('#lang [aria-pressed="false"]').click();
     const maker = () => { pick("eu", "yes"); pick("kind", "software"); pick("role", "own"); pick("sector", "no"); };
     const details = () => { type("company", "Acme"); type("products", "Acme 1"); type("email", "security@example.com"); type("site", "https://example.com"); };
-    const files = () => [...results.querySelectorAll("pre")].map((pre) => pre.textContent);
+    const files = () => [...$("files").querySelectorAll("pre")].map((pre) => pre.textContent);
     const marked = () => document.querySelectorAll('[aria-invalid="true"]').length;`;
   const script = `<script>{ let out; try { ${helpers} out = { value: (() => { ${steps} })() }; } catch (error) { out = { error: String(error) }; }
     document.documentElement.setAttribute("data-out", encodeURIComponent(JSON.stringify(out))); }</script>`;
@@ -48,7 +53,7 @@ function inPage(steps) {
 }
 
 test("page: a maker gets the list and both files", { skip }, () => {
-  const out = inPage(`maker(); details(); show(); return { hidden: results.hidden, duties: results.querySelectorAll(".duties li").length, files: files() };`);
+  const out = inPage(`maker(); show(); const hidden = results.hidden; const duties = results.querySelectorAll(".duties li").length; details(); step(4); return { hidden, duties, files: files() };`);
   assert.equal(out.hidden, false);
   assert.ok(out.duties > 0);
   assert.equal(out.files.length, 2);
@@ -60,24 +65,35 @@ test("page: a reseller does not get the list of the manufacturer", { skip }, () 
   assert.equal(inPage(`maker(); pick("role", "reseller"); show(); return results.querySelectorAll(".duties li").length;`), 0);
 });
 
-test("page: a changed answer hides the old result, also after a change of language", { skip }, () => {
-  const out = inPage(`maker(); details(); show(); type("company", "Other"); const changed = results.hidden; $("lang").click();
-    const translated = results.hidden; show(); return { changed, translated, file: files()[0] };`);
-  assert.equal(out.changed, true);
-  assert.equal(out.translated, true);
-  assert.match(out.file, /Organisation: Other/);
+test("page: the files follow every change of the fields", { skip }, () => {
+  const out = inPage(`maker(); details(); step(4); type("company", "Other"); const changed = files()[0];
+    type("email", "nope"); return { changed, gone: files().length };`);
+  assert.match(out.changed, /Organisation: Other/);
+  assert.equal(out.gone, 0);
 });
 
-test("page: the other language keeps the answers and the result", { skip }, () => {
-  const out = inPage(`maker(); details(); show(); const before = document.documentElement.lang; $("lang").click();
-    return { before, after: document.documentElement.lang, company: $("company").value, eu: document.querySelector('[name="eu"]:checked').value, hidden: results.hidden, files: files().length };`);
+test("page: the other language keeps the step, the answers and the files", { skip }, () => {
+  const out = inPage(`maker(); details(); step(4); const before = document.documentElement.lang; otherLang();
+    return { before, after: document.documentElement.lang, company: $("company").value, eu: document.querySelector('[name="eu"]:checked').value, hidden: $("files").hidden, files: files().length };`);
   assert.deepEqual([out.before, out.after].sort(), ["en", "tr"]);
   assert.deepEqual([out.company, out.eu, out.hidden, out.files], ["Acme", "yes", false, 2]);
 });
 
+test("page: a product outside the list skips the second step", { skip }, () => {
+  const out = inPage(`pick("kind", "saas"); const early = !!$("interim").querySelector(".verdict"); const disabled = $("step2").disabled;
+    $("next").click(); return { early, disabled, result: results.hidden };`);
+  assert.deepEqual(out, { early: true, disabled: true, result: false });
+});
+
+test("page: finished duties are grouped, unanswered ones are told apart", { skip }, () => {
+  const out = inPage(`maker(); pick("report", "yes"); pick("design", "unsure"); show();
+    return { done: results.querySelectorAll(".more .duties li.yes").length, unsure: results.querySelectorAll("li.unsure").length, open: results.querySelectorAll("li.open").length };`);
+  assert.deepEqual(out, { done: 1, unsure: 1, open: DUTIES - 2 });
+});
+
 test("page: software and devices get their own text about products already on sale", { skip }, () => {
   const out = inPage(`const read = () => [...results.querySelectorAll(".placed")].map((p) => p.textContent).join(" ");
-    const both = () => { const first = [document.documentElement.lang, read()]; $("lang").click(); const second = [document.documentElement.lang, read()]; return Object.fromEntries([first, second]); };
+    const both = () => { const first = [document.documentElement.lang, read()]; otherLang(); const second = [document.documentElement.lang, read()]; return Object.fromEntries([first, second]); };
     maker(); show(); const software = both(); pick("kind", "device"); show(); const device = both();
     $("form").reset(); show(); return { software, device, open: both() };`);
   const says = { en: [/operating system/, /each unit counts/], tr: [/işletim sistemi/, /her bir ürün ayrı/] };
@@ -98,20 +114,21 @@ test("page: software and devices get their own text about products already on sa
   }
 });
 
-test("page: step 3 is optional, but a half-filled one is marked", { skip }, () => {
-  const out = inPage(`maker(); show(); const empty = marked(); type("company", "Acme"); show(); return { empty, half: marked(), files: files().length };`);
-  assert.deepEqual(out, { empty: 0, half: 3, files: 0 });
+test("page: a field is only marked after the button, and the first one gets the focus", { skip }, () => {
+  const out = inPage(`maker(); step(4); type("company", "Acme"); const before = marked();
+    document.querySelector("#panel4 button[type=submit]").click(); return { before, after: marked(), focus: document.activeElement.id, files: files().length };`);
+  assert.deepEqual(out, { before: 0, after: 3, focus: "products", files: 0 });
 });
 
 test("page: typed HTML stays text", { skip }, () => {
-  const out = inPage(`maker(); details(); type("company", "<img src=x onerror=alert(1)>"); show(); return { images: document.images.length, file: files()[0] };`);
+  const out = inPage(`maker(); details(); type("company", "<img src=x onerror=alert(1)>"); step(4); return { images: document.images.length, file: files()[0] };`);
   assert.equal(out.images, 0);
   assert.ok(out.file.includes("img src=x"));
 });
 
 test("page: the reporting card says when the 24 hours start and what needs no report", { skip }, () => {
   const out = inPage(`const read = () => [document.documentElement.lang, results.textContent];
-    maker(); show(); const first = read(); $("lang").click();
+    maker(); show(); const first = read(); otherLang();
     return { text: Object.fromEntries([first, read()]), source: !!results.querySelector('a[href="https://eur-lex.europa.eu/eli/C/2026/6013/oj"]') };`);
   const says = {
     en: [/first check makes you reasonably certain/, /Start this check immediately/, /No report is needed for a flaw that nobody has exploited/, /has not been exploited in your product/, /knew about before 11 September 2026/, /learn later that attackers use it, you must report it/, /even if no flaw was exploited/, /from 11 December 2027 you must fix them/, /tell whoever makes or maintains it/, /confirm that they already know, or if nobody maintains it/, /not binding/],
@@ -124,4 +141,23 @@ test("page: the reporting card says when the 24 hours start and what needs no re
     const at = [aware, deadline, noReport].map((text) => out.text[lang].indexOf(text));
     assert.ok(at[0] >= 0 && at[0] < at[1] && at[1] < at[2], `${lang}: ${at}`);
   }
+});
+
+test("page: the header marks the language in use", { skip }, () => {
+  const out = inPage(`const read = () => [document.documentElement.lang, document.querySelector('#lang [aria-pressed="true"]').value];
+    const first = read(); otherLang(); return [first, read()];`);
+  for (const [page, marked] of out) assert.equal(marked, page);
+  assert.notEqual(out[0][0], out[1][0]);
+});
+
+test("page: the built file carries its font", () => {
+  const page = readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8");
+  assert.equal(page.match(/url\("data:font\/woff2;base64,/g).length, 2);
+  assert.doesNotMatch(page, /url\("fonts\//);
+});
+
+test("page: the second step comes back with its answers when the product is covered again", { skip }, () => {
+  const out = inPage(`maker(); pick("report", "yes"); pick("role", "reseller"); const reseller = $("step2").disabled; pick("role", "own");
+    return { live: $("interim").ariaLive, reseller, maker: $("step2").disabled, answer: document.querySelector('[name="report"]:checked')?.value };`);
+  assert.deepEqual(out, { live: "polite", reseller: true, maker: false, answer: "yes" });
 });
