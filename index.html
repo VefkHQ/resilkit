@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- nothing on this page may contact a server -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>CRA Ready</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>CRA Ready</strong>
+  <button type="button" id="lang" class="plain"></button>
+</header>
+<main>
+  <h1 id="title"></h1>
+  <p id="intro"></p>
+  <p class="note" id="privacy"></p>
+  <form id="form" novalidate></form>
+  <section id="results" hidden tabindex="-1"></section>
+</main>
+<footer id="footer"></footer>
+<noscript>This page needs JavaScript. It runs only in your browser.</noscript>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

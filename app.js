@@ -1,0 +1,201 @@
+(() => {
+  "use strict";
+  const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW } = globalThis.CraReady;
+
+  const T = {
+    en: {
+      other: "Türkçe", title: "Is your company ready for the EU Cyber Resilience Act?",
+      intro: "Answer a few questions. You get a to-do list, a draft disclosure policy and a security.txt file.",
+      privacy: "Everything stays in this tab. Nothing is sent or stored, and the answers are gone when you close the page.",
+      step1: "1. Your product", step2: "2. What you already have", step3: "3. For the policy and security.txt",
+      step3hint: "Only needed for the two files. Leave it empty to see just the to-do list.",
+      yes: "Yes", no: "No", unsure: "Not sure", show: "Show the result", scopeTitle: "Does the law apply to you?",
+      in: "Probably yes", out: "Probably no", unclear: "It depends",
+      now: "Required now (since 11 September 2026)", 2027: "Required from 11 December 2027", good: "Recommended",
+      state: { yes: "You have this", no: "To do", unsure: "Find out" },
+      placed: "Products placed on the market before 11 December 2027 only have the reporting duty, unless they are substantially modified later (Art. 69). If you keep selling or changing the product after that date, ask a lawyer which rules apply.",
+      card: "Reporting card", cardIntro: "For a vulnerability that attackers are using, or a severe security incident. The clock starts when you become aware of it.",
+      srp: "Report here: ENISA Single Reporting Platform", small: "Micro and small enterprises are not fined for missing the 24-hour deadline, but the duty to report stays (Art. 64(10)).",
+      when: "When", what: "What", files: "Your files", fix: "Fill in or correct these fields to get the policy and security.txt: ",
+      policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
+      txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
+      copy: "Copy", copied: "Copied", download: "Download", law: "Law text",
+      footer: "This is a guide, not legal advice. Based on Regulation (EU) 2024/2847, RFC 9116 and ENISA's draft advisory of October 2026. Last checked on 23 December 2026.",
+    },
+    tr: {
+      other: "English", title: "Şirketiniz AB Siber Dayanıklılık Yasası'na hazır mı?",
+      intro: "Birkaç soruyu cevaplayın. Yapılacaklar listesi, bildirim politikası taslağı ve security.txt dosyası alın.",
+      privacy: "Her şey bu sekmede kalır. Hiçbir şey gönderilmez ya da saklanmaz; sayfayı kapatınca cevaplar silinir.",
+      step1: "1. Ürününüz", step2: "2. Şu an neler hazır?", step3: "3. Politika ve security.txt için bilgiler",
+      step3hint: "Yalnızca iki dosya için gerekli. Sadece yapılacaklar listesini görmek için boş bırakın.",
+      yes: "Evet", no: "Hayır", unsure: "Emin değilim", show: "Sonucu göster", scopeTitle: "Yasa sizi kapsıyor mu?",
+      in: "Büyük olasılıkla evet", out: "Büyük olasılıkla hayır", unclear: "Duruma bağlı",
+      now: "Şimdi zorunlu (11 Eylül 2026'dan beri)", 2027: "11 Aralık 2027'den itibaren zorunlu", good: "Önerilir",
+      state: { yes: "Hazır", no: "Yapılacak", unsure: "Öğrenin" },
+      placed: "11 Aralık 2027'den önce piyasaya sunulan ürünler için, sonradan önemli ölçüde değiştirilmedikçe yalnızca bildirim yükümlülüğü geçerlidir (Madde 69). Ürünü bu tarihten sonra da satacak ya da değiştirecekseniz hangi kuralların geçerli olduğunu bir hukukçuya sorun.",
+      card: "Bildirim kartı", cardIntro: "Saldırganların kullandığı bir açık ya da ciddi bir güvenlik olayı için. Süre, öğrendiğiniz anda başlar.",
+      srp: "Bildirim yeri: ENISA Tek Bildirim Platformu", small: "Mikro ve küçük işletmelere 24 saatlik süreyi kaçırdıkları için ceza kesilmez, ama bildirme yükümlülüğü sürer (Madde 64(10)).",
+      when: "Ne zaman", what: "Ne", files: "Dosyalarınız", fix: "Politika ve security.txt için şu alanları doldurun ya da düzeltin: ",
+      policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
+      txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
+      copy: "Kopyala", copied: "Kopyalandı", download: "İndir", law: "Yasa metni",
+      footer: "Bu bir rehberdir, hukuki danışmanlık değildir. Kaynak: (AB) 2024/2847 sayılı Tüzük, RFC 9116 ve ENISA'nın Ekim 2026 taslak rehberi. Son kontrol: 23 Aralık 2026.",
+    },
+  };
+
+  const YNU = ["yes", "no", "unsure"];
+  const STEP1 = [
+    { id: "eu", q: { en: "Do you offer the product in the EU, paid or free?", tr: "Ürünü AB'de ücretli ya da ücretsiz sunuyor musunuz?" }, options: YNU },
+    { id: "kind", q: { en: "What is it?", tr: "Ürün ne?" }, options: [
+      ["software", { en: "Software or app that users install", tr: "Kullanıcının kurduğu yazılım ya da uygulama" }],
+      ["device", { en: "Device with software in it", tr: "İçinde yazılım olan cihaz" }],
+      ["saas", { en: "Only used in the browser", tr: "Yalnızca tarayıcıdan kullanılıyor" }],
+      ["oss", { en: "Open source, not commercial", tr: "Açık kaynak, ticari değil" }]] },
+    { id: "role", q: { en: "Whose name is on it?", tr: "Üzerinde kimin adı var?" }, options: [
+      ["own", { en: "Ours", tr: "Bizim" }], ["reseller", { en: "Another company's; we resell it", tr: "Başka bir şirketin; biz satıyoruz" }]] },
+    { id: "sector", q: { en: "Is it a medical, vehicle, aviation, marine or defence product?", tr: "Tıbbi cihaz, araç, havacılık, denizcilik ya da savunma ürünü mü?" }, options: ["yes", "no"] },
+  ];
+  const FIELDS = [
+    { id: "company", label: { en: "Company name", tr: "Şirket adı" }, auto: "organization" },
+    { id: "products", label: { en: "Products and versions the policy covers", tr: "Politikanın kapsadığı ürünler ve sürümler" }, hint: "Acme Desktop 3.x, Acme Mobile" },
+    { id: "email", label: { en: "Email address for security reports", tr: "Güvenlik bildirimleri için e-posta" }, hint: "security@example.com", type: "email" },
+    { id: "site", label: { en: "Website, starting with https://", tr: "Web sitesi, https:// ile" }, hint: "https://example.com", type: "url" },
+    { id: "policyUrl", label: { en: "Address where the policy will be (optional)", tr: "Politikanın yayımlanacağı adres (isteğe bağlı)" }, hint: "https://example.com/security", type: "url" },
+    { id: "ackDays", label: { en: "Confirm a report within (days)", tr: "Bildirimi aldığınızı kaç günde yazarsınız?" }, value: "5", days: true },
+    { id: "triageDays", label: { en: "First assessment within (days)", tr: "İlk değerlendirme kaç günde?" }, value: "14", days: true },
+    { id: "updateDays", label: { en: "Status update every (days)", tr: "Kaç günde bir durum yazarsınız?" }, value: "30", days: true },
+    { id: "fixDays", label: { en: "Target for a fix (days)", tr: "Düzeltme hedefi kaç gün?" }, value: "90", days: true },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  let lang = (navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en";
+  let shown = false;
+
+  // everything typed by the user is added as text, never as HTML
+  function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  }
+  const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
+
+  function answers() {
+    const a = Object.fromEntries(new FormData($("form")));
+    a.turkish = a.turkish === "on";
+    return a;
+  }
+
+  function choice(id, question, options) {
+    const t = T[lang];
+    const row = el("div", { className: "options" });
+    for (const option of options) {
+      const [value, text] = Array.isArray(option) ? [option[0], option[1][lang]] : [option, t[option]];
+      row.append(el("label", {}, el("input", { type: "radio", name: id, value }), text));
+    }
+    return el("fieldset", {}, el("legend", {}, question[lang]), row);
+  }
+
+  function field(f) {
+    const input = el("input", { id: f.id, name: f.id, type: f.type || "text", value: f.value || "", placeholder: f.hint || "", autocomplete: f.auto || "off" });
+    if (f.days) input.inputMode = "numeric";
+    return el("div", { className: "field" }, el("label", { htmlFor: f.id }, f.label[lang]), input);
+  }
+
+  function drawForm() {
+    const t = T[lang];
+    const old = $("form").childElementCount ? answers() : null;
+    document.documentElement.lang = lang;
+    for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
+    $("lang").textContent = t.other;
+    $("lang").lang = lang === "tr" ? "en" : "tr";
+    $("form").replaceChildren(
+      el("h2", {}, t.step1), ...STEP1.map((q) => choice(q.id, q.q, q.options)),
+      el("h2", {}, t.step2), ...DUTIES.map((d) => choice(d.id, d.question, YNU)),
+      el("h2", {}, t.step3), el("p", { className: "hint" }, t.step3hint),
+      ...FIELDS.filter((f) => !f.days).map(field),
+      el("div", { className: "days" }, ...FIELDS.filter((f) => f.days).map(field)),
+      el("div", { className: "options" }, el("label", {}, el("input", { type: "checkbox", name: "turkish" }),
+        { en: "We can also read reports in Turkish", tr: "Türkçe bildirimleri de okuyabiliriz" }[lang])),
+      el("p", {}), el("button", { type: "submit" }, t.show));
+    if (old) {
+      for (const input of $("form").elements) {
+        if (input.type === "radio") input.checked = old[input.name] === input.value;
+        else if (input.type === "checkbox") input.checked = old[input.name];
+        else if (input.name) input.value = old[input.name] ?? "";
+      }
+    }
+  }
+
+  function fileBlock(name, title, hint, text) {
+    const t = T[lang];
+    const copy = el("button", { type: "button", className: "plain" }, t.copy);
+    const pre = el("pre", { tabIndex: 0 }, text);
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        copy.textContent = t.copied;
+      } catch {
+        getSelection().selectAllChildren(pre); // no clipboard access: select it, so Ctrl+C works
+      }
+    });
+    const save = el("button", { type: "button" }, t.download);
+    save.addEventListener("click", () => {
+      const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+      el("a", { href: url, download: name }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    return [el("h3", {}, title), el("p", { className: "hint" }, hint), el("div", { className: "actions" }, save, copy), pre];
+  }
+
+  function drawResults() {
+    const t = T[lang];
+    const a = answers();
+    const s = scope(a);
+    const out = [el("h2", {}, t.scopeTitle), el("div", { className: "verdict" }, el("strong", {}, t[s.result]), s.reason[lang], " ", el("small", {}, s.ref))];
+    if (s.duties) {
+      const list = checklist(a);
+      for (const when of ["now", "2027", "good"]) {
+        const items = list.filter((d) => d.when === when).sort((x, y) => (x.status === "yes") - (y.status === "yes"));
+        out.push(el("h2", {}, t[when]), el("ul", { className: "duties" }, ...items.map((d) => el("li", { className: d.status },
+          el("span", { className: "state" }, t.state[d.status]), el("h3", { style: "margin:0" }, d.title[lang]), el("p", {}, d.how[lang]), el("small", {}, d.ref)))));
+        if (when === "2027") out.push(el("p", { className: "note" }, t.placed));
+      }
+      const rows = DEADLINES.map((d) => el("tr", {}, el("td", {}, d.time[lang]), el("td", {}, d.what[lang], " ", el("small", {}, d.ref))));
+      out.push(el("h2", {}, t.card), el("p", {}, t.cardIntro),
+        el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, t.when), el("th", { scope: "col" }, t.what))), el("tbody", {}, ...rows)),
+        el("p", {}, link("https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp", t.srp), " · ", link(LAW, t.law)),
+        el("p", { className: "note" }, t.small));
+    }
+    const wrong = problems(a);
+    for (const f of FIELDS) {
+      const bad = wrong.includes(f.id);
+      $(f.id).setAttribute("aria-invalid", String(bad));
+      if (bad) $(f.id).setAttribute("aria-describedby", "fix");
+      else $(f.id).removeAttribute("aria-describedby");
+      $(f.id).parentElement.classList.toggle("wrong", bad);
+    }
+    out.push(el("h2", {}, t.files));
+    if (wrong.length) {
+      out.push(el("p", { className: "error", id: "fix" }, t.fix + FIELDS.filter((f) => wrong.includes(f.id)).map((f) => f.label[lang]).join("; ")));
+    } else {
+      const now = new Date();
+      out.push(...fileBlock("disclosure-policy.md", t.policy, t.policyHint, policy(a, now)), ...fileBlock("security.txt", "security.txt", t.txtHint, securityTxt(a, now)));
+    }
+    $("results").replaceChildren(...out);
+    $("results").hidden = false;
+    shown = true;
+  }
+
+  $("form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    drawResults();
+    $("results").focus({ preventScroll: true });
+    $("results").scrollIntoView();
+  });
+  $("lang").addEventListener("click", () => {
+    lang = lang === "tr" ? "en" : "tr";
+    drawForm();
+    if (shown) drawResults();
+  });
+  drawForm();
+})();

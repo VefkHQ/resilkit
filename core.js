@@ -1,0 +1,220 @@
+// Pure logic: answers in, results out. No DOM, no network, no storage.
+// A classic script, so index.html also works when it is opened from disk.
+(() => {
+  "use strict";
+
+  const L = (en, tr) => ({ en, tr });
+  const LAW = "https://eur-lex.europa.eu/eli/reg/2024/2847/oj";
+
+  /**
+   * Whether the Cyber Resilience Act (CRA) seems to apply, and why. A hint, not legal advice.
+   * `duties` is false when the list of manufacturer duties would mislead.
+   */
+  function scope(a) {
+    if (a.eu === "no") {
+      return { result: "out", duties: false, reason: L(
+        "The CRA covers products made available on the EU market. You said yours is not. This changes when you start selling there.",
+        "Yasa, AB pazarına sunulan ürünleri kapsar. Ürününüzü AB'de sunmadığınızı söylediniz. AB'ye satmaya başlarsanız durum değişir."), ref: "Art. 2(1)" };
+    }
+    if (a.sector === "yes") {
+      return { result: "unclear", duties: true, reason: L(
+        "Medical devices, vehicles, aviation, marine equipment and defence products mostly have their own EU rules and are excluded. Check which rule covers yours. The list below applies only if the CRA does.",
+        "Tıbbi cihaz, araç, havacılık, gemi donanımı ve savunma ürünlerinin çoğu kendi AB kurallarına tabidir ve bu yasanın dışındadır. Sizinkini hangi kuralın kapsadığını kontrol edin. Aşağıdaki liste yalnızca bu yasa sizi kapsıyorsa geçerlidir."), ref: "Art. 2(2)-(7)" };
+    }
+    if (a.role === "reseller") {
+      return { result: "unclear", duties: false, reason: L(
+        "You sell a product under someone else's brand. The to-do list of this page is for manufacturers, so it is not shown. Importers and distributors have their own duties, for example to check the CE mark and to tell the manufacturer about a vulnerability they learn of. If you put your own name on the product or change it substantially, you count as the manufacturer.",
+        "Başkasının markasını taşıyan bir ürünü satıyorsunuz. Bu sayfadaki liste üreticiler için olduğundan gösterilmiyor. İthalatçı ve dağıtıcıların ayrı yükümlülükleri var; örneğin CE işaretini kontrol etmek ve öğrendikleri bir açığı üreticiye bildirmek. Ürüne kendi adınızı koyar ya da onu önemli ölçüde değiştirirseniz üretici sayılırsınız."), ref: "Art. 19-21" };
+    }
+    if (a.kind === "oss") {
+      return { result: "unclear", duties: false, reason: L(
+        "Free and open source software that is not part of a commercial activity is generally not covered, so the to-do list is not shown. If you earn money with it, answer again as software. An organisation that supports such a project long term (a steward) has a few lighter duties and is not fined.",
+        "Ticari faaliyetin parçası olmayan özgür ve açık kaynak yazılım genelde kapsam dışıdır; bu yüzden liste gösterilmiyor. Bundan para kazanıyorsanız soruyu yazılım olarak yeniden cevaplayın. Böyle bir projeyi sürekli destekleyen kuruluşun birkaç hafif yükümlülüğü vardır ve ona para cezası kesilmez."), ref: "Art. 3(14), 3(22), 3(48), 24, 64(10)" };
+    }
+    if (a.kind === "saas") {
+      return { result: "unclear", duties: true, reason: L(
+        "A service used only in the browser is usually not a \"product\" here. It is covered when an app or device of yours needs it to work. Other rules, such as NIS2, may apply.",
+        "Yalnızca tarayıcıdan kullanılan bir hizmet genelde bu yasadaki \"ürün\" sayılmaz. Sattığınız bir uygulama ya da cihaz onsuz çalışmıyorsa kapsama girer. NIS2 gibi başka kurallar geçerli olabilir."), ref: "Art. 3(1)-(2)" };
+    }
+    if (a.eu !== "yes" || !a.kind || !a.role || !a.sector) {
+      return { result: "unclear", duties: true, reason: L("Answer all questions of step 1 to see this.", "Bunu görmek için 1. adımdaki bütün soruları cevaplayın."), ref: "" };
+    }
+    return { result: "in", duties: true, reason: L(
+      "You make software or a device under your own name and offer it in the EU. That usually makes you a manufacturer under the CRA, also when your company is outside the EU. A product that never connects to a device or network, not even indirectly, is not covered.",
+      "Kendi adınızla yazılım ya da cihaz üretip AB'de sunuyorsunuz. Şirketiniz AB dışında olsa bile bu genelde sizi yasadaki \"üretici\" yapar. Hiçbir cihaza ya da ağa dolaylı olarak bile bağlanmayan ürün kapsam dışıdır."), ref: "Art. 2(1), 3(13)" };
+  }
+
+  /** when: "now" applies since 11 September 2026, "2027" from 11 December 2027, "good" is advice, not law. */
+  const DUTIES = [
+    { id: "report", when: "now", ref: "Art. 14",
+      question: L("Does someone know what to do within 24 hours when a flaw in your product is being used by attackers?", "Ürününüzdeki bir açık saldırganlarca kullanılırsa ilk 24 saatte ne yapacağını bilen biri var mı?"),
+      title: L("Prepare for the 24-hour report", "24 saatlik bildirime hazırlanın"),
+      how: L("Name one person and a stand-in. Bookmark ENISA's Single Reporting Platform. Keep the reporting card below where both can find it.", "Bir sorumlu ve bir yedek belirleyin. ENISA'nın bildirim platformunu kaydedin. Aşağıdaki bildirim kartını ikisinin de bulacağı yere koyun.") },
+    { id: "contact", when: "2027", ref: "Art. 13(17), Annex I Part II (6)",
+      question: L("Is there a public address for security reports that someone reads?", "Güvenlik bildirimleri için herkese açık ve okunan bir adresiniz var mı?"),
+      title: L("Publish one contact point for security reports", "Güvenlik bildirimleri için tek bir iletişim noktası yayımlayın"),
+      how: L("Set up an address such as security@ that reaches a person, and put it on your website and in the product documents. A chatbot alone is not enough.", "security@ gibi, gerçek bir kişiye ulaşan bir adres açın; web sitenize ve ürün belgelerine koyun. Yalnızca sohbet robotu yetmez.") },
+    { id: "policy", when: "2027", ref: "Art. 13(8), Annex I Part II (5)",
+      question: L("Have you published a policy that says how you handle these reports?", "Bu bildirimleri nasıl ele aldığınızı anlatan bir politika yayımladınız mı?"),
+      title: L("Publish a disclosure policy and follow it", "Bildirim politikası yayımlayın ve uygulayın"),
+      how: L("Use the draft below. Change every promise you cannot keep before you publish it.", "Aşağıdaki taslağı kullanın. Tutamayacağınız her sözü yayımlamadan önce değiştirin.") },
+    { id: "sbom", when: "2027", ref: "Annex I Part II (1)",
+      question: L("Do you have a machine-readable list of the components in your product (SBOM)?", "Ürününüzdeki hazır bileşenlerin makinece okunan bir listesi (SBOM) var mı?"),
+      title: L("Keep a component list (SBOM)", "Bileşen listesi (SBOM) tutun"),
+      how: L("Create it with every release, in SPDX or CycloneDX format, with at least the direct dependencies.", "Her sürümde SPDX ya da CycloneDX biçiminde, en az doğrudan kullanılan bileşenlerle oluşturun.") },
+    { id: "updates", when: "2027", ref: "Annex I Part II (2), (7), (8)",
+      question: L("Can you deliver security fixes to all users quickly, safely and free of charge?", "Güvenlik düzeltmelerini bütün kullanıcılara hızlı, güvenli ve ücretsiz ulaştırabiliyor musunuz?"),
+      title: L("Deliver security updates free of charge", "Güvenlik güncellemelerini ücretsiz verin"),
+      how: L("Have a secure update channel. Where possible, ship security fixes apart from new features. Only for a product made to order for a business can you agree on something else about the price.", "Güvenli bir güncelleme yolu kurun. Mümkünse güvenlik düzeltmesini yeni özelliklerden ayrı yayımlayın. Ücret konusunda yalnızca bir işletmeye özel yapılan üründe farklı anlaşabilirsiniz.") },
+    { id: "support", when: "2027", ref: "Art. 13(8), 13(19), Annex II (7)",
+      question: L("Have you told users until which date the product gets security updates?", "Ürünün hangi tarihe kadar güvenlik güncellemesi alacağını kullanıcılara söylediniz mi?"),
+      title: L("Set and publish the end of support", "Destek bitiş tarihini belirleyip yayımlayın"),
+      how: L("It must match how long people are expected to use the product: at least five years, longer if they use it longer, shorter only if they use it for less. Show the month and year at the time of purchase, and write down how you chose them.", "Süre, ürünün beklenen kullanım süresine uymalı: en az beş yıl, daha uzun kullanılacaksa daha uzun, yalnızca daha kısa kullanılacaksa daha kısa. Ay ve yılı satın alma anında gösterin, nasıl seçtiğinizi de yazın.") },
+    { id: "advisories", when: "2027", ref: "Annex I Part II (4)",
+      question: L("After a fix, do you publish what the flaw was and what users should do?", "Bir açığı kapattıktan sonra ne olduğunu ve kullanıcının ne yapacağını yayımlıyor musunuz?"),
+      title: L("Publish an advisory for each fixed flaw", "Kapatılan her açık için duyuru yayımlayın"),
+      how: L("Say which versions are affected, how serious it is and how to update. Keep a public list.", "Etkilenen sürümleri, ciddiyetini ve nasıl güncelleneceğini yazın. Herkese açık bir liste tutun.") },
+    { id: "tests", when: "2027", ref: "Annex I Part II (3)",
+      question: L("Do you test the security of the product regularly?", "Ürünün güvenliğini düzenli olarak test ediyor musunuz?"),
+      title: L("Test security regularly", "Güvenliği düzenli test edin"),
+      how: L("Scan dependencies on every change, and review the product on a fixed schedule.", "Her değişiklikte bileşenleri tarayın, ürünü belirli aralıklarla gözden geçirin.") },
+    { id: "docs", when: "2027", ref: "Art. 13(2)-(4), 13(12)-(13), Annex VII",
+      question: L("Do you have a written risk assessment and technical file for the product?", "Ürün için yazılı bir risk değerlendirmeniz ve teknik dosyanız var mı?"),
+      title: L("Write the risk assessment and technical file", "Risk değerlendirmesi ve teknik dosya hazırlayın"),
+      how: L("This is the largest part: it also leads to the EU declaration of conformity and the CE mark. Start early and get expert help.", "En büyük iş budur; AB uygunluk beyanına ve CE işaretine de temel olur. Erken başlayın ve uzman desteği alın.") },
+    { id: "securitytxt", when: "good", ref: "RFC 9116",
+      question: L("Does your website have a security.txt file?", "Web sitenizde security.txt dosyası var mı?"),
+      title: L("Add a security.txt file", "security.txt dosyası ekleyin"),
+      how: L("Upload the file below to /.well-known/security.txt. The CRA does not ask for it; ENISA recommends it.", "Aşağıdaki dosyayı /.well-known/security.txt adresine yükleyin. Yasa bunu istemiyor; ENISA öneriyor.") },
+  ];
+
+  /** The duties with the answer to each: "yes", "no" or "unsure" (also when it was not answered). */
+  const checklist = (a) => DUTIES.map((d) => ({ ...d, status: ["yes", "no"].includes(a[d.id]) ? a[d.id] : "unsure" }));
+
+  const line = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+  // company text goes into Markdown: keep it text, whatever is typed
+  const md = (value) => line(value).replace(/[\\`*_[\]<>|#]/g, "\\$&");
+
+  function https(value) {
+    try {
+      const url = new URL(line(value));
+      return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+  const email = (value) => (/^[^\s@<>"(),:;[\]\\]+@[^\s@<>"(),:;[\]\\/?#]+\.[^\s@<>"(),:;[\]\\/?#]+$/.test(line(value)) ? line(value) : null);
+  const days = (value) => (/^[1-9]\d{0,2}$/.test(line(value)) ? Number(line(value)) : null);
+
+  /** The names of the fields that are missing or wrong, for the two files. */
+  function problems(a) {
+    const wrong = [];
+    if (!line(a.company)) wrong.push("company");
+    if (!line(a.products)) wrong.push("products");
+    if (!email(a.email)) wrong.push("email");
+    const site = https(a.site);
+    if (!site) wrong.push("site");
+    if (line(a.policyUrl) && !https(a.policyUrl)) wrong.push("policyUrl");
+    for (const f of ["ackDays", "triageDays", "updateDays", "fixDays"]) if (!days(a[f])) wrong.push(f);
+    return wrong;
+  }
+
+  const date = (d) => d.toISOString().slice(0, 10);
+
+  /** RFC 9116 file. Expires in 11 months: the RFC recommends less than a year. */
+  function securityTxt(a, now) {
+    const expires = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 11, Math.min(now.getUTCDate(), 28)));
+    const lines = [`Contact: mailto:${encodeURIComponent(email(a.email)).replace(/%40/g, "@")}`, `Expires: ${date(expires)}T00:00:00Z`];
+    if (https(a.policyUrl)) lines.push(`Policy: ${https(a.policyUrl)}`);
+    lines.push(`Preferred-Languages: ${a.turkish ? "en, tr" : "en"}`);
+    lines.push(`Canonical: ${new URL("/.well-known/security.txt", https(a.site)).href}`);
+    return lines.join("\n") + "\n";
+  }
+
+  /** Disclosure policy in Markdown, adapted from ENISA's template (CC BY 4.0). In English: reporters come from everywhere. */
+  function policy(a, now) {
+    const c = md(a.company);
+    return `# Vulnerability disclosure policy
+
+Organisation: ${c}
+Effective date: ${date(now)}
+Version: 1.0
+
+## 1. Our commitment
+
+${c} takes the security of its products seriously. If you find a possible security problem, please tell us. We review every report, work with the reporter where needed, and fix confirmed vulnerabilities as quickly as we can.
+
+## 2. Scope
+
+In scope: ${md(a.products)}
+
+Reports about versions that are no longer supported are welcome too. Problems in a third-party component of our product can be reported to us; we pass them on to its maintainer.
+
+Not authorised under this policy: testing systems that ${c} does not own or control, physical attacks, and social engineering of our staff.
+
+## 3. How to report
+
+Send an email to ${md(email(a.email))}${a.turkish ? ", in English or Turkish" : ", in English"}.
+
+Please include:
+
+- the product and version
+- what the problem is and what an attacker could do with it
+- the steps to reproduce it
+- how we can reach you (you may stay anonymous, but then we cannot ask questions or send updates)
+
+Send only the personal data that is needed. Please do not send data of other people.
+
+## 4. Rules for testing
+
+- Do only what is needed to show the vulnerability.
+- Do not access, change, delete or copy data that is not yours. If you reach such data by accident, stop and tell us.
+- Do not disrupt our services, and do not run denial-of-service tests.
+- Do not publish details before we have agreed on a date with you.
+
+## 5. What you can expect from us
+
+| Step | Our target |
+| --- | --- |
+| We confirm that we received your report | within ${days(a.ackDays)} days |
+| First assessment | within ${days(a.triageDays)} days |
+| Status update | at least every ${days(a.updateDays)} days until the case is closed |
+| Fix or mitigation | within ${days(a.fixDays)} days |
+
+If we need more time, we tell you why and agree on a new date with you.
+
+## 6. Legal notice
+
+${c} will not take legal action against people who act in good faith and make an effort to follow this policy. We consider research that follows it to be authorised.
+
+This covers only our own systems and our own claims. It does not release anyone from the law or from the rights of third parties.
+
+## 7. Publication
+
+We publish an advisory after a fix or mitigation is available and users had a reasonable time to apply it. Where necessary we share information with suppliers, security incident response teams and authorities. When a vulnerability is being exploited, this can go faster.
+
+## 8. Recognition
+
+With your consent we name you in the advisory. There is no right to a payment or reward.
+
+## 9. Personal data
+
+We treat your details as confidential and share them only where the law requires it. We process personal data in reports under the applicable data protection law.
+
+---
+
+Adapted from the [ENISA CVD policy template](https://www.enisa.europa.eu/sites/default/files/2026-10/Technical%20Advisory%20on%20security.txt%20CVD%20Policies%20and%20Security%20Advisories%20Public%20Consultation.pdf) (public consultation draft, October 2026), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shortened and changed.
+`;
+  }
+
+  /** Reporting deadlines of Art. 14, in order. */
+  const DEADLINES = [
+    { time: L("within 24 hours", "24 saat içinde"), what: L("Early warning: what happened and, if you know, in which EU countries the product is sold or offered. For an incident, also whether an unlawful or malicious act is suspected", "İlk uyarı: ne oldu ve biliyorsanız ürün hangi AB ülkelerinde sunuluyor. Olayda ayrıca yasa dışı ya da kötü niyetli bir eylemden şüphelenip şüphelenmediğiniz"), ref: "Art. 14(2)(a), 14(4)(a)" },
+    { time: L("within 72 hours", "72 saat içinde"), what: L("Notification: the product, the kind of flaw or incident, what you did and what users can do", "Bildirim: ürün, açığın ya da olayın türü, sizin yaptıklarınız ve kullanıcının yapabilecekleri"), ref: "Art. 14(2)(b), 14(4)(b)" },
+    { time: L("within 14 days after a fix or workaround is available", "düzeltme ya da geçici önlem hazır olduktan sonra 14 gün içinde"), what: L("Final report about an exploited vulnerability", "Kullanılan açık için son rapor"), ref: "Art. 14(2)(c)" },
+    { time: L("within one month after the 72-hour notification", "72 saatlik bildirimden sonra bir ay içinde"), what: L("Final report about a severe incident", "Ciddi olay için son rapor"), ref: "Art. 14(4)(c)" },
+    { time: L("after you become aware", "öğrendikten sonra"), what: L("Tell the affected users and say what they can do", "Etkilenen kullanıcılara haber verin ve ne yapabileceklerini söyleyin"), ref: "Art. 14(8)" },
+  ];
+
+  globalThis.CraReady = { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW };
+})();

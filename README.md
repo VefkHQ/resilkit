@@ -1,0 +1,46 @@
+# CRA Ready
+
+A one-page check for small companies that sell software or devices in the EU: does
+the [Cyber Resilience Act](https://eur-lex.europa.eu/eli/reg/2024/2847/oj) seem to
+apply to you, what is still missing, and what is due when. In English and Turkish.
+
+You get:
+
+- a to-do list with the article behind each item, sorted by the date it applies from
+- a card with the reporting deadlines (24 hours, 72 hours, 14 days, one month)
+- a draft vulnerability disclosure policy
+- a `security.txt` file ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116))
+
+Everything runs in the browser tab. Nothing is sent or stored.
+
+**This is a guide, not legal advice.** Have a lawyer check the policy before you
+publish it.
+
+## Use
+
+Open `index.html`. To get one file that you can send to someone:
+
+```sh
+node build.mjs   # writes dist/cra-ready.html
+```
+
+## Develop
+
+No dependencies. `core.js` holds the rules and texts, `app.js` draws the page.
+
+```sh
+node --test test/*.test.mjs
+```
+
+A change to a duty or a date needs a link to the text of the law.
+
+## Related
+
+If you need only a policy and `security.txt`, in more languages and with more
+options, use the [disclose.io policymaker](https://policymaker.disclose.io).
+
+## License
+
+[MIT](LICENSE). The policy text is adapted from ENISA's CVD policy template (public
+consultation draft, October 2026), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
