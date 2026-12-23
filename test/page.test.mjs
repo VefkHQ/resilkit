@@ -34,6 +34,7 @@ function inPage(steps) {
     const maker = () => { pick("eu", "yes"); pick("kind", "software"); pick("role", "own"); pick("sector", "no"); };
     const details = () => { type("company", "Acme"); type("products", "Acme 1"); type("email", "security@example.com"); type("site", "https://example.com"); };
     const files = () => [...$("files").querySelectorAll("pre")].map((pre) => pre.textContent);
+    const drafts = () => [...results.querySelectorAll(".draft pre")].map((pre) => pre.textContent);
     const marked = () => document.querySelectorAll('[aria-invalid="true"]').length;`;
   const script = `<script>{ let out; try { ${helpers} out = { value: (() => { ${steps} })() }; } catch (error) { out = { error: String(error) }; }
     document.documentElement.setAttribute("data-out", encodeURIComponent(JSON.stringify(out))); }</script>`;
@@ -131,8 +132,8 @@ test("page: the reporting card says when the 24 hours start and what needs no re
     maker(); show(); const first = read(); otherLang();
     return { text: Object.fromEntries([first, read()]), source: !!results.querySelector('a[href="https://eur-lex.europa.eu/eli/C/2026/6013/oj"]') };`);
   const says = {
-    en: [/first check makes you reasonably certain/, /Start this check immediately/, /No report is needed for a flaw that nobody has exploited/, /has not been exploited in your product/, /knew about before 11 September 2026/, /learn later that attackers use it, you must report it/, /even if no flaw was exploited/, /from 11 December 2027 you must fix them/, /tell whoever makes or maintains it/, /confirm that they already know, or if nobody maintains it/, /not binding/],
-    tr: [/makul ölçüde emin olduğunuz anda/, /Bu kontrole hemen başlayın/, /kimsenin kullanmadığı bir açık için bildirim gerekmez/, /ürününüzde kötüye kullanılamıyorsa ya da kullanılmadıysa/, /11 Eylül 2026'dan önce zaten bildiğiniz/, /kullanıldığını sonradan öğreniyorsanız bildirim gerekir/, /hiçbir açık kullanılmamış olsa da/, /11 Aralık 2027'den itibaren piyasaya arz edilen ürünlerde bunları/, /üreten ya da bakımını yapan kişiye/, /zaten bildiklerini doğrulayabiliyorsanız ya da bileşenin bakımını artık kimse yapmıyorsa/, /bağlayıcı olmayan/],
+    en: [/first check makes you reasonably certain/, /Start this check immediately/, /No report is needed for a flaw that nobody has exploited/, /has not been exploited in your product/, /knew about before 11 September 2026/, /learn later that attackers use it, you must report it/, /even if no flaw was exploited/, /voluntarily to a national CSIRT or to ENISA \(Art\. 15\), but ENISA's platform did not take such reports yet/, /from 11 December 2027 you must fix them/, /tell whoever makes or maintains it/, /confirm that they already know, or if nobody maintains it/, /not binding/],
+    tr: [/makul ölçüde emin olduğunuz anda/, /Bu kontrole hemen başlayın/, /kimsenin kullanmadığı bir açık için bildirim gerekmez/, /ürününüzde kötüye kullanılamıyorsa ya da kullanılmadıysa/, /11 Eylül 2026'dan önce zaten bildiğiniz/, /kullanıldığını sonradan öğreniyorsanız bildirim gerekir/, /hiçbir açık kullanılmamış olsa da/, /gönüllü olarak bildirebilirsiniz \(Madde 15\), ancak ENISA'nın platformu .* henüz almıyordu/, /11 Aralık 2027'den itibaren piyasaya arz edilen ürünlerde bunları/, /üreten ya da bakımını yapan kişiye/, /zaten bildiklerini doğrulayabiliyorsanız ya da bileşenin bakımını artık kimse yapmıyorsa/, /bağlayıcı olmayan/],
   };
   for (const [lang, texts] of Object.entries(says)) for (const text of texts) assert.match(out.text[lang], text);
   assert.equal(out.source, true);
@@ -160,4 +161,30 @@ test("page: the second step comes back with its answers when the product is cove
   const out = inPage(`maker(); pick("report", "yes"); pick("role", "reseller"); const reseller = $("step2").disabled; pick("role", "own");
     return { live: $("interim").ariaLive, reseller, maker: $("step2").disabled, answer: document.querySelector('[name="report"]:checked')?.value };`);
   assert.deepEqual(out, { live: "polite", reseller: true, maker: false, answer: "yes" });
+});
+
+test("page: the drafts of the reports are there without step 3, open for printing, and keep typed HTML as text", { skip }, () => {
+  const out = inPage(`const open = () => results.querySelectorAll("details[open]").length; const all = () => results.querySelectorAll("details").length;
+    maker(); show(); const empty = drafts(); results.querySelector(".draft").open = true;
+    dispatchEvent(new Event("beforeprint")); const printing = open() === all(); dispatchEvent(new Event("afterprint")); const after = open();
+    type("company", "<img src=x>"); show(); const html = drafts()[0]; otherLang();
+    return { empty, printing, after, html, images: document.images.length, other: drafts().length, reseller: (pick("role", "reseller"), show(), drafts().length) };`);
+  assert.equal(out.empty.length, 6);
+  assert.match(out.empty[0], /^EARLY WARNING/);
+  assert.deepEqual([out.printing, out.after, out.images, out.other, out.reseller], [true, 1, 0, 6, 0]);
+  assert.ok(out.html.includes("Manufacturer name *: <img src=x>"));
+});
+
+test("page: duties that start later are always open and have no status, whatever the answers are", { skip }, () => {
+  const out = inPage(`const read = () => [...results.querySelectorAll(".later")].map((p) => ({ text: p.textContent, open: !p.closest("details"), status: !!p.closest(".duties") }));
+    maker(); for (const input of document.querySelectorAll('input[value="yes"]')) if (input.name !== "sector") input.click();
+    show(); const first = read(); otherLang(); const second = read(); pick("role", "reseller"); show(); return { first, second, reseller: read().length };`);
+  for (const items of [out.first, out.second]) {
+    assert.equal(items.length, 2);
+    assert.ok(items.every((d) => d.open && !d.status));
+    assert.match(items[0].text, /13\(21\)$/);
+    assert.match(items[1].text, /13\(23\)$/);
+  }
+  assert.notEqual(out.first[0].text, out.second[0].text);
+  assert.equal(out.reseller, 0);
 });

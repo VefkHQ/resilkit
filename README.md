@@ -1,44 +1,73 @@
 # resilkit
 
-A one-page check for small companies that sell software or devices in the EU: does
-the [Cyber Resilience Act](https://eur-lex.europa.eu/eli/reg/2024/2847/oj) seem to
-apply to you, what is still missing, and what is due when. In English and Turkish.
+**Does the EU Cyber Resilience Act apply to your product, and what do you have to do by when?**
+Answer a few questions and leave with a to-do list and files you can use. In English and Turkish.
 
-You get:
+[![CI](https://github.com/VefkHQ/resilkit/actions/workflows/ci.yml/badge.svg)](https://github.com/VefkHQ/resilkit/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#develop)
+[![nothing is sent](https://img.shields.io/badge/data_sent-nothing-brightgreen)](#your-answers-stay-with-you)
 
-- a to-do list with the article behind each item, sorted by the date it applies from
-- a card with the reporting deadlines (24 hours, 72 hours, 14 days, one month)
-- a draft vulnerability disclosure policy
-- a `security.txt` file ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116))
+[Use it](#use-it) · [Sources](#sources) · [Contribute](CONTRIBUTING.md)
 
-Everything runs in the browser tab. Nothing is sent or stored.
+<img src="docs/result-en.png" width="720" alt="The result page of resilkit: whether the Cyber Resilience Act seems to apply, why, and the start of the to-do list.">
 
-**This is a guide, not legal advice.** Have a lawyer check the policy before you
-publish it. Is a text about the law wrong?
-[Tell us](https://github.com/VefkHQ/resilkit/issues/new?template=legal-text.yml), in English or Turkish.
+> **This is a guide, not legal advice.** Have a lawyer check the policy before you publish it.
 
-## Use
+## What you get
 
-Open `index.html`. To get one file that you can send to someone:
+| You want to know | You get |
+| --- | --- |
+| Does the law apply to us? | a first answer (probably yes, probably no, or it depends), with the reason and the article |
+| What is still missing? | a to-do list, sorted by the date each duty applies from |
+| Attackers use a flaw in our product, or there is a severe incident. What now? | a card with the deadlines: 24 hours, 72 hours and the final report |
+| What do we write to the authorities? | six drafts with the field names of the ENISA platform |
+| How do people report a flaw to us? | a draft disclosure policy and a `security.txt` file ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) |
+
+The duty to report already applies, since 11 September 2026. Most other duties start on
+11 December 2027.
+
+**For** small companies that sell software or devices under their own name in the EU,
+also when the company is outside the EU. **Not for** a full compliance project: it does
+not write the technical file, and it cannot tell you that your product complies.
+
+## Your answers stay with you
+
+Everything runs in the browser tab. No account, no cookies, no server. When you close
+the page, the answers are gone.
+
+## Use it
+
+Download this repository and open `index.html`. To get one file that you can send to
+someone, with [Node.js](https://nodejs.org) 24:
 
 ```sh
 node build.mjs   # writes dist/resilkit.html
 ```
 
+## Sources
+
+Every legal duty on the to-do list names its article. The texts behind it:
+
+- [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj)
+- [Correction of 2 July 2025](https://eur-lex.europa.eu/eli/reg/2024/2847/corrigendum/2025-07-02/oj), which changes Article 64(10)
+- [Commission guidance C/2026/6013](https://eur-lex.europa.eu/eli/C/2026/6013/oj), not binding
+
+Is a text about the law wrong?
+[Tell us](https://github.com/VefkHQ/resilkit/issues/new?template=legal-text.yml), in English or Turkish.
+You do not have to be a lawyer or a developer.
+
 ## Develop
 
-No dependencies. `core.js` holds the rules and texts, `app.js` draws the page.
-The tests of the page itself run in Chrome and are skipped when it is not installed.
+No dependencies. `core.js` holds the rules and texts, `app.js` draws the page. The tests
+of the page itself run in Chrome and are skipped when it is not installed.
 
 ```sh
 node --test test/*.test.mjs
 ```
 
-A change to a duty or a date needs a link to the text of the law:
-
-- [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj)
-- [Correction of 2 July 2025](https://eur-lex.europa.eu/eli/reg/2024/2847/corrigendum/2025-07-02/oj), which changes Article 64(10)
-- [Commission guidance C/2026/6013](https://eur-lex.europa.eu/eli/C/2026/6013/oj), not binding
+A change to a duty or a date needs a link to the text of the law. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Related
 
