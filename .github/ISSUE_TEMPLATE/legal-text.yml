@@ -1,0 +1,36 @@
+name: A text about the law is wrong / Yasa metninde hata
+description: A duty, a date or an explanation does not match the law. English or Turkish, both are fine.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You do not have to be a lawyer or a developer. If you are not sure, write that too.
+        Hukukçu ya da yazılımcı olmanız gerekmez. Emin değilseniz onu da yazın. Türkçe yazabilirsiniz.
+  - type: textarea
+    id: page
+    attributes:
+      label: Which text is it? / Hangi metin?
+      description: Copy the sentence from the page, or say where you saw it. / Cümleyi sayfadan kopyalayın ya da nerede gördüğünüzü yazın.
+    validations:
+      required: true
+  - type: textarea
+    id: law
+    attributes:
+      label: What does the law say? / Yasa ne diyor?
+      description: In your own words is fine. / Kendi cümlelerinizle yazabilirsiniz.
+    validations:
+      required: true
+  - type: input
+    id: article
+    attributes:
+      label: Article or link, if you have it / Biliyorsanız madde ya da bağlantı
+      placeholder: Art. 14(2)(a)
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language of the text / Metnin dili
+      options:
+        - English
+        - Türkçe
+        - Both / İkisi de

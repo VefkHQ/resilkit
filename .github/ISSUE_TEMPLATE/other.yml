@@ -1,0 +1,18 @@
+name: Something else / Başka bir konu
+description: The page does not work, an idea, or a question. English or Turkish, both are fine.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is it about? / Konu ne?
+      description: |
+        If something does not work, say what you did, what you expected and what happened.
+        Bir şey çalışmıyorsa ne yaptığınızı, ne beklediğinizi ve ne olduğunu yazın.
+        Leave out names and addresses you typed into the page. / Sayfaya yazdığınız ad ve adresleri eklemeyin.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device, if something does not work / Bir şey çalışmıyorsa tarayıcı ve cihaz
+      placeholder: Safari, iPhone

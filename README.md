@@ -14,7 +14,8 @@ You get:
 Everything runs in the browser tab. Nothing is sent or stored.
 
 **This is a guide, not legal advice.** Have a lawyer check the policy before you
-publish it.
+publish it. Is a text about the law wrong?
+[Tell us](https://github.com/VefkHQ/resilkit/issues/new?template=legal-text.yml), in English or Turkish.
 
 ## Use
 
