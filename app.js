@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW } = globalThis.CraReady;
+  const { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW } = globalThis.resilkit;
 
   const T = {
     en: {

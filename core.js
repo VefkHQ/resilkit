@@ -216,5 +216,5 @@ Adapted from the [ENISA CVD policy template](https://www.enisa.europa.eu/sites/d
     { time: L("after you become aware", "öğrendikten sonra"), what: L("Tell the affected users and say what they can do", "Etkilenen kullanıcılara haber verin ve ne yapabileceklerini söyleyin"), ref: "Art. 14(8)" },
   ];
 
-  globalThis.CraReady = { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW };
+  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, DUTIES, DEADLINES, LAW };
 })();

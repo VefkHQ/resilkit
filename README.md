@@ -1,4 +1,4 @@
-# CRA Ready
+# resilkit
 
 A one-page check for small companies that sell software or devices in the EU: does
 the [Cyber Resilience Act](https://eur-lex.europa.eu/eli/reg/2024/2847/oj) seem to
@@ -21,7 +21,7 @@ publish it.
 Open `index.html`. To get one file that you can send to someone:
 
 ```sh
-node build.mjs   # writes dist/cra-ready.html
+node build.mjs   # writes dist/resilkit.html
 ```
 
 ## Develop
