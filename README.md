@@ -10,7 +10,7 @@ Answer a few questions and leave with a to-do list and files you can use. In Eng
 
 [Use it](#use-it) · [Sources](#sources) · [Contribute](CONTRIBUTING.md)
 
-<img src="docs/result-en.png" width="720" alt="The result page of resilkit: whether the Cyber Resilience Act seems to apply, why, and the start of the to-do list.">
+<img src="docs/result-en.png" width="720" alt="The result page of resilkit: whether the Cyber Resilience Act seems to apply, and the start of the to-do list.">
 
 > **This is a guide, not legal advice.** Have a lawyer check the policy before you publish it.
 
