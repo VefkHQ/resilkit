@@ -198,3 +198,20 @@ test("the drafts mark what the ENISA form requires at each step", () => {
   assert.match(reports({})[0].text, /^Title \*: .*\(max\. 255 characters\)$/m);
   assert.match(reports({})[0].text, /^Summary \*: .*\(max\. 4000 characters\)$/m);
 });
+
+test("every source the page links to is in SOURCES.md, with the version of the glossary", () => {
+  const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+  const links = (text) => [...new Set(text.match(/https:\/\/[a-z][^"'`\s)<>|]*/g))];
+  const listed = links(read("SOURCES.md"));
+  // an example in a form field and the licence of the policy text are not sources
+  const used = links(read("app.js") + read("core.js")).filter((url) => !/^https:\/\/(example\.com|creativecommons\.org)\b/.test(url));
+  assert.ok(used.length >= 7, "found the links");
+  assert.deepEqual(used.filter((url) => !listed.includes(url)), []);
+  const version = read("core.js").match(/version (\d+\.\d+) of the glossary \((.+?)\)/);
+  assert.ok(read("SOURCES.md").includes(`| ${version[1]}, ${version[2]} |`));
+  // the page names the same date, in both languages
+  for (const lang of ["en-GB", "tr"]) {
+    const date = new Date(version[2]).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+    assert.ok(read("app.js").includes(date), date);
+  }
+});
