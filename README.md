@@ -32,6 +32,8 @@ No dependencies. `core.js` holds the rules and texts, `app.js` draws the page.
 node --test test/*.test.mjs
 ```
 
+The tests of the page itself run in Chrome and are skipped when it is not installed.
+
 A change to a duty or a date needs a link to the text of the law.
 
 ## Related

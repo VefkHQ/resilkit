@@ -1,0 +1,87 @@
+// Runs the built page in a real browser (headless Chrome), without any package.
+// Without Chrome the tests are skipped, except in CI. Set CHROME to use another path.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { pathToFileURL } from "node:url";
+import "../build.mjs";
+
+const chrome = [
+  process.env.CHROME,
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+].find((path) => path && existsSync(path));
+const skip = !chrome && !process.env.CI && "Chrome was not found";
+
+/** Runs `steps` in the page, with the helpers below, and returns what it returns. */
+function inPage(steps) {
+  const helpers = `
+    const $ = (id) => document.getElementById(id);
+    const results = $("results");
+    const pick = (name, value) => document.querySelector('input[name="' + name + '"][value="' + value + '"]').click();
+    const type = (id, text) => { $(id).value = text; $(id).dispatchEvent(new Event("input", { bubbles: true })); };
+    const show = () => document.querySelector("#form button[type=submit]").click();
+    const maker = () => { pick("eu", "yes"); pick("kind", "software"); pick("role", "own"); pick("sector", "no"); };
+    const details = () => { type("company", "Acme"); type("products", "Acme 1"); type("email", "security@example.com"); type("site", "https://example.com"); };
+    const files = () => [...results.querySelectorAll("pre")].map((pre) => pre.textContent);
+    const marked = () => document.querySelectorAll('[aria-invalid="true"]').length;`;
+  const script = `<script>{ let out; try { ${helpers} out = { value: (() => { ${steps} })() }; } catch (error) { out = { error: String(error) }; }
+    document.documentElement.setAttribute("data-out", encodeURIComponent(JSON.stringify(out))); }</script>`;
+  const folder = mkdtempSync(join(tmpdir(), "resilkit-"));
+  try {
+    const page = readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8");
+    const file = join(folder, "page.html");
+    writeFileSync(file, page.replace("</body>", () => `${script}</body>`));
+    const dom = execFileSync(chrome, ["--headless", "--disable-gpu", "--no-first-run", `--user-data-dir=${join(folder, "profile")}`, "--dump-dom", pathToFileURL(file).href],
+      { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "ignore"] });
+    const out = JSON.parse(decodeURIComponent(dom.match(/data-out="([^"]*)"/)[1]));
+    assert.equal(out.error, undefined);
+    return out.value;
+  } finally {
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}
+
+test("page: a maker gets the list and both files", { skip }, () => {
+  const out = inPage(`maker(); details(); show(); return { hidden: results.hidden, duties: results.querySelectorAll(".duties li").length, files: files() };`);
+  assert.equal(out.hidden, false);
+  assert.ok(out.duties > 0);
+  assert.equal(out.files.length, 2);
+  assert.match(out.files[0], /Organisation: Acme/);
+  assert.match(out.files[1], /^Contact: mailto:security@example\.com/);
+});
+
+test("page: a reseller does not get the list of the manufacturer", { skip }, () => {
+  assert.equal(inPage(`maker(); pick("role", "reseller"); show(); return results.querySelectorAll(".duties li").length;`), 0);
+});
+
+test("page: a changed answer hides the old result, also after a change of language", { skip }, () => {
+  const out = inPage(`maker(); details(); show(); type("company", "Other"); const changed = results.hidden; $("lang").click();
+    const translated = results.hidden; show(); return { changed, translated, file: files()[0] };`);
+  assert.equal(out.changed, true);
+  assert.equal(out.translated, true);
+  assert.match(out.file, /Organisation: Other/);
+});
+
+test("page: the other language keeps the answers and the result", { skip }, () => {
+  const out = inPage(`maker(); details(); show(); const before = document.documentElement.lang; $("lang").click();
+    return { before, after: document.documentElement.lang, company: $("company").value, eu: document.querySelector('[name="eu"]:checked').value, hidden: results.hidden, files: files().length };`);
+  assert.deepEqual([out.before, out.after].sort(), ["en", "tr"]);
+  assert.deepEqual([out.company, out.eu, out.hidden, out.files], ["Acme", "yes", false, 2]);
+});
+
+test("page: step 3 is optional, but a half-filled one is marked", { skip }, () => {
+  const out = inPage(`maker(); show(); const empty = marked(); type("company", "Acme"); show(); return { empty, half: marked(), files: files().length };`);
+  assert.deepEqual(out, { empty: 0, half: 3, files: 0 });
+});
+
+test("page: typed HTML stays text", { skip }, () => {
+  const out = inPage(`maker(); details(); type("company", "<img src=x onerror=alert(1)>"); show(); return { images: document.images.length, file: files()[0] };`);
+  assert.equal(out.images, 0);
+  assert.ok(out.file.includes("img src=x"));
+});
