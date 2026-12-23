@@ -64,6 +64,13 @@ test("sharing a fix for a component is not called optional", () => {
   assert.doesNotMatch(how.en + how.tr, /where appropriate|uygunsa/);
 });
 
+test("the maintainer of a component need not be told what they already know", () => {
+  // Guidance C/2026/6013, points 223 and 225
+  const { how } = DUTIES.find((d) => d.id === "components");
+  assert.match(how.en, /if you can confirm that they already know, or if nobody maintains the component any more/);
+  assert.match(how.tr, /zaten bildiğini doğrulayabiliyorsanız ya da bileşenin bakımını artık kimse yapmıyorsa/);
+});
+
 test("updates and user information stay available for the longer of the two periods", () => {
   for (const id of ["updates", "userinfo"]) {
     const { how } = DUTIES.find((d) => d.id === id);
