@@ -49,5 +49,5 @@ law is worse than none. Last full check: **23 December 2026**.
 4. After a full check, change the date at the top, and "Last checked" / "Son kontrol" in
    the footer (`app.js`).
 
-`test/core.test.mjs` fails when the page links to a source that is not listed here. It
-does not open the links.
+`test/core.test.mjs` fails when the page links to a source that is not listed here,
+or when a date that the page repeats differs. It does not open the links.
