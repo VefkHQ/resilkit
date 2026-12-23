@@ -199,7 +199,7 @@ test("the drafts mark what the ENISA form requires at each step", () => {
   assert.match(reports({})[0].text, /^Summary \*: .*\(max\. 4000 characters\)$/m);
 });
 
-test("every source the page links to is in SOURCES.md, with the version of the glossary", () => {
+test("every source the page links to is in SOURCES.md, with the dates that the page repeats", () => {
   const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
   const links = (text) => [...new Set(text.match(/https:\/\/[a-z][^"'`\s)<>|]*/g))];
   const listed = links(read("SOURCES.md"));
@@ -209,9 +209,15 @@ test("every source the page links to is in SOURCES.md, with the version of the g
   assert.deepEqual(used.filter((url) => !listed.includes(url)), []);
   const version = read("core.js").match(/version (\d+\.\d+) of the glossary \((.+?)\)/);
   assert.ok(read("SOURCES.md").includes(`| ${version[1]}, ${version[2]} |`));
-  // the page names the same date, in both languages
-  for (const lang of ["en-GB", "tr"]) {
-    const date = new Date(version[2]).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
-    assert.ok(read("app.js").includes(date), date);
-  }
+  // the page repeats these dates, in both languages
+  const day = (text, lang) => new Date(text).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+  const app = read("app.js");
+  const sources = read("SOURCES.md");
+  const questions = sources.match(/frequently-asked-questions\) \| (.+?) \|/)[1];
+  const checked = sources.match(/Last full check: \*\*(.+?)\*\*/)[1];
+  for (const text of [
+    `published by ENISA on ${day(version[2], "en-GB")}`, `ENISA'nın ${day(version[2], "tr")}`,
+    `reports yet on ${day(questions, "en-GB")}`, `platformu ${day(questions, "tr")}`,
+    `Last checked on ${day(checked, "en-GB")}`, `Son kontrol: ${day(checked, "tr")}`,
+  ]) assert.ok(app.includes(text), text);
 });
