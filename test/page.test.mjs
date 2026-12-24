@@ -33,7 +33,7 @@ function inPage(steps) {
     const otherLang = () => document.querySelector('#lang [aria-pressed="false"]').click();
     const maker = () => { pick("eu", "yes"); pick("kind", "software"); pick("role", "own"); pick("sector", "no"); };
     const details = () => { type("company", "Acme"); type("products", "Acme 1"); type("email", "security@example.com"); type("site", "https://example.com"); };
-    const files = () => [...$("files").querySelectorAll("pre")].map((pre) => pre.textContent);
+    const files = () => [...$("files").querySelectorAll("pre")].filter((pre) => !pre.closest(".draft")).map((pre) => pre.textContent);
     const drafts = () => [...results.querySelectorAll(".draft pre")].map((pre) => pre.textContent);
     const marked = () => document.querySelectorAll('[aria-invalid="true"]').length;`;
   const script = `<script>{ let out; try { ${helpers} out = { value: (() => { ${steps} })() }; } catch (error) { out = { error: String(error) }; }
@@ -219,4 +219,22 @@ test("page: the result offers the message to users in both languages, with or wi
   assert.equal(out.drafts, 6);
   assert.match(out.empty[0], /\[your company\]/);
   assert.match(out.filled[1], /^Konu: Acme 1 için.*security@example\.com.*Acme/s);
+});
+
+test("page: the drafts of the declaration are closed below the files, and only for a manufacturer", { skip }, () => {
+  const out = inPage(`const read = () => [...$("files").querySelectorAll(".draft")].map((d) => ({ open: d.open, text: d.querySelector("pre").textContent }));
+    const notes = {}, note = () => { notes[document.documentElement.lang] = $("files").textContent; };
+    maker(); details(); step(4); const first = read(); note(); otherLang(); const second = read(); note(); pick("role", "reseller"); step(4); return { first, second, notes, reseller: read().length, files: files().length };`);
+  assert.equal(out.first.length, 2);
+  for (const d of out.first) {
+    assert.equal(d.open, false);
+    assert.match(d.text, /^DRAFT, NOT A DECLARATION/);
+  }
+  assert.deepEqual(out.second, out.first);
+  // when it is needed, how long to keep it, languages, one for all laws
+  for (const art of ["13(12)", "13(13)", "13(20)", "28(2)", "28(3)"]) {
+    assert.ok(out.notes.en.includes(`Art. ${art}`), art);
+    assert.ok(out.notes.tr.includes(`Madde ${art}`), art);
+  }
+  assert.deepEqual([out.reseller, out.files], [0, 2]);
 });
