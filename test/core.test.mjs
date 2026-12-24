@@ -162,6 +162,7 @@ test("wrong fields are named", () => {
   assert.deepEqual(problems(details), []);
   assert.deepEqual(problems({}), ["company", "products", "email", "site", "ackDays", "triageDays", "updateDays", "fixDays"]);
   assert.deepEqual(problems({ ...details, site: "http://example.com", policyUrl: "javascript:alert(1)", ackDays: "0", fixDays: "1.5" }), ["site", "policyUrl", "ackDays", "fixDays"]);
+  for (const formUrl of ["http://example.com/report", "mailto:a@b.co", "example.com"]) assert.deepEqual(problems({ ...details, formUrl }), ["formUrl"], formUrl);
 });
 
 test("the page loads nothing from other servers and stores nothing", () => {
@@ -238,4 +239,12 @@ test("scope: a developer for a customer is told who the manufacturer usually is"
   assert.match(s.reason.en, /usually your customer.*offer the product yourself, or license your own code.*component list.*report flaws.*support period.*contract/);
   assert.match(s.reason.tr, /genelde müşterinizdir.*kendiniz de sunuyorsanız ya da kendi kodunuzu.*bileşen listesi.*bildirebileceği.*destek süresi.*sözleşmede/);
   assert.equal(scope({ ...maker, role: "customer", eu: "no" }).result, "out");
+});
+
+test("a report form is the second contact in both files, and nothing changes without it", () => {
+  const form = { ...details, formUrl: "https://example.com/report" };
+  assert.match(securityTxt(form, NOW), /^Contact: mailto:security@example\.com\nContact: https:\/\/example\.com\/report\nExpires: /);
+  assert.ok(policy(form, NOW).includes("Send an email to <security@example.com> or use our [report form](<https://example.com/report>), in English."));
+  assert.equal(securityTxt({ ...details, formUrl: "" }, NOW), securityTxt(details, NOW));
+  assert.equal(policy({ ...details, formUrl: "" }, NOW), policy(details, NOW));
 });

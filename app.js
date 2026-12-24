@@ -110,6 +110,7 @@
     { id: "company", label: { en: "Company name", tr: "Şirket adı" } },
     { id: "products", label: { en: "Products and versions the policy covers", tr: "Politikanın kapsadığı ürünler ve sürümler" }, hint: "Acme Desktop 3.x, Acme Mobile" },
     { id: "email", label: { en: "Email address for security reports", tr: "Güvenlik bildirimleri için e-posta" }, hint: "security@example.com", type: "email" },
+    { id: "formUrl", label: { en: "Address of your report form (optional)", tr: "Bildirim formunuzun adresi (isteğe bağlı)" }, hint: "https://example.com/report", type: "url" },
     { id: "site", label: { en: "Website, starting with https://", tr: "Web sitesi, https:// ile" }, hint: "https://example.com", type: "url" },
     { id: "policyUrl", label: { en: "Address where the policy will be (optional)", tr: "Politikanın yayımlanacağı adres (isteğe bağlı)" }, hint: "https://example.com/security", type: "url" },
     { id: "ackDays", label: { en: "Confirm a report within (days)", tr: "Bildirimi aldığınızı kaç günde yazarsınız?" }, value: "5", days: true },
