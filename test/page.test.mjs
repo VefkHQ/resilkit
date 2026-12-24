@@ -188,3 +188,14 @@ test("page: duties that start later are always open and have no status, whatever
   assert.notEqual(out.first[0].text, out.second[0].text);
   assert.equal(out.reseller, 0);
 });
+
+test("page: the title says what the page does, in the language of the reader", { skip }, () => {
+  const out = inPage(`const read = () => [document.documentElement.lang, document.title]; const first = read(); otherLang(); return Object.fromEntries([first, read()]);`);
+  assert.deepEqual(out, { en: "EU Cyber Resilience Act check | resilkit", tr: "AB Siber Dayanıklılık Yasası kontrolü | resilkit" });
+});
+
+test("page: without JavaScript the page says so in both languages", () => {
+  const page = readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8");
+  assert.match(page, /<html lang="en">/);
+  assert.match(page, /<noscript>\s*<p lang="en">[^<]+<\/p>\s*<p lang="tr">[^<]+<\/p>\s*<\/noscript>/);
+});
