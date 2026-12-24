@@ -220,3 +220,27 @@ test("page: the result offers the message to users in both languages, with or wi
   assert.match(out.empty[0], /\[your company\]/);
   assert.match(out.filled[1], /^Konu: Acme 1 için.*security@example\.com.*Acme/s);
 });
+
+test("page: a password manager and an ordinary app get different answers about who may assess", { skip }, () => {
+  const out = inPage(`const card = () => results.querySelector(".assessment h3").textContent;
+    maker(); pick("area", "identity"); const open = [...document.querySelectorAll('[id^="product-"]')].filter((s) => !s.hidden).map((s) => s.id);
+    pick("product-identity", "passwords"); show(); const manager = card(); pick("area", "none"); show(); const app = card();
+    otherLang(); return { open, manager, app, other: card() };`);
+  assert.deepEqual(out.open, ["product-identity"]);
+  assert.equal(new Set([out.manager, out.app, out.other]).size, 3);
+});
+
+test("page: the class question is only there for a product with the list", { skip }, () => {
+  const out = inPage(`const hidden = () => $("class").hidden; const empty = hidden(); maker(); const shown = hidden(); pick("role", "reseller"); const reseller = hidden(); show();
+    return { empty, shown, reseller, cards: results.querySelectorAll(".assessment").length };`);
+  assert.deepEqual(out, { empty: true, shown: false, reseller: true, cards: 0 });
+});
+
+test("page: the area closes after a click, stays open for the keyboard, and Change opens it", { skip }, () => {
+  const out = inPage(`maker(); const open = () => [...$("area").querySelectorAll("label")].filter((l) => l.offsetParent).length;
+    pick("area", "network"); const keyboard = open();
+    document.querySelector('[name="area"][value="identity"]').closest("label").dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    const mouse = open(); otherLang(); const other = open(); $("area").querySelector(".change").click();
+    return { keyboard, mouse, other, changed: open(), focus: document.activeElement.value };`);
+  assert.deepEqual(out, { keyboard: 7, mouse: 1, other: 1, changed: 7, focus: "identity" });
+});
