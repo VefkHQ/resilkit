@@ -152,7 +152,7 @@
     if (!email(a.email)) wrong.push("email");
     const site = https(a.site);
     if (!site) wrong.push("site");
-    if (line(a.policyUrl) && !https(a.policyUrl)) wrong.push("policyUrl");
+    for (const f of ["formUrl", "policyUrl"]) if (line(a[f]) && !https(a[f])) wrong.push(f);
     for (const f of ["ackDays", "triageDays", "updateDays", "fixDays"]) if (!days(a[f])) wrong.push(f);
     return wrong;
   }
@@ -166,6 +166,8 @@
   function securityTxt(a, now) {
     const expires = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 11, Math.min(now.getUTCDate(), 28)));
     const lines = [`Contact: mailto:${encodeURIComponent(email(a.email)).replace(/%40/g, "@")}`, `Expires: ${date(expires)}T00:00:00Z`];
+    // RFC 9116, 2.5.3: the order is the order of preference. Email comes first: it needs no account and is always there
+    if (https(a.formUrl)) lines.splice(1, 0, `Contact: ${https(a.formUrl)}`);
     if (https(a.policyUrl)) lines.push(`Policy: ${https(a.policyUrl)}`);
     lines.push(`Preferred-Languages: ${a.turkish ? "en, tr" : "en"}`);
     lines.push(`Canonical: ${new URL("/.well-known/security.txt", https(a.site)).href}`);
@@ -197,7 +199,7 @@ Not authorised under this policy: testing systems that ${c} does not own or cont
 
 ## 3. How to report
 
-Send an email to <${email(a.email)}>${a.turkish ? ", in English or Turkish" : ", in English"}.
+Send an email to <${email(a.email)}>${https(a.formUrl) ? ` or use our [report form](<${https(a.formUrl)}>)` : ""}${a.turkish ? ", in English or Turkish" : ", in English"}.
 
 Please include:
 
