@@ -39,6 +39,9 @@
       stillFix: "Do not ignore such flaws. For products supplied from 11 December 2027 you must fix them during the support period, and if the flaw is in a component, tell whoever makes or maintains it (Art. 13(6), Annex I Part II (2)). You do not have to tell them if you can confirm that they already know, or if nobody maintains it any more.",
       awareSource: "The explanations of when the clock starts and what needs no report follow the Commission's guidance, which is not binding:", awareLink: "C/2026/6013, points 213-218, 223 and 225",
       drafts: "Drafts for your reports", draftsHint: "Copy a draft, fill in the parts in [brackets] and paste them into the fields of the ENISA platform. The drafts are in English, like the platform, and use the names of its fields. A * marks what the form requires at that step. The law also asks for the points marked \"where available\" or \"where applicable\", although the form may leave them optional. Nothing is sent from here. Do not wait for missing details: send what you know in time and add to it later. For each case the platform takes the early warning first, then the 72-hour notification, then the final report.",
+      platformTitle: "Platform shows \"overdue\" or is down?",
+      overdue: "The legal deadline of the 72-hour notification counts from the moment you became aware (Art. 14(2)(b) and 14(4)(b)), not from the counter on the platform. On 17 November 2026 the counter showed a due date 48 hours after you sent the early warning, so a notification could appear as overdue before 72 hours had passed. ENISA plans to change this.",
+      unavailable: "If the platform is not available, wait until it is back and then report. In urgent cases you can also contact your CSIRT directly, but you still have to send the report on the platform.", platformLink: "questions about the platform, numbers 25 and 26",
       draftsSource: "Fields as published by ENISA on 21 December 2026; the form can change:", draftsLink: "glossary of the platform",
       draftKind: { vulnerability: "Exploited vulnerability", incident: "Severe incident" }, draftStage: { "24h": "early warning, 24 hours", "72h": "notification, 72 hours", final: "final report" },
       files: "Your files",
@@ -83,6 +86,9 @@
       stillFix: "Bu açıkları görmezden gelmeyin. 11 Aralık 2027'den itibaren piyasaya arz edilen ürünlerde bunları destek süresi boyunca kapatmanız zorunludur. Sorun hazır bir bileşenden geliyorsa onu üreten ya da bakımını yapan kişiye de bildirmeniz gerekir (Madde 13(6), Annex I Part II (2)). Açığı zaten bildiklerini doğrulayabiliyorsanız ya da bileşenin bakımını artık kimse yapmıyorsa bu gerekmez.",
       awareSource: "Sürenin ne zaman başladığı ve neyin bildirilmediği, Komisyon'un bağlayıcı olmayan rehberine göre açıklanmıştır:", awareLink: "C/2026/6013, 213-218, 223 ve 225. noktalar",
       drafts: "Bildirim taslakları", draftsHint: "Bir taslağı kopyalayın, [köşeli parantez] içindeki yerleri doldurun ve ENISA platformundaki alanlara yapıştırın. Taslaklar, platform gibi İngilizcedir ve oradaki alan adlarını kullanır. * işareti, formun o adımda zorunlu tuttuğu alanları gösterir. Yasa, \"where available\" (bilgi varsa) ve \"where applicable\" (geçerliyse) yazan noktaları da ister; form bunları isteğe bağlı bırakmış olabilir. Buradan hiçbir şey gönderilmez. Eksik ayrıntıları beklemeyin: bildiklerinizi süresinde gönderin, sonra tamamlayın. Platform her olay için önce ilk uyarıyı, sonra 72 saatlik bildirimi, en son da son raporu alır.",
+      platformTitle: "Platform \"overdue\" mi gösteriyor ya da açılmıyor mu?",
+      overdue: "72 saatlik bildirimin yasal süresi, platformdaki sayaçtan değil, olayı öğrendiğiniz andan başlar (Madde 14(2)(b) ve 14(4)(b)). 17 Kasım 2026'da sayaç, son tarihi ilk uyarıyı gönderdikten 48 saat sonrası olarak gösteriyordu; bu yüzden 72 saat dolmadan bildirim \"overdue\" (gecikmiş) görünebiliyordu. ENISA bunu değiştirmeyi planlıyor.",
+      unavailable: "Platforma erişilemiyorsa yeniden açılmasını bekleyip bildirimi o zaman yapın. Acil durumda CSIRT'inize doğrudan da ulaşabilirsiniz, ama bildirimi yine platformdan göndermeniz gerekir.", platformLink: "platform hakkında sorular, 25 ve 26. sorular",
       draftsSource: "Alanlar ENISA'nın 21 Aralık 2026'da yayımladığı hâliyledir; form değişebilir:", draftsLink: "platformun alan sözlüğü",
       draftKind: { vulnerability: "Kullanılan açık", incident: "Ciddi olay" }, draftStage: { "24h": "ilk uyarı, 24 saat", "72h": "bildirim, 72 saat", final: "son rapor" },
       files: "Dosyalarınız",
@@ -133,6 +139,7 @@
   }
   const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
 
+  const FAQ = "https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions";
   // the plain HTML of the Official Journal: the only view of EUR-Lex that jumps to an article
   const ARTICLES = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402847";
 
@@ -314,10 +321,12 @@
           el("strong", {}, d.mark[lang]), el("div", {}, el("span", { className: "time" }, d.time[lang]), el("p", {}, d.what[lang]), refLink(d.ref))))),
         el("p", {}, link("https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp", t.srp), " · ", link(LAW, t.law)),
         el("p", {}, t.where),
-        el("details", { className: "more" }, el("summary", {}, t.noReportTitle), el("p", {}, t.noReport, " ", link("https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions", t.voluntaryLink)), el("p", {}, t.stillFix)),
+        el("details", { className: "more" }, el("summary", {}, t.noReportTitle), el("p", {}, t.noReport, " ", link(FAQ, t.voluntaryLink)), el("p", {}, t.stillFix)),
         el("p", { className: "note" }, t.awareSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.awareLink)),
         el("p", { className: "note" }, t.small),
         el("h3", { className: "section" }, t.drafts), el("p", {}, t.draftsHint),
+        el("details", { className: "more platform" }, el("summary", {}, t.platformTitle), el("p", {}, t.overdue), el("p", {}, t.unavailable),
+          el("p", { className: "note" }, link(FAQ, t.platformLink))),
         ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text))),
         el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)));
     }

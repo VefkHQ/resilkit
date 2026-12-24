@@ -228,7 +228,7 @@ test("every source the page links to is in SOURCES.md, with the dates that the p
   const checked = sources.match(/Last full check: \*\*(.+?)\*\*/)[1];
   for (const text of [
     `published by ENISA on ${day(version[2], "en-GB")}`, `ENISA'nın ${day(version[2], "tr")}`,
-    `reports yet on ${day(questions, "en-GB")}`, `platformu ${day(questions, "tr")}`,
+    `reports yet on ${day(questions, "en-GB")}`, `On ${day(questions, "en-GB")} the counter`, `${day(questions, "tr")}'da sayaç`, `platformu ${day(questions, "tr")}`,
     `Last checked on ${day(checked, "en-GB")}`, `Son kontrol: ${day(checked, "tr")}`,
   ]) assert.ok(app.includes(text), text);
 });
