@@ -1,9 +1,10 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, reports, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
+      pageTitle: "EU Cyber Resilience Act check | resilkit",
       title: "Is your company ready for the EU Cyber Resilience Act?",
       intro: "Answer a few questions. You get a to-do list, a draft disclosure policy and a security.txt file.",
       privacy: "Everything stays in this tab. Nothing is sent or stored, and the answers are gone when you close the page.",
@@ -38,8 +39,14 @@
       stillFix: "Do not ignore such flaws. For products supplied from 11 December 2027 you must fix them during the support period, and if the flaw is in a component, tell whoever makes or maintains it (Art. 13(6), Annex I Part II (2)). You do not have to tell them if you can confirm that they already know, or if nobody maintains it any more.",
       awareSource: "The explanations of when the clock starts and what needs no report follow the Commission's guidance, which is not binding:", awareLink: "C/2026/6013, points 213-218, 223 and 225",
       drafts: "Drafts for your reports", draftsHint: "Copy a draft, fill in the parts in [brackets] and paste them into the fields of the ENISA platform. The drafts are in English, like the platform, and use the names of its fields. A * marks what the form requires at that step. The law also asks for the points marked \"where available\" or \"where applicable\", although the form may leave them optional. Nothing is sent from here. Do not wait for missing details: send what you know in time and add to it later. For each case the platform takes the early warning first, then the 72-hour notification, then the final report.",
+      platformTitle: "Platform shows \"overdue\" or is down?",
+      overdue: "The legal deadline of the 72-hour notification counts from the moment you became aware (Art. 14(2)(b) and 14(4)(b)), not from the counter on the platform. On 17 November 2026 the counter showed a due date 48 hours after you sent the early warning, so a notification could appear as overdue before 72 hours had passed. ENISA plans to change this.",
+      unavailable: "If the platform is not available, wait until it is back and then report. In urgent cases you can also contact your CSIRT directly, but you still have to send the report on the platform.", platformLink: "questions about the platform, numbers 25 and 26",
       draftsSource: "Fields as published by ENISA on 21 December 2026; the form can change:", draftsLink: "glossary of the platform",
       draftKind: { vulnerability: "Exploited vulnerability", incident: "Severe incident" }, draftStage: { "24h": "early warning, 24 hours", "72h": "notification, 72 hours", final: "final report" },
+      notices: "Message to your users", noticesHint: "Tell the affected users, and where appropriate all users, what happened and what they can do (Art. 14(8)). Do this first for those affected. If you do not do it in time, the CSIRT may inform them itself. Do not publish details that help attackers. Nothing is sent from here.",
+      noticesSource: "It need not all be public at once: details may be limited to the users concerned, above all in sensitive environments. This follows the Commission's guidance, which is not binding:", noticesLink: "C/2026/6013, points 219-221",
+      noticeLang: { en: "Message in English", tr: "Message in Turkish" },
       files: "Your files",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
@@ -47,6 +54,7 @@
       footer: "This is a guide, not legal advice. Based on Regulation (EU) 2024/2847, the Commission's guidance C/2026/6013, RFC 9116 and ENISA's draft advisory of October 2026. Last checked on 23 December 2026.",
     },
     tr: {
+      pageTitle: "AB Siber Dayanıklılık Yasası kontrolü | resilkit",
       title: "Şirketiniz AB Siber Dayanıklılık Yasası'na hazır mı?",
       intro: "Birkaç soruyu cevaplayın. Yapılacaklar listesi, bildirim politikası taslağı ve security.txt dosyası alın.",
       privacy: "Her şey bu sekmede kalır. Hiçbir şey gönderilmez ya da saklanmaz; sayfayı kapatınca cevaplar silinir.",
@@ -81,8 +89,14 @@
       stillFix: "Bu açıkları görmezden gelmeyin. 11 Aralık 2027'den itibaren piyasaya arz edilen ürünlerde bunları destek süresi boyunca kapatmanız zorunludur. Sorun hazır bir bileşenden geliyorsa onu üreten ya da bakımını yapan kişiye de bildirmeniz gerekir (Madde 13(6), Annex I Part II (2)). Açığı zaten bildiklerini doğrulayabiliyorsanız ya da bileşenin bakımını artık kimse yapmıyorsa bu gerekmez.",
       awareSource: "Sürenin ne zaman başladığı ve neyin bildirilmediği, Komisyon'un bağlayıcı olmayan rehberine göre açıklanmıştır:", awareLink: "C/2026/6013, 213-218, 223 ve 225. noktalar",
       drafts: "Bildirim taslakları", draftsHint: "Bir taslağı kopyalayın, [köşeli parantez] içindeki yerleri doldurun ve ENISA platformundaki alanlara yapıştırın. Taslaklar, platform gibi İngilizcedir ve oradaki alan adlarını kullanır. * işareti, formun o adımda zorunlu tuttuğu alanları gösterir. Yasa, \"where available\" (bilgi varsa) ve \"where applicable\" (geçerliyse) yazan noktaları da ister; form bunları isteğe bağlı bırakmış olabilir. Buradan hiçbir şey gönderilmez. Eksik ayrıntıları beklemeyin: bildiklerinizi süresinde gönderin, sonra tamamlayın. Platform her olay için önce ilk uyarıyı, sonra 72 saatlik bildirimi, en son da son raporu alır.",
+      platformTitle: "Platform \"overdue\" mi gösteriyor ya da açılmıyor mu?",
+      overdue: "72 saatlik bildirimin yasal süresi, platformdaki sayaçtan değil, olayı öğrendiğiniz andan başlar (Madde 14(2)(b) ve 14(4)(b)). 17 Kasım 2026'da sayaç, son tarihi ilk uyarıyı gönderdikten 48 saat sonrası olarak gösteriyordu; bu yüzden 72 saat dolmadan bildirim \"overdue\" (gecikmiş) görünebiliyordu. ENISA bunu değiştirmeyi planlıyor.",
+      unavailable: "Platforma erişilemiyorsa yeniden açılmasını bekleyip bildirimi o zaman yapın. Acil durumda CSIRT'inize doğrudan da ulaşabilirsiniz, ama bildirimi yine platformdan göndermeniz gerekir.", platformLink: "platform hakkında sorular, 25 ve 26. sorular",
       draftsSource: "Alanlar ENISA'nın 21 Aralık 2026'da yayımladığı hâliyledir; form değişebilir:", draftsLink: "platformun alan sözlüğü",
       draftKind: { vulnerability: "Kullanılan açık", incident: "Ciddi olay" }, draftStage: { "24h": "ilk uyarı, 24 saat", "72h": "bildirim, 72 saat", final: "son rapor" },
+      notices: "Kullanıcılarınıza mesaj", noticesHint: "Etkilenen kullanıcılara, gerekiyorsa bütün kullanıcılara ne olduğunu ve ne yapabileceklerini bildirin (Madde 14(8)). Önce etkilenenlere haber verin. Bunu zamanında yapmazsanız CSIRT kullanıcıları kendisi bilgilendirebilir. Saldırganların işine yarayacak ayrıntıları yayımlamayın. Buradan hiçbir şey gönderilmez.",
+      noticesSource: "Her şeyin hemen herkese açıklanması gerekmez: ayrıntılar, özellikle hassas ortamlarda, ilgili kullanıcılarla sınırlı tutulabilir. Bu, Komisyon'un bağlayıcı olmayan rehberine dayanır:", noticesLink: "C/2026/6013, 219-221. noktalar",
+      noticeLang: { en: "İngilizce mesaj", tr: "Türkçe mesaj" },
       files: "Dosyalarınız",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
@@ -100,13 +114,15 @@
       ["saas", { en: "Only used in the browser", tr: "Yalnızca tarayıcıdan kullanılıyor" }],
       ["oss", { en: "Open source, not commercial", tr: "Açık kaynak, ticari değil" }]] },
     { id: "role", q: { en: "Whose name is on it?", tr: "Üzerinde kimin adı var?" }, options: [
-      ["own", { en: "Ours", tr: "Bizim" }], ["reseller", { en: "Another company's; we resell it", tr: "Başka bir şirketin; biz satıyoruz" }]] },
+      ["own", { en: "Ours", tr: "Bizim" }], ["reseller", { en: "Another company's; we resell it", tr: "Başka bir şirketin; biz satıyoruz" }],
+      ["customer", { en: "Our customer's; we develop it for them", tr: "Müşterimizin; onun için geliştiriyoruz" }]] },
     { id: "sector", q: { en: "Is it a medical, vehicle, aviation, marine or defence product?", tr: "Tıbbi cihaz, araç, havacılık, denizcilik ya da savunma ürünü mü?" }, options: ["yes", "no"] },
   ];
   const FIELDS = [
     { id: "company", label: { en: "Company name", tr: "Şirket adı" } },
     { id: "products", label: { en: "Products and versions the policy covers", tr: "Politikanın kapsadığı ürünler ve sürümler" }, hint: "Acme Desktop 3.x, Acme Mobile" },
     { id: "email", label: { en: "Email address for security reports", tr: "Güvenlik bildirimleri için e-posta" }, hint: "security@example.com", type: "email" },
+    { id: "formUrl", label: { en: "Address of your report form (optional)", tr: "Bildirim formunuzun adresi (isteğe bağlı)" }, hint: "https://example.com/report", type: "url" },
     { id: "site", label: { en: "Website, starting with https://", tr: "Web sitesi, https:// ile" }, hint: "https://example.com", type: "url" },
     { id: "policyUrl", label: { en: "Address where the policy will be (optional)", tr: "Politikanın yayımlanacağı adres (isteğe bağlı)" }, hint: "https://example.com/security", type: "url" },
     { id: "ackDays", label: { en: "Confirm a report within (days)", tr: "Bildirimi aldığınızı kaç günde yazarsınız?" }, value: "5", days: true },
@@ -129,6 +145,7 @@
   }
   const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
 
+  const FAQ = "https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions";
   // the plain HTML of the Official Journal: the only view of EUR-Lex that jumps to an article
   const ARTICLES = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402847";
 
@@ -178,6 +195,7 @@
     const t = T[lang];
     const old = $("form").childElementCount ? answers() : null;
     document.documentElement.lang = lang;
+    document.title = t.pageTitle;
     for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
     $("footer").append(" ", ...SOURCES.flatMap((s, i) => [i ? " · " : "", link(s.url, s.name[lang])]));
     for (const b of $("lang").children) b.setAttribute("aria-pressed", String(b.value === lang));
@@ -309,12 +327,17 @@
           el("strong", {}, d.mark[lang]), el("div", {}, el("span", { className: "time" }, d.time[lang]), el("p", {}, d.what[lang]), refLink(d.ref))))),
         el("p", {}, link("https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp", t.srp), " · ", link(LAW, t.law)),
         el("p", {}, t.where),
-        el("details", { className: "more" }, el("summary", {}, t.noReportTitle), el("p", {}, t.noReport, " ", link("https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions", t.voluntaryLink)), el("p", {}, t.stillFix)),
+        el("details", { className: "more" }, el("summary", {}, t.noReportTitle), el("p", {}, t.noReport, " ", link(FAQ, t.voluntaryLink)), el("p", {}, t.stillFix)),
         el("p", { className: "note" }, t.awareSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.awareLink)),
         el("p", { className: "note" }, t.small),
         el("h3", { className: "section" }, t.drafts), el("p", {}, t.draftsHint),
         ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text))),
-        el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)));
+        el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)),
+        el("details", { className: "more platform" }, el("summary", {}, t.platformTitle), el("p", {}, t.overdue), el("p", {}, t.unavailable),
+          el("p", { className: "note" }, link(FAQ, t.platformLink))),
+        el("h3", { className: "section" }, t.notices), el("p", {}, t.noticesHint),
+        ...userNotices(a).map((n) => el("details", { className: "more notice" }, el("summary", {}, t.noticeLang[n.lang]), ...textBlock(n.name, n.text))),
+        el("p", { className: "note" }, t.noticesSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.noticesLink)));
     }
     if (!s.duties) out.push(filesOffer());
     out.push(navRow(...(s.duties ? [button(t.print, () => window.print(), { className: "plain" })] : []),

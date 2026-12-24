@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { scope, checklist, problems, securityTxt, policy, reports, DUTIES, LATER, DEADLINES, SOURCES } = globalThis.resilkit;
+const { scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, SOURCES } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -162,6 +162,7 @@ test("wrong fields are named", () => {
   assert.deepEqual(problems(details), []);
   assert.deepEqual(problems({}), ["company", "products", "email", "site", "ackDays", "triageDays", "updateDays", "fixDays"]);
   assert.deepEqual(problems({ ...details, site: "http://example.com", policyUrl: "javascript:alert(1)", ackDays: "0", fixDays: "1.5" }), ["site", "policyUrl", "ackDays", "fixDays"]);
+  for (const formUrl of ["http://example.com/report", "mailto:a@b.co", "example.com"]) assert.deepEqual(problems({ ...details, formUrl }), ["formUrl"], formUrl);
 });
 
 test("the page loads nothing from other servers and stores nothing", () => {
@@ -227,7 +228,41 @@ test("every source the page links to is in SOURCES.md, with the dates that the p
   const checked = sources.match(/Last full check: \*\*(.+?)\*\*/)[1];
   for (const text of [
     `published by ENISA on ${day(version[2], "en-GB")}`, `ENISA'nın ${day(version[2], "tr")}`,
-    `reports yet on ${day(questions, "en-GB")}`, `platformu ${day(questions, "tr")}`,
+    `reports yet on ${day(questions, "en-GB")}`, `On ${day(questions, "en-GB")} the counter`, `${day(questions, "tr")}'da sayaç`, `platformu ${day(questions, "tr")}`,
     `Last checked on ${day(checked, "en-GB")}`, `Son kontrol: ${day(checked, "tr")}`,
   ]) assert.ok(app.includes(text), text);
+});
+
+test("scope: a developer for a customer is told who the manufacturer usually is", () => {
+  const s = scope({ ...maker, role: "customer" });
+  assert.deepEqual([s.result, s.duties, s.ref], ["unclear", false, "Art. 3(13), 13(5)"]);
+  assert.match(s.reason.en, /usually your customer.*offer the product yourself, or license your own code.*component list.*report flaws.*support period.*contract/);
+  assert.match(s.reason.tr, /genelde müşterinizdir.*kendiniz de sunuyorsanız ya da kendi kodunuzu.*bileşen listesi.*bildirebileceği.*destek süresi.*sözleşmede/);
+  assert.equal(scope({ ...maker, role: "customer", eu: "no" }).result, "out");
+});
+
+test("a report form is the second contact in both files, and nothing changes without it", () => {
+  const form = { ...details, formUrl: "https://example.com/report" };
+  assert.match(securityTxt(form, NOW), /^Contact: mailto:security@example\.com\nContact: https:\/\/example\.com\/report\nExpires: /);
+  assert.ok(policy(form, NOW).includes("Send an email to <security@example.com> or use our [report form](<https://example.com/report>), in English."));
+  assert.equal(securityTxt({ ...details, formUrl: "" }, NOW), securityTxt(details, NOW));
+  assert.equal(policy({ ...details, formUrl: "" }, NOW), policy(details, NOW));
+});
+
+test("the message to users names product, action, next update and contact, in both languages", () => {
+  const parts = {
+    en: [/^Subject: Security notice/, /Affected:/, /What happened:/, /What you should do now:/, /Next update:/, /Contact us:/],
+    tr: [/^Konu: /, /Etkilenen:/, /Ne oldu:/, /Şimdi ne yapmalısınız:/, /Sonraki bilgilendirme:/, /Bize ulaşın:/],
+  };
+  const filled = userNotices({ ...details, formUrl: "https://example.com/report" });
+  const empty = userNotices({});
+  assert.deepEqual(filled.map((n) => n.lang), ["en", "tr"]);
+  for (const n of [...filled, ...empty]) {
+    for (const part of parts[n.lang]) assert.match(n.text, part);
+    assert.doesNotMatch(n.text, /undefined|null|\b24\b|\b72\b/);
+  }
+  for (const n of filled) for (const value of ["Acme 3.x", "security@example.com | https://example.com/report", "\nAcme\n"]) assert.ok(n.text.includes(value), value);
+  assert.match(empty[0].text, /\[your company\]/);
+  assert.match(empty[1].text, /\[şirketiniz\]/);
+  assert.doesNotMatch(userNotices({ email: "nope", company: "A\nContact us: x" })[0].text, /nope|^Contact us: x/m);
 });

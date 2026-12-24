@@ -32,6 +32,11 @@
         "You sell a product under someone else's brand. The to-do list of this page is for manufacturers, so it is not shown. Importers and distributors have their own duties from 11 December 2027, for example to check the CE mark and to tell the manufacturer about a vulnerability they learn of. If you put your own name on the product or change it substantially, you count as the manufacturer.",
         "Başkasının markasını taşıyan bir ürünü satıyorsunuz. Bu sayfadaki liste üreticiler için olduğundan gösterilmiyor. İthalatçı ve dağıtıcıların 11 Aralık 2027'den itibaren ayrı yükümlülükleri var; örneğin CE işaretini kontrol etmek ve öğrendikleri bir açığı üreticiye bildirmek. Ürüne kendi adınızı koyar ya da onu önemli ölçüde değiştirirseniz üretici sayılırsınız."), ref: "Art. 19-21, 71(2)" };
     }
+    if (a.role === "customer") {
+      return { result: "unclear", duties: false, reason: L(
+        "The manufacturer is whoever markets a product under their own name, also when someone else developed it. Here that is usually your customer, so the to-do list is not shown. You are covered too when you offer the product yourself, or license your own code to the customer (Commission guidance, example 7, not binding): then answer again with \"Ours\". Your customer will probably ask you for a component list, a way to report flaws to you and fixes during the support period. Settle this in your contract.",
+        "Başkası geliştirmiş olsa bile, bir ürünü kendi adıyla piyasaya sunan üreticidir. Burada bu genelde müşterinizdir; bu yüzden liste gösterilmiyor. Ürünü kendiniz de sunuyorsanız ya da kendi kodunuzu müşteriye lisanslıyorsanız siz de kapsamdasınız (Komisyon rehberi, 7. örnek, bağlayıcı değil): bu durumda soruyu \"Bizim\" diye cevaplayın. Müşteriniz büyük olasılıkla sizden bileşen listesi, açıkları size bildirebileceği bir yol ve destek süresi boyunca düzeltme isteyecektir. Bunları sözleşmede netleştirin."), ref: "Art. 3(13), 13(5)" };
+    }
     if (a.kind === "oss") {
       return { result: "unclear", duties: false, reason: L(
         "Free and open source software that is not part of a commercial activity is generally not covered, so the to-do list is not shown. If you charge for it, sell a paid edition or make money through it, answer again as software. Donations or optional paid support alone usually do not count. A company or foundation that keeps up such a project for commercial use (a steward) has a few lighter duties from 11 December 2027 and is not fined.",
@@ -147,7 +152,7 @@
     if (!email(a.email)) wrong.push("email");
     const site = https(a.site);
     if (!site) wrong.push("site");
-    if (line(a.policyUrl) && !https(a.policyUrl)) wrong.push("policyUrl");
+    for (const f of ["formUrl", "policyUrl"]) if (line(a[f]) && !https(a[f])) wrong.push(f);
     for (const f of ["ackDays", "triageDays", "updateDays", "fixDays"]) if (!days(a[f])) wrong.push(f);
     return wrong;
   }
@@ -161,6 +166,8 @@
   function securityTxt(a, now) {
     const expires = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 11, Math.min(now.getUTCDate(), 28)));
     const lines = [`Contact: mailto:${encodeURIComponent(email(a.email)).replace(/%40/g, "@")}`, `Expires: ${date(expires)}T00:00:00Z`];
+    // RFC 9116, 2.5.3: the order is the order of preference. Email comes first: it needs no account and is always there
+    if (https(a.formUrl)) lines.splice(1, 0, `Contact: ${https(a.formUrl)}`);
     if (https(a.policyUrl)) lines.push(`Policy: ${https(a.policyUrl)}`);
     lines.push(`Preferred-Languages: ${a.turkish ? "en, tr" : "en"}`);
     lines.push(`Canonical: ${new URL("/.well-known/security.txt", https(a.site)).href}`);
@@ -192,7 +199,7 @@ Not authorised under this policy: testing systems that ${c} does not own or cont
 
 ## 3. How to report
 
-Send an email to <${email(a.email)}>${a.turkish ? ", in English or Turkish" : ", in English"}.
+Send an email to <${email(a.email)}>${https(a.formUrl) ? ` or use our [report form](<${https(a.formUrl)}>)` : ""}${a.turkish ? ", in English or Turkish" : ", in English"}.
 
 Please include:
 
@@ -313,5 +320,51 @@ Adapted from the [ENISA CVD policy template](https://www.enisa.europa.eu/sites/d
     ];
   }
 
-  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, reports, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  /**
+   * Drafts of the message to users (Art. 14(8)), as plain text. In both languages, whatever the page shows:
+   * it goes to customers, not to the ENISA platform. They also work when step 3 is empty.
+   */
+  function userNotices(a) {
+    const company = line(a.company);
+    const products = line(a.products);
+    const ways = [email(a.email), https(a.formUrl)].filter(Boolean).join(" | ");
+    return [
+      { lang: "en", name: "user-notice-en.txt", text: `Subject: Security notice for ${products || "[product]"}
+
+Affected: ${products ? `[which of these, with versions: ${products}]` : "[product and affected versions]"}
+
+What happened:
+[the vulnerability or incident in plain words, and what it can mean for you]
+
+What you should do now:
+[the steps, for example the version to install or a workaround; if there is nothing to do, say so]
+
+Next update:
+[when you will write again]
+
+Contact us: ${ways || "[email address or report form]"}
+
+${company || "[your company]"}
+` },
+      { lang: "tr", name: "user-notice-tr.txt", text: `Konu: ${products || "[ürün]"} için güvenlik duyurusu
+
+Etkilenen: ${products ? `[bunlardan hangisi, sürümleriyle: ${products}]` : "[ürün ve etkilenen sürümler]"}
+
+Ne oldu:
+[açığı ya da olayı sade bir dille ve sizin için ne anlama gelebileceğini yazın]
+
+Şimdi ne yapmalısınız:
+[adımlar, örneğin yüklenecek sürüm ya da geçici önlem; yapılacak bir şey yoksa bunu yazın]
+
+Sonraki bilgilendirme:
+[bir sonraki mesajı ne zaman yazacağınız]
+
+Bize ulaşın: ${ways || "[e-posta adresi ya da bildirim formu]"}
+
+${company || "[şirketiniz]"}
+` },
+    ];
+  }
+
+  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

@@ -188,3 +188,35 @@ test("page: duties that start later are always open and have no status, whatever
   assert.notEqual(out.first[0].text, out.second[0].text);
   assert.equal(out.reseller, 0);
 });
+
+test("page: the title says what the page does, in the language of the reader", { skip }, () => {
+  const out = inPage(`const read = () => [document.documentElement.lang, document.title]; const first = read(); otherLang(); return Object.fromEntries([first, read()]);`);
+  assert.deepEqual(out, { en: "EU Cyber Resilience Act check | resilkit", tr: "AB Siber Dayanıklılık Yasası kontrolü | resilkit" });
+});
+
+test("page: without JavaScript the page says so in both languages", () => {
+  const page = readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8");
+  assert.match(page, /<html lang="en">/);
+  assert.match(page, /<noscript>\s*<p lang="en">[^<]+<\/p>\s*<p lang="tr">[^<]+<\/p>\s*<\/noscript>/);
+});
+
+test("page: a developer for a customer gets the answer after step 1, without the list", { skip }, () => {
+  const out = inPage(`maker(); pick("role", "customer"); const disabled = $("step2").disabled; $("next").click();
+    return { disabled, shown: !results.hidden, duties: results.querySelectorAll(".duties li").length };`);
+  assert.deepEqual(out, { disabled: true, shown: true, duties: 0 });
+});
+
+test("page: the reporting card explains an early \"overdue\" and a platform that is down", { skip }, () => {
+  const out = inPage(`const read = () => [document.documentElement.lang, results.querySelector(".platform").textContent];
+    maker(); show(); const first = read(); otherLang(); return Object.fromEntries([first, read()]);`);
+  assert.match(out.en, /counts from the moment you became aware \(Art\. 14\(2\)\(b\) and 14\(4\)\(b\)\).*17 November 2026.*wait until it is back.*CSIRT directly.*still have to send/);
+  assert.match(out.tr, /öğrendiğiniz andan başlar.*17 Kasım 2026.*açılmasını bekleyip.*CSIRT'inize doğrudan.*platformdan göndermeniz/);
+});
+
+test("page: the result offers the message to users in both languages, with or without step 3", { skip }, () => {
+  const out = inPage(`const read = () => [...results.querySelectorAll(".notice pre")].map((p) => p.textContent);
+    maker(); show(); const empty = read(); details(); show(); return { empty, filled: read(), drafts: drafts().length };`);
+  assert.equal(out.drafts, 6);
+  assert.match(out.empty[0], /\[your company\]/);
+  assert.match(out.filled[1], /^Konu: Acme 1 için.*security@example\.com.*Acme/s);
+});
