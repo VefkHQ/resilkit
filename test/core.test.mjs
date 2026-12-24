@@ -41,9 +41,10 @@ test("the sources are official texts", () => {
 });
 
 test("checklist: an unanswered question is never shown as done", () => {
-  assert.ok(checklist({}).every((d) => d.status === "unsure"));
+  assert.ok(checklist({}).every((d) => d.status === "open"));
   const list = checklist({ report: "yes", policy: "no", sbom: "x" });
-  assert.deepEqual(["report", "policy", "sbom"].map((id) => list.find((d) => d.id === id).status), ["yes", "no", "unsure"]);
+  assert.deepEqual(["report", "policy", "sbom"].map((id) => list.find((d) => d.id === id).status), ["yes", "no", "open"]);
+  assert.equal(checklist({ report: "unsure" })[0].status, "unsure");
 });
 
 test("only reporting is due now, and security.txt is not called a legal duty", () => {
@@ -89,7 +90,7 @@ test("the duties that start later name what to do when the product does not comp
 });
 
 test("every text exists in both languages", () => {
-  const texts = [...SOURCES.map((s) => s.name), ...DUTIES.flatMap((d) => [d.question, d.title, d.how]), ...LATER.map((d) => d.text), ...DEADLINES.flatMap((d) => [d.time, d.what])];
+  const texts = [...SOURCES.map((s) => s.name), ...DUTIES.flatMap((d) => [d.question, d.title, d.how]), ...LATER.map((d) => d.text), ...DEADLINES.flatMap((d) => [d.mark, d.time, d.what])];
   for (const t of texts) assert.ok(t.en && t.tr && t.en !== t.tr);
 });
 
@@ -165,8 +166,8 @@ test("wrong fields are named", () => {
 
 test("the page loads nothing from other servers and stores nothing", () => {
   const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
-  assert.doesNotMatch(read("index.html") + read("style.css"), /(?:src|href)="(?:https?:)?\/\/|url\(|@import/);
-  assert.match(read("index.html"), /default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; form-action 'none'/);
+  assert.doesNotMatch(read("index.html") + read("style.css"), /(?:src|href)="(?:https?:)?\/\/|url\((?!"fonts\/[\w-]+\.woff2"\))|@import/);
+  assert.match(read("index.html"), /default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; form-action 'none'/);
   assert.doesNotMatch(read("app.js") + read("core.js"), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|cookie|innerHTML/);
 });
 

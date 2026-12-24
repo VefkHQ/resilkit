@@ -4,23 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- nothing on this page may contact a server -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; form-action 'none'; base-uri 'none'">
 <title>resilkit</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <strong>resilkit</strong>
-  <button type="button" id="lang" class="plain"></button>
+  <div id="lang" role="group" aria-label="Language / Dil">
+    <button type="button" value="en" lang="en" aria-label="EN, English">EN</button>
+    <button type="button" value="tr" lang="tr" aria-label="TR, Türkçe">TR</button>
+  </div>
 </header>
-<main>
-  <h1 id="title"></h1>
-  <p id="intro"></p>
-  <p class="note" id="privacy"></p>
-  <form id="form" novalidate></form>
-  <section id="results" hidden tabindex="-1"></section>
-</main>
-<footer id="footer"></footer>
+<div class="layout">
+  <aside>
+    <h1 id="title"></h1>
+    <p id="progress" aria-hidden="true"></p>
+    <nav id="steps"></nav>
+    <div class="about">
+      <p id="intro"></p>
+      <p id="privacy"></p>
+    </div>
+  </aside>
+  <main>
+    <form id="form" novalidate></form>
+    <section id="results" hidden></section>
+    <section id="files" hidden></section>
+  </main>
+  <footer id="footer"></footer>
+</div>
 <noscript>This page needs JavaScript. It runs only in your browser.</noscript>
 <script src="core.js"></script>
 <script src="app.js"></script>

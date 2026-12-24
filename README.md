@@ -10,7 +10,7 @@ Answer a few questions and leave with a to-do list and files you can use. In Eng
 
 [Use it](#use-it) · [Sources](#sources) · [Contribute](CONTRIBUTING.md)
 
-<img src="docs/result-en.png" width="720" alt="The result page of resilkit: whether the Cyber Resilience Act seems to apply, why, and the start of the to-do list.">
+<img src="docs/result-en.png" width="720" alt="The result page of resilkit: whether the Cyber Resilience Act seems to apply, and the start of the to-do list.">
 
 > **This is a guide, not legal advice.** Have a lawyer check the policy before you publish it.
 
@@ -76,6 +76,7 @@ options, use the [disclose.io policymaker](https://policymaker.disclose.io).
 
 ## License
 
-[MIT](LICENSE). The policy text is adapted from ENISA's CVD policy template (public
+[MIT](LICENSE). The font in `fonts/` is [DM Sans](https://github.com/googlefonts/dm-fonts), under the
+[SIL Open Font License](fonts/OFL.txt). The policy text is adapted from ENISA's CVD policy template (public
 consultation draft, October 2026), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
