@@ -231,3 +231,11 @@ test("every source the page links to is in SOURCES.md, with the dates that the p
     `Last checked on ${day(checked, "en-GB")}`, `Son kontrol: ${day(checked, "tr")}`,
   ]) assert.ok(app.includes(text), text);
 });
+
+test("scope: a developer for a customer is told who the manufacturer usually is", () => {
+  const s = scope({ ...maker, role: "customer" });
+  assert.deepEqual([s.result, s.duties, s.ref], ["unclear", false, "Art. 3(13), 13(5)"]);
+  assert.match(s.reason.en, /usually your customer.*offer the product yourself, or license your own code.*component list.*report flaws.*support period.*contract/);
+  assert.match(s.reason.tr, /genelde müşterinizdir.*kendiniz de sunuyorsanız ya da kendi kodunuzu.*bileşen listesi.*bildirebileceği.*destek süresi.*sözleşmede/);
+  assert.equal(scope({ ...maker, role: "customer", eu: "no" }).result, "out");
+});

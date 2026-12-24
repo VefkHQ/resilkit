@@ -199,3 +199,9 @@ test("page: without JavaScript the page says so in both languages", () => {
   assert.match(page, /<html lang="en">/);
   assert.match(page, /<noscript>\s*<p lang="en">[^<]+<\/p>\s*<p lang="tr">[^<]+<\/p>\s*<\/noscript>/);
 });
+
+test("page: a developer for a customer gets the answer after step 1, without the list", { skip }, () => {
+  const out = inPage(`maker(); pick("role", "customer"); const disabled = $("step2").disabled; $("next").click();
+    return { disabled, shown: !results.hidden, duties: results.querySelectorAll(".duties li").length };`);
+  assert.deepEqual(out, { disabled: true, shown: true, duties: 0 });
+});

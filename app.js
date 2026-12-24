@@ -102,7 +102,8 @@
       ["saas", { en: "Only used in the browser", tr: "Yalnızca tarayıcıdan kullanılıyor" }],
       ["oss", { en: "Open source, not commercial", tr: "Açık kaynak, ticari değil" }]] },
     { id: "role", q: { en: "Whose name is on it?", tr: "Üzerinde kimin adı var?" }, options: [
-      ["own", { en: "Ours", tr: "Bizim" }], ["reseller", { en: "Another company's; we resell it", tr: "Başka bir şirketin; biz satıyoruz" }]] },
+      ["own", { en: "Ours", tr: "Bizim" }], ["reseller", { en: "Another company's; we resell it", tr: "Başka bir şirketin; biz satıyoruz" }],
+      ["customer", { en: "Our customer's; we develop it for them", tr: "Müşterimizin; onun için geliştiriyoruz" }]] },
     { id: "sector", q: { en: "Is it a medical, vehicle, aviation, marine or defence product?", tr: "Tıbbi cihaz, araç, havacılık, denizcilik ya da savunma ürünü mü?" }, options: ["yes", "no"] },
   ];
   const FIELDS = [
