@@ -320,5 +320,51 @@ Adapted from the [ENISA CVD policy template](https://www.enisa.europa.eu/sites/d
     ];
   }
 
-  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, reports, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  /**
+   * Drafts of the message to users (Art. 14(8)), as plain text. In both languages, whatever the page shows:
+   * it goes to customers, not to the ENISA platform. They also work when step 3 is empty.
+   */
+  function userNotices(a) {
+    const company = line(a.company);
+    const products = line(a.products);
+    const ways = [email(a.email), https(a.formUrl)].filter(Boolean).join(" | ");
+    return [
+      { lang: "en", name: "user-notice-en.txt", text: `Subject: Security notice for ${products || "[product]"}
+
+Affected: ${products ? `[which of these, with versions: ${products}]` : "[product and affected versions]"}
+
+What happened:
+[the vulnerability or incident in plain words, and what it can mean for you]
+
+What you should do now:
+[the steps, for example the version to install or a workaround; if there is nothing to do, say so]
+
+Next update:
+[when you will write again]
+
+Contact us: ${ways || "[email address or report form]"}
+
+${company || "[your company]"}
+` },
+      { lang: "tr", name: "user-notice-tr.txt", text: `Konu: ${products || "[ürün]"} için güvenlik duyurusu
+
+Etkilenen: ${products ? `[bunlardan hangisi, sürümleriyle: ${products}]` : "[ürün ve etkilenen sürümler]"}
+
+Ne oldu:
+[açığı ya da olayı sade bir dille ve sizin için ne anlama gelebileceğini yazın]
+
+Şimdi ne yapmalısınız:
+[adımlar, örneğin yüklenecek sürüm ya da geçici önlem; yapılacak bir şey yoksa bunu yazın]
+
+Sonraki bilgilendirme:
+[bir sonraki mesajı ne zaman yazacağınız]
+
+Bize ulaşın: ${ways || "[e-posta adresi ya da bildirim formu]"}
+
+${company || "[şirketiniz]"}
+` },
+    ];
+  }
+
+  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

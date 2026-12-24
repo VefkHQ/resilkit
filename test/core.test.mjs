@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { scope, checklist, problems, securityTxt, policy, reports, DUTIES, LATER, DEADLINES, SOURCES } = globalThis.resilkit;
+const { scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, SOURCES } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -247,4 +247,22 @@ test("a report form is the second contact in both files, and nothing changes wit
   assert.ok(policy(form, NOW).includes("Send an email to <security@example.com> or use our [report form](<https://example.com/report>), in English."));
   assert.equal(securityTxt({ ...details, formUrl: "" }, NOW), securityTxt(details, NOW));
   assert.equal(policy({ ...details, formUrl: "" }, NOW), policy(details, NOW));
+});
+
+test("the message to users names product, action, next update and contact, in both languages", () => {
+  const parts = {
+    en: [/^Subject: Security notice/, /Affected:/, /What happened:/, /What you should do now:/, /Next update:/, /Contact us:/],
+    tr: [/^Konu: /, /Etkilenen:/, /Ne oldu:/, /Şimdi ne yapmalısınız:/, /Sonraki bilgilendirme:/, /Bize ulaşın:/],
+  };
+  const filled = userNotices({ ...details, formUrl: "https://example.com/report" });
+  const empty = userNotices({});
+  assert.deepEqual(filled.map((n) => n.lang), ["en", "tr"]);
+  for (const n of [...filled, ...empty]) {
+    for (const part of parts[n.lang]) assert.match(n.text, part);
+    assert.doesNotMatch(n.text, /undefined|null|\b24\b|\b72\b/);
+  }
+  for (const n of filled) for (const value of ["Acme 3.x", "security@example.com | https://example.com/report", "\nAcme\n"]) assert.ok(n.text.includes(value), value);
+  assert.match(empty[0].text, /\[your company\]/);
+  assert.match(empty[1].text, /\[şirketiniz\]/);
+  assert.doesNotMatch(userNotices({ email: "nope", company: "A\nContact us: x" })[0].text, /nope|^Contact us: x/m);
 });

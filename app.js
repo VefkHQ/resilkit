@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, reports, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -44,6 +44,9 @@
       unavailable: "If the platform is not available, wait until it is back and then report. In urgent cases you can also contact your CSIRT directly, but you still have to send the report on the platform.", platformLink: "questions about the platform, numbers 25 and 26",
       draftsSource: "Fields as published by ENISA on 21 December 2026; the form can change:", draftsLink: "glossary of the platform",
       draftKind: { vulnerability: "Exploited vulnerability", incident: "Severe incident" }, draftStage: { "24h": "early warning, 24 hours", "72h": "notification, 72 hours", final: "final report" },
+      notices: "Message to your users", noticesHint: "Tell the affected users, and where appropriate all users, what happened and what they can do (Art. 14(8)). Do this first for those affected. If you do not do it in time, the CSIRT may inform them itself. Do not publish details that help attackers. Nothing is sent from here.",
+      noticesSource: "It need not all be public at once: details may be limited to the users concerned, above all in sensitive environments. This follows the Commission's guidance, which is not binding:", noticesLink: "C/2026/6013, points 219-221",
+      noticeLang: { en: "Message in English", tr: "Message in Turkish" },
       files: "Your files",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
@@ -91,6 +94,9 @@
       unavailable: "Platforma erişilemiyorsa yeniden açılmasını bekleyip bildirimi o zaman yapın. Acil durumda CSIRT'inize doğrudan da ulaşabilirsiniz, ama bildirimi yine platformdan göndermeniz gerekir.", platformLink: "platform hakkında sorular, 25 ve 26. sorular",
       draftsSource: "Alanlar ENISA'nın 21 Aralık 2026'da yayımladığı hâliyledir; form değişebilir:", draftsLink: "platformun alan sözlüğü",
       draftKind: { vulnerability: "Kullanılan açık", incident: "Ciddi olay" }, draftStage: { "24h": "ilk uyarı, 24 saat", "72h": "bildirim, 72 saat", final: "son rapor" },
+      notices: "Kullanıcılarınıza mesaj", noticesHint: "Etkilenen kullanıcılara, gerekiyorsa bütün kullanıcılara ne olduğunu ve ne yapabileceklerini bildirin (Madde 14(8)). Önce etkilenenlere haber verin. Bunu zamanında yapmazsanız CSIRT kullanıcıları kendisi bilgilendirebilir. Saldırganların işine yarayacak ayrıntıları yayımlamayın. Buradan hiçbir şey gönderilmez.",
+      noticesSource: "Her şeyin hemen herkese açıklanması gerekmez: ayrıntılar, özellikle hassas ortamlarda, ilgili kullanıcılarla sınırlı tutulabilir. Bu, Komisyon'un bağlayıcı olmayan rehberine dayanır:", noticesLink: "C/2026/6013, 219-221. noktalar",
+      noticeLang: { en: "İngilizce mesaj", tr: "Türkçe mesaj" },
       files: "Dosyalarınız",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
@@ -325,10 +331,13 @@
         el("p", { className: "note" }, t.awareSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.awareLink)),
         el("p", { className: "note" }, t.small),
         el("h3", { className: "section" }, t.drafts), el("p", {}, t.draftsHint),
+        ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text))),
+        el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)),
         el("details", { className: "more platform" }, el("summary", {}, t.platformTitle), el("p", {}, t.overdue), el("p", {}, t.unavailable),
           el("p", { className: "note" }, link(FAQ, t.platformLink))),
-        ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text))),
-        el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)));
+        el("h3", { className: "section" }, t.notices), el("p", {}, t.noticesHint),
+        ...userNotices(a).map((n) => el("details", { className: "more notice" }, el("summary", {}, t.noticeLang[n.lang]), ...textBlock(n.name, n.text))),
+        el("p", { className: "note" }, t.noticesSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.noticesLink)));
     }
     if (!s.duties) out.push(filesOffer());
     out.push(navRow(...(s.duties ? [button(t.print, () => window.print(), { className: "plain" })] : []),
