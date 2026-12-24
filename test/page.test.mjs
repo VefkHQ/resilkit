@@ -205,3 +205,10 @@ test("page: a developer for a customer gets the answer after step 1, without the
     return { disabled, shown: !results.hidden, duties: results.querySelectorAll(".duties li").length };`);
   assert.deepEqual(out, { disabled: true, shown: true, duties: 0 });
 });
+
+test("page: the reporting card explains an early \"overdue\" and a platform that is down", { skip }, () => {
+  const out = inPage(`const read = () => [document.documentElement.lang, results.querySelector(".platform").textContent];
+    maker(); show(); const first = read(); otherLang(); return Object.fromEntries([first, read()]);`);
+  assert.match(out.en, /counts from the moment you became aware \(Art\. 14\(2\)\(b\) and 14\(4\)\(b\)\).*17 November 2026.*wait until it is back.*CSIRT directly.*still have to send/);
+  assert.match(out.tr, /öğrendiğiniz andan başlar.*17 Kasım 2026.*açılmasını bekleyip.*CSIRT'inize doğrudan.*platformdan göndermeniz/);
+});

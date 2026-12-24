@@ -16,7 +16,7 @@ law is worse than none. Last full check: **23 December 2026**.
 | Source | Version we used | What depends on it | Look again |
 | --- | --- | --- | --- |
 | [Glossary of the platform](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp/cra-srp-glossary2) | 1.8, 21 December 2026 | the six report drafts: field names, `*` marks and length limits; the date under them (`draftsSource`) | every month |
-| [Questions about the platform](https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions) | 17 November 2026 | no voluntary reports yet (question 27) and the date in that sentence (`noReport`), register only when you need to report (9), English only (24) | every month |
+| [Questions about the platform](https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions) | 17 November 2026 | no voluntary reports yet (question 27) and the date in that sentence (`noReport`), register only when you need to report (9), English only (24), platform not available (25), the 72-hour counter (26) and the date in that text (`overdue`) | every month |
 | [Main page of the platform](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp) | platform version 1.6, 15 December 2026 | the link on the reporting card | every month: it names new versions of the platform |
 | [Advisory on security.txt and disclosure policies](https://www.enisa.europa.eu/sites/default/files/2026-10/Technical%20Advisory%20on%20security.txt%20CVD%20Policies%20and%20Security%20Advisories%20Public%20Consultation.pdf) | draft for consultation, October 2026 | the text of the disclosure policy, and the advice to add `security.txt` | every month, until the final version is out |
 
@@ -35,8 +35,8 @@ law is worse than none. Last full check: **23 December 2026**.
   link to the PDF changes too.
 - **"The drafts are in English, like the platform"** (`draftsHint` in `app.js`): ENISA is
   looking into more languages.
-- **The 72-hour counter of the platform** (question 26): not on the page yet, #37 adds it.
-  It shows a due date 48 hours after the early warning; ENISA plans to change this.
+- **The 72-hour counter of the platform** (`overdue` in `app.js`): wrong as soon as ENISA
+  changes it. It showed a due date 48 hours after the early warning.
 - **Art. 13(4), 31(3) and 32** (`docs` in `core.js`): [Regulation (EU) 2025/327](https://eur-lex.europa.eu/eli/reg/2025/327/oj)
   changes them from 26 March 2027, for health record systems. The page does not mention
   these systems.
