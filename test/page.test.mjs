@@ -212,3 +212,11 @@ test("page: the reporting card explains an early \"overdue\" and a platform that
   assert.match(out.en, /counts from the moment you became aware \(Art\. 14\(2\)\(b\) and 14\(4\)\(b\)\).*17 November 2026.*wait until it is back.*CSIRT directly.*still have to send/);
   assert.match(out.tr, /öğrendiğiniz andan başlar.*17 Kasım 2026.*açılmasını bekleyip.*CSIRT'inize doğrudan.*platformdan göndermeniz/);
 });
+
+test("page: the result offers the message to users in both languages, with or without step 3", { skip }, () => {
+  const out = inPage(`const read = () => [...results.querySelectorAll(".notice pre")].map((p) => p.textContent);
+    maker(); show(); const empty = read(); details(); show(); return { empty, filled: read(), drafts: drafts().length };`);
+  assert.equal(out.drafts, 6);
+  assert.match(out.empty[0], /\[your company\]/);
+  assert.match(out.filled[1], /^Konu: Acme 1 için.*security@example\.com.*Acme/s);
+});

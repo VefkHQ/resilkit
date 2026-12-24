@@ -22,6 +22,7 @@ Answer a few questions and leave with a to-do list and files you can use. In Eng
 | What is still missing? | a to-do list, sorted by the date each duty applies from |
 | Attackers use a flaw in our product, or there is a severe incident. What now? | a card with the deadlines: 24 hours, 72 hours and the final report |
 | What do we write to the authorities? | six drafts with the field names of the ENISA platform |
+| What do we tell our users? | a draft message in English and Turkish |
 | How do people report a flaw to us? | a draft disclosure policy and a `security.txt` file ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) |
 
 The duty to report already applies, since 11 September 2026. Most other duties start on
