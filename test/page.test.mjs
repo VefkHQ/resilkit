@@ -292,6 +292,27 @@ test("page: the drafts of the declaration are closed below the files, and only f
   assert.deepEqual([out.reseller, out.files], [0, 2]);
 });
 
+test("page: the CE mark comes after the declaration, first with the place that fits the product, and only for a manufacturer", { skip }, () => {
+  const out = inPage(`const read = () => { const places = [...$("files").querySelectorAll(".ce")]; return { places: places.map((p) => p.textContent), text: $("files").textContent, last: places.length > 0 && !!([...$("files").querySelectorAll(".draft")].at(-1).compareDocumentPosition(places[0]) & Node.DOCUMENT_POSITION_FOLLOWING) }; };
+    const all = {}, note = (kind) => { all[document.documentElement.lang + kind] = read(); };
+    maker(); details(); step(4); note("Software"); otherLang(); note("Software"); pick("kind", "device"); step(4); note("Device"); otherLang(); note("Device");
+    pick("role", "reseller"); step(4); return { ...all, reseller: read().places.length };`);
+  assert.match(out.enSoftware.places[0], /^Software needs it too\..*declaration of conformity or on the website.*Art\. 30\(1\)/);
+  assert.match(out.trSoftware.places[0], /^Yazılım için de gerekir\..*uygunluk beyanına ya da ürünün web sitesine.*Madde 30\(1\)/);
+  assert.match(out.enDevice.places[0], /^On a device, .*packaging and on the EU declaration.*nature of the product calls for it, .*5 mm, as long as it stays visible/);
+  assert.match(out.trDevice.places[0], /^Cihazda işaret .*ambalaja ve AB uygunluk beyanına.*yapısı gerektiriyorsa .*görünür ve okunaklı kalmak şartıyla 5 mm/);
+  for (const [lang, word] of [["en", "Art."], ["tr", "Madde"]]) {
+    const { places, text, last } = out[`${lang}Software`];
+    assert.equal(places.length, 2);
+    assert.ok(last, "after the drafts of the declaration");
+    // when, the number of the notified body, one mark for all laws
+    for (const art of ["13(12), 30(3)", "30(2)", "30(4)", "30(5)"]) assert.ok(text.includes(`${word} ${art}`), art);
+  }
+  assert.match(out.enSoftware.text, /only after the assessment has shown .*declaration is drawn up, and before you place .*from 11 December 2027/);
+  assert.match(out.trSoftware.text, /ancak değerlendirme .*beyan hazırlandıktan sonra, ürünü AB pazarına arz etmeden önce .*11 Aralık 2027/);
+  assert.equal(out.reseller, 0);
+});
+
 test("page: the dates can be downloaded as a calendar file, and the component list names its tools", { skip }, () => {
   const out = inPage(`const saved = []; HTMLAnchorElement.prototype.click = function () { saved.push(this.download); };
     maker(); show(); [...results.querySelectorAll(".actions button")].find((b) => /calendar|takvim/i.test(b.textContent)).click();

@@ -26,6 +26,7 @@ Answer a few questions and leave with a to-do list and files you can use. In Eng
 | What do we tell our users? | a draft message in English and Turkish |
 | How do people report a flaw to us? | a draft disclosure policy and a `security.txt` file ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) |
 | What does the EU declaration of conformity look like? | two drafts, full and simplified, to complete after the assessment |
+| Where does the CE mark go, and when? | a short answer for software and for devices |
 
 The duty to report already applies, since 11 September 2026. Most other duties start on
 11 December 2027.
