@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -53,6 +53,9 @@
       notices: "Message to your users", noticesHint: "Tell the affected users, and where appropriate all users, what happened and what they can do (Art. 14(8)). Do this first for those affected. If you do not do it in time, the CSIRT may inform them itself. Do not publish details that help attackers. Nothing is sent from here.",
       noticesSource: "It need not all be public at once: details may be limited to the users concerned, above all in sensitive environments. This follows the Commission's guidance, which is not binding:", noticesLink: "C/2026/6013, points 219-221",
       noticeLang: { en: "Message in English", tr: "Message in Turkish" },
+      advisories: "Advisory for a fixed flaw", advisoriesHint: "The message above is for a flaw that attackers use or a severe incident, even if there is no fix yet. This one is for every flaw you fix: publish it once the security update is available. A flaw that attackers used can need both. The advisory is required from 11 December 2027 (Annex I Part II (4)). Updates that fix security problems also need a message that tells users what to do (Annex I Part II (8)).",
+      advisoriesWait: "Publishing may wait only in duly justified cases, if you consider its security risks greater than its security benefits, and only until users have had the possibility to install the update (Annex I Part II (4)). ENISA recommends also offering the advisory in CSAF, a format that programs can read, where feasible. A free editor for it:",
+      advisoryLang: { en: "Advisory in English", tr: "Advisory in Turkish" },
       files: "Your files",
       declarations: "Later: EU declaration of conformity",
       declarationsHint: "From 11 December 2027 a product needs this declaration before you put it on the EU market (Art. 13(12)). It comes last, after the conformity assessment and the technical file. So these are only drafts, and they do not show that your product complies.",
@@ -115,6 +118,9 @@
       notices: "Kullanıcılarınıza mesaj", noticesHint: "Etkilenen kullanıcılara, gerekiyorsa bütün kullanıcılara ne olduğunu ve ne yapabileceklerini bildirin (Madde 14(8)). Önce etkilenenlere haber verin. Bunu zamanında yapmazsanız CSIRT kullanıcıları kendisi bilgilendirebilir. Saldırganların işine yarayacak ayrıntıları yayımlamayın. Buradan hiçbir şey gönderilmez.",
       noticesSource: "Her şeyin hemen herkese açıklanması gerekmez: ayrıntılar, özellikle hassas ortamlarda, ilgili kullanıcılarla sınırlı tutulabilir. Bu, Komisyon'un bağlayıcı olmayan rehberine dayanır:", noticesLink: "C/2026/6013, 219-221. noktalar",
       noticeLang: { en: "İngilizce mesaj", tr: "Türkçe mesaj" },
+      advisories: "Kapatılan açık için duyuru", advisoriesHint: "Yukarıdaki mesaj, saldırganların kullandığı bir açık ya da ciddi bir olay içindir; henüz düzeltme olmasa bile gönderilir. Bu duyuru ise kapattığınız her açık içindir: güvenlik güncellemesi kullanıcılara sunulunca yayımlayın. Saldırganların kullandığı bir açık için ikisi de gerekebilir. Duyuru 11 Aralık 2027'den itibaren zorunludur (Annex I Part II (4)). Güvenlik sorunlarını gideren güncellemelerle birlikte kullanıcıya ne yapacağını söyleyen bir mesaj da gerekir (Annex I Part II (8)).",
+      advisoriesWait: "Yayımlamayı yalnızca haklı gerekçesi olan durumlarda, yani güvenlik açısından riskini yararından büyük görüyorsanız erteleyebilirsiniz; o zaman da en fazla kullanıcılar güncellemeyi kurma imkânı bulana kadar (Annex I Part II (4)). ENISA, mümkünse duyuruyu programların okuyabildiği CSAF biçiminde de sunmayı öneriyor. Bunun için ücretsiz bir düzenleyici:",
+      advisoryLang: { en: "İngilizce duyuru", tr: "Türkçe duyuru" },
       files: "Dosyalarınız",
       declarations: "Daha sonra: AB uygunluk beyanı",
       declarationsHint: "11 Aralık 2027'den itibaren bir ürünü AB pazarına sunmadan önce bu beyan gerekir (Madde 13(12)). Beyan en son, uygunluk değerlendirmesinden ve teknik dosyadan sonra hazırlanır. Bu yüzden bunlar yalnızca taslaktır ve ürününüzün yasaya uyduğunu göstermez.",
@@ -423,7 +429,10 @@
           el("p", { className: "note" }, link(FAQ, t.platformLink))),
         el("h3", { className: "section" }, t.notices), el("p", {}, t.noticesHint),
         ...userNotices(a).map((n) => el("details", { className: "more notice" }, el("summary", {}, t.noticeLang[n.lang]), ...textBlock(n.name, n.text))),
-        el("p", { className: "note" }, t.noticesSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.noticesLink)));
+        el("p", { className: "note" }, t.noticesSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.noticesLink)),
+        el("h3", { className: "section" }, t.advisories), el("p", {}, t.advisoriesHint),
+        ...advisories(a).map((n) => el("details", { className: "more advisory" }, el("summary", {}, t.advisoryLang[n.lang]), ...textBlock(n.name, n.text))),
+        el("p", { className: "note" }, t.advisoriesWait, " ", link("https://github.com/secvisogram/secvisogram", "Secvisogram")));
     }
     if (!s.duties) out.push(filesOffer());
     out.push(navRow(...(s.duties ? [button(t.print, () => window.print(), { className: "plain" })] : []),

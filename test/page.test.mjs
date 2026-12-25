@@ -239,6 +239,18 @@ test("page: the result offers the message to users in both languages, with or wi
   assert.match(out.filled[1], /^Konu: Acme 1 için.*security@example\.com.*Acme/s);
 });
 
+test("page: the advisory comes after the message to users and says which is needed when, only for a manufacturer", { skip }, () => {
+  const out = inPage(`const read = () => ({ text: results.textContent, open: [...results.querySelectorAll(".advisory")].map((d) => d.open), names: [...results.querySelectorAll(".notice, .advisory")].map((d) => d.className) });
+    maker(); show(); const en = read(); otherLang(); const tr = read(); pick("role", "reseller"); show(); return { en, tr, reseller: read().open.length };`);
+  for (const page of [out.en, out.tr]) {
+    assert.deepEqual(page.open, [false, false]);
+    assert.deepEqual(page.names, ["more notice", "more notice", "more advisory", "more advisory"]);
+  }
+  assert.match(out.en.text, /attackers use or a severe incident, even if there is no fix yet\. This one is for every flaw you fix.*11 December 2027[^]*only in duly justified cases.*only until users have had the possibility/);
+  assert.match(out.tr.text, /henüz düzeltme olmasa bile gönderilir\. Bu duyuru ise kapattığınız her açık içindir.*11 Aralık 2027[^]*yalnızca haklı gerekçesi olan durumlarda.*en fazla kullanıcılar güncellemeyi kurma imkânı bulana kadar/);
+  assert.equal(out.reseller, 0);
+});
+
 test("page: the plan is closed, follows the language, and is printed alone", { skip }, () => {
   const out = inPage(`const read = () => [...results.querySelectorAll(".plan")].map((d) => ({ open: d.open, text: d.querySelector("pre").textContent }));
     let printed = 0; window.print = () => { printed += document.body.classList.contains("only-plan"); };

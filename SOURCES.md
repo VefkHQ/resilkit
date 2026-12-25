@@ -20,7 +20,7 @@ law is worse than none. Last full check: **23 December 2026**.
 | [Glossary of the platform](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp/cra-srp-glossary2) | 1.8, 21 December 2026 | the six report drafts: field names, `*` marks and length limits; the date under them (`draftsSource`) | every month |
 | [Questions about the platform](https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions) | 17 November 2026 | no voluntary reports yet (question 27) and the date in that sentence (`noReport`), register only when you need to report (9), English only (24), platform not available (25), the 72-hour counter (26) and the date in that text (`overdue`) | every month |
 | [Main page of the platform](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp) | platform version 1.6, 15 December 2026 | the link on the reporting card | every month: it names new versions of the platform |
-| [Advisory on security.txt and disclosure policies](https://www.enisa.europa.eu/sites/default/files/2026-10/Technical%20Advisory%20on%20security.txt%20CVD%20Policies%20and%20Security%20Advisories%20Public%20Consultation.pdf) | draft for consultation, October 2026 | the text of the disclosure policy, and the advice to add `security.txt` | every month, until the final version is out |
+| [Advisory on security.txt and disclosure policies](https://www.enisa.europa.eu/sites/default/files/2026-10/Technical%20Advisory%20on%20security.txt%20CVD%20Policies%20and%20Security%20Advisories%20Public%20Consultation.pdf) | draft for consultation, October 2026 | the text of the disclosure policy, the advice to add `security.txt`, the parts of the advisory for a fixed flaw and the advice about CSAF | every month, until the final version is out |
 
 ## Standards
 
@@ -35,6 +35,7 @@ law is worse than none. Last full check: **23 December 2026**.
 | --- | --- | --- | --- |
 | [Syft](https://github.com/anchore/syft) | 1.58.0, 25 December 2026 | the line about it in the item `sbom` (`DUTIES` in `core.js`) | once a year |
 | [cdxgen](https://github.com/CycloneDX/cdxgen) | 12.9.3, 25 December 2026 | the line about it in the same item | once a year |
+| [Secvisogram](https://github.com/secvisogram/secvisogram) | 2.7.0, 26 December 2026 | the link below the advisory for a fixed flaw | once a year |
 
 ## Texts that will become wrong
 
