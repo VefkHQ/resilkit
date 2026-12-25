@@ -66,6 +66,17 @@ legend + * { clear: both; }
 .radios label { display: flex; align-items: center; gap: .55rem; padding: .35rem 0; cursor: pointer; }
 .radios input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
 .radios.stacked { flex-direction: column; }
+.radios small { display: block; }
+.radios label:has(small) { align-items: flex-start; }
+.radios label:has(small) input { margin-top: .2rem; }
+legend + .hint { margin-bottom: .5rem; }
+#class { margin-top: 1.25rem; }
+.picked label:not(:has(:checked)) { display: none; }
+button.change { background: none; border: 0; padding: .25rem 0; color: var(--accent); text-decoration: underline; }
+.assessment { border: 1px solid var(--line); border-radius: .75rem; background: var(--panel); padding: 1.25rem; margin: 1.5rem 0 .5rem; }
+.assessment h3 { margin: 0 0 .5rem; }
+.assessment p { margin-bottom: .5rem; }
+.assessment .refs { margin: 0; }
 
 .field { margin: 0 0 1rem; }
 .field label { display: block; font-weight: 500; margin-bottom: .25rem; }
@@ -162,7 +173,7 @@ input { scroll-margin-bottom: 6rem; }
   :focus-visible { outline: none; }
   .layout { display: block; padding: 0; }
   aside { display: block; margin: 0; position: static; max-height: none; padding: 0; }
-  header, nav, form, .actions, .about, #progress, .offer, summary::after { display: none; }
+  header, nav, form, .actions, .change, .about, #progress, .offer, summary::after { display: none; }
   h2, h3, h4 { break-after: avoid; }
   .duties li, .timeline li, .verdict { break-inside: avoid; }
   pre { max-height: none; }

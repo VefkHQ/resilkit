@@ -60,6 +60,87 @@
       "Kendi adınızla yazılım ya da cihaz üretip AB'de sunuyorsunuz. Şirketiniz AB dışında olsa bile bu genelde sizi yasadaki \"üretici\" yapar. Hiçbir cihaza ya da ağa dolaylı olarak bile bağlanmayan ürün kapsam dışıdır. AB'de yetkili temsilci atamak isteğe bağlıdır. AB'deki ithalatçı 11 Aralık 2027'den itibaren belgelerinizi ve CE işaretinizi kontrol etmek zorundadır."), ref: "Art. 2(1), 3(13), 18(1), 19(2)" };
   }
 
+  const ACT = "https://eur-lex.europa.eu/eli/reg_impl/2025/2392/oj";
+  const STANDARDS = "https://digital-strategy.ec.europa.eu/en/policies/cra-standardisation";
+
+  // one row for each entry of Annex III (classes "I" and "II") and Annex IV ("critical")
+  const P = (id, cls, en, tr) => ({ id, cls, name: L(en, tr) });
+  /** The product types, grouped by area so that the question stays short. The grouping is ours, not the law's. */
+  const AREAS = [
+    { id: "identity", name: L("Identity and access", "Kimlik ve erişim"), hint: L("Password manager, single sign-on, certificate management", "Parola yöneticisi, tek oturum açma, sertifika yönetimi"), products: [
+      P("iam", "I", "Identity or privileged access management, including authentication and access control readers, biometric ones too", "Kimlik ya da ayrıcalıklı erişim yönetimi, kimlik doğrulama ve geçiş kontrol okuyucuları (biyometrik olanlar dahil)"),
+      P("passwords", "I", "Password manager", "Parola yöneticisi"),
+      P("pki", "I", "Public key infrastructure or digital certificate issuance", "Açık anahtar altyapısı (PKI) ya da dijital sertifika üretimi"),
+    ] },
+    { id: "network", name: L("Network and protection", "Ağ ve koruma"), hint: L("VPN, firewall, antivirus, router", "VPN, güvenlik duvarı, antivirüs, router"), products: [
+      P("vpn", "I", "VPN", "VPN"),
+      P("firewall", "II", "Firewall, intrusion detection or prevention system", "Güvenlik duvarı, saldırı tespit ya da önleme sistemi"),
+      P("antivirus", "I", "Antivirus or malware removal", "Antivirüs, zararlı yazılım temizleme"),
+      P("router", "I", "Router, modem for the internet, or switch", "Router, internet modemi, switch"),
+      P("netmgmt", "I", "Network management system", "Ağ yönetim sistemi"),
+      P("siem", "I", "Security information and event management (SIEM)", "Güvenlik olaylarını toplayıp analiz eden sistem (SIEM)"),
+      P("netif", "I", "Physical or virtual network interface", "Fiziksel ya da sanal ağ arayüzü"),
+    ] },
+    { id: "system", name: L("Operating system, browser, virtualisation", "İşletim sistemi, tarayıcı, sanallaştırma"), hint: L("Boot manager, hypervisor, container runtime", "Boot yöneticisi, hipervizör, konteyner çalıştırıcı"), products: [
+      P("os", "I", "Operating system", "İşletim sistemi"),
+      P("browser", "I", "Browser, standalone or embedded", "Tarayıcı (tek başına ya da gömülü)"),
+      P("boot", "I", "Boot manager", "Boot yöneticisi"),
+      P("hypervisor", "II", "Hypervisor or container runtime", "Hipervizör ya da konteyner çalıştırıcı"),
+    ] },
+    { id: "chips", name: L("Chips, smart cards and meters", "Çip, akıllı kart ve sayaç"), hint: L("Processor with security functions, secure element, smart meter gateway", "Güvenlik işlevli işlemci, güvenli eleman, akıllı sayaç ağ geçidi"), products: [
+      P("cpu", "I", "Microprocessor with security functions", "Güvenlik işlevli mikroişlemci"),
+      P("mcu", "I", "Microcontroller with security functions", "Güvenlik işlevli mikrodenetleyici"),
+      P("asic", "I", "ASIC or FPGA with security functions", "Güvenlik işlevli ASIC ya da FPGA"),
+      P("tamper-cpu", "II", "Tamper-resistant microprocessor", "Kurcalamaya dayanıklı mikroişlemci"),
+      P("tamper-mcu", "II", "Tamper-resistant microcontroller", "Kurcalamaya dayanıklı mikrodenetleyici"),
+      P("securitybox", "critical", "Hardware device with a security box, for example a payment terminal", "Güvenlik kutulu donanım, örneğin ödeme terminali"),
+      P("smartcard", "critical", "Smart card or secure element", "Akıllı kart ya da güvenli eleman"),
+      P("meter", "critical", "Smart meter gateway or a device for secure cryptoprocessing", "Akıllı sayaç ağ geçidi ya da güvenli kripto işlemleri cihazı"),
+    ] },
+    { id: "home", name: L("Smart home and wearables", "Akıllı ev ve giyilebilir"), hint: L("Smart lock, camera, voice assistant, connected toy, smartwatch", "Akıllı kilit, kamera, sesli asistan, bağlantılı oyuncak, akıllı saat"), products: [
+      P("assistant", "I", "Smart home virtual assistant", "Akıllı ev sesli asistanı"),
+      P("homesecurity", "I", "Smart home security: door lock, camera, baby monitor, alarm", "Akıllı ev güvenliği: kapı kilidi, kamera, bebek monitörü, alarm"),
+      P("toy", "I", "Connected toy that interacts or tracks location", "Etkileşen ya da konum izleyen bağlantılı oyuncak"),
+      P("wearable", "I", "Wearable for health monitoring (not a medical device) or for children", "Sağlık izleyen (tıbbi cihaz olmayan) ya da çocuklara yönelik giyilebilir ürün"),
+    ] },
+  ];
+
+  const OSS = L(
+    "Free and open source software in this class can use any of the normal ways, including your own assessment, if its technical documentation is public when it is placed on the market (Art. 32(5)).",
+    "Bu sınıftaki özgür ve açık kaynak yazılım, piyasaya arz edilirken teknik belgeleri herkese açıksa kendi değerlendirmeniz dahil normal yolların hepsini kullanabilir (Madde 32(5)).");
+  const ASSESSMENTS = {
+    none: { ref: "Art. 32(1)", title: L("You can assess it yourself", "Kendiniz değerlendirebilirsiniz"), text: L(
+      "Your product is in none of the listed classes. Your own assessment (internal control) is enough. You may also use an outside body.",
+      "Ürününüz yasadaki özel sınıflardan birinde değil. Kendi değerlendirmeniz (iç kontrol) yeterlidir. İsterseniz bir dış kuruluşa da başvurabilirsiniz.") },
+    I: { ref: "Art. 32(2)", title: L("For now, plan for an outside assessment", "Şimdilik dış değerlendirme planlayın"), text: L(
+      "Class I (important product). The exception: you can assess it yourself if you apply harmonised standards, common specifications or a European certification scheme (at least \"substantial\") in full. If you apply them only in part, or none exist, a notified body is needed.",
+      "Sınıf I (önemli ürün). İstisna: uyumlaştırılmış standartları, ortak şartnameleri ya da bir Avrupa sertifikasyonunu (en az \"substantial\") tam uygularsanız kendiniz değerlendirebilirsiniz. Kısmen uygularsanız ya da hiçbiri yoksa onaylanmış bir kuruluş gerekir."),
+      notes: [L("On 24 December 2026 we found no harmonised standard for this law listed in the Official Journal. Check again before you plan.", "24 Aralık 2026'da bu yasa için Resmi Gazete'de yayımlanmış bir uyumlaştırılmış standart bulamadık. Plan yapmadan önce yeniden kontrol edin."), OSS],
+      source: { name: L("Commission: CRA standardisation", "Komisyon: CRA standart çalışmaları"), url: STANDARDS } },
+    II: { ref: "Art. 32(3)", title: L("An outside assessment is needed", "Dış kuruluş gerekir"), text: L(
+      "Class II (important product). It takes a notified body or, where one exists, a European cybersecurity certificate of at least \"substantial\".",
+      "Sınıf II (önemli ürün). Onaylanmış bir kuruluş ya da varsa en az \"substantial\" düzeyinde bir Avrupa siber güvenlik sertifikası gerekir."), notes: [OSS] },
+    critical: { ref: "Art. 8(1), 32(4)", title: L("An outside body or a European certificate is needed", "Dış kuruluş ya da Avrupa sertifikası gerekir"), text: L(
+      "Critical product. If the Commission has made a certificate mandatory for it, you need that certificate. If not, the ways of class II apply.",
+      "Kritik ürün. Komisyon bu ürün için sertifikayı zorunlu kıldıysa o sertifika gerekir. Kılmadıysa sınıf II yolları geçerlidir.") },
+    unsure: { ref: "Art. 7(1)", title: L("We cannot say yet", "Henüz söyleyemiyoruz"), text: L(
+      "Do not assume that your own assessment is enough until the class of the product is clear. Check the other areas too. Compare its core function with the Commission's technical descriptions, or get expert help.",
+      "Ürünün sınıfı netleşmeden kendi değerlendirmenizin yeteceğini varsaymayın. Diğer alanlara da bakın. Ürünün asıl işlevini Komisyon'un teknik tanımlarıyla karşılaştırın ya da uzman desteği alın."),
+      source: { name: L("Technical descriptions, (EU) 2025/2392", "Teknik tanımlar, (AB) 2025/2392"), url: ACT } },
+  };
+
+  /**
+   * The class of the product and who may assess it. `a.area` is an id of AREAS, "none" or "unsure";
+   * the product type of an area is in `a["product-" + area]`. Anything not answered counts as not sure.
+   */
+  function assessment(a) {
+    const area = AREAS.find((x) => x.id === a.area);
+    const choice = area ? a[`product-${area.id}`] : a.area;
+    const product = area?.products.find((p) => p.id === choice);
+    const cls = product ? product.cls : a.area === "none" ? "none" : "unsure";
+    return { cls, area, product, ...ASSESSMENTS[cls] };
+  }
+
   /** when: "now" applies since 11 September 2026, "2027" from 11 December 2027, "good" is advice, not law. */
   const DUTIES = [
     { id: "report", when: "now", ref: "Art. 14",
@@ -421,5 +502,5 @@ The full text of the EU declaration of conformity is available at the following 
     ];
   }
 
-  globalThis.resilkit = { scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

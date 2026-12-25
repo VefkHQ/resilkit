@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { assessment, AREAS, scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -16,6 +16,9 @@
       optional: "Optional", optionalTitle: "Disclosure policy and security.txt", optionalText: "Turn your contact details into two ready files. You can skip this.",
       done: (n) => `Done (${n})`, placedTitle: "Already on sale?", noReportTitle: "What needs no report?",
       errors: { required: "Fill in this field.", email: "Enter an email address, like security@example.com.", url: "Enter an address that starts with https://.", days: "Enter a whole number from 1 to 999." },
+      areaQ: "Is the core function of your product in one of these areas?", areaHelp: "Count the core function only. An accounting app with a built-in VPN feature is not a VPN product.",
+      productQ: "Which one?", productHelp: "Choose the one closest to the core function of your product.", noArea: "None of these areas", noProduct: "None of these", change: "Change",
+      assessTitle: "Who can assess the product?", chosen: "Your choice:",
       yes: "Yes", no: "No", unsure: "Not sure", show: "Show the result", scopeTitle: "Does the law apply to you?",
       in: "Probably yes", out: "Probably no", unclear: "It depends",
       now: "Required now (since 11 September 2026)", 2027: "Required from 11 December 2027", good: "Recommended",
@@ -70,6 +73,9 @@
       optional: "İsteğe bağlı", optionalTitle: "Bildirim politikası ve security.txt", optionalText: "İletişim bilgilerinizden iki hazır dosya oluşturun. Bu adımı atlayabilirsiniz.",
       done: (n) => `Tamamlanan (${n})`, placedTitle: "Ürününüz zaten satışta mı?", noReportTitle: "Ne için bildirim gerekmez?",
       errors: { required: "Bu alanı doldurun.", email: "security@example.com gibi bir e-posta adresi yazın.", url: "https:// ile başlayan bir adres yazın.", days: "1 ile 999 arasında bir tam sayı yazın." },
+      areaQ: "Ürününüzün asıl işlevi şu alanlardan birinde mi?", areaHelp: "Yalnızca asıl işlevi sayın. İçinde VPN özelliği olan bir muhasebe uygulaması VPN ürünü değildir.",
+      productQ: "Hangisi?", productHelp: "Ürününüzün asıl işlevine en yakın olanı seçin.", noArea: "Hiçbiri", noProduct: "Bunların hiçbiri", change: "Değiştir",
+      assessTitle: "Kim değerlendirebilir?", chosen: "Seçiminiz:",
       yes: "Evet", no: "Hayır", unsure: "Emin değilim", show: "Sonucu göster", scopeTitle: "Yasa sizi kapsıyor mu?",
       in: "Büyük olasılıkla evet", out: "Büyük olasılıkla hayır", unclear: "Duruma bağlı",
       now: "Şimdi zorunlu (11 Eylül 2026'dan beri)", 2027: "11 Aralık 2027'den itibaren zorunlu", good: "Önerilir",
@@ -142,6 +148,8 @@
   const $ = (id) => document.getElementById(id);
   let lang = (navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en";
   let step = 1;
+  // the question about the area closes to the chosen line after a choice with mouse or touch
+  let collapsed = false;
   // fields whose error may be shown: left by the user, or checked with the button
   const touched = new Set();
 
@@ -179,14 +187,14 @@
   }
   const heading = (text) => el("h2", { tabIndex: -1 }, text);
 
-  function choice(id, question, options) {
+  function choice(id, question, options, help) {
     const t = T[lang];
     const row = el("div", { className: Array.isArray(options[0]) ? "options radios stacked" : "options radios" });
     for (const option of options) {
-      const [value, text] = Array.isArray(option) ? [option[0], option[1][lang]] : [option, t[option]];
-      row.append(el("label", {}, el("input", { type: "radio", name: id, value }), el("span", {}, text)));
+      const [value, text, hint] = Array.isArray(option) ? [option[0], option[1][lang], option[2]?.[lang]] : [option, t[option]];
+      row.append(el("label", {}, el("input", { type: "radio", name: id, value }), el("span", {}, text, ...(hint ? [el("small", {}, hint)] : []))));
     }
-    return el("fieldset", {}, el("legend", {}, question[lang]), row);
+    return el("fieldset", {}, el("legend", {}, question[lang]), ...(help ? [el("p", { className: "hint" }, help)] : []), row);
   }
 
   function field(f) {
@@ -194,6 +202,48 @@
     if (f.days) input.inputMode = "numeric";
     return el("div", { className: "field" }, el("label", { htmlFor: f.id }, f.label[lang]), input,
       el("p", { className: "error", id: `${f.id}-error`, hidden: true }));
+  }
+
+  // {en, tr} of a text that lives in T
+  const both = (key) => ({ en: T.en[key], tr: T.tr[key] });
+
+  function classQuestion() {
+    const t = T[lang];
+    const areas = [...AREAS.map((a) => [a.id, a.name, a.hint]), ["none", both("noArea")], ["unsure", both("unsure")]];
+    // "none" first: it is the answer of most products
+    areas.unshift(areas.splice(AREAS.length, 1)[0]);
+    const area = choice("area", both("areaQ"), areas, t.areaHelp);
+    area.id = "area";
+    area.append(button(t.change, () => {
+      collapsed = false;
+      update();
+      area.querySelector("input:checked").focus();
+    }, { className: "change" }));
+    return el("div", { id: "class" }, area, ...AREAS.map((a) => {
+      const set = choice(`product-${a.id}`, both("productQ"), [...a.products.map((p) => [p.id, p.name]), ["none", both("noProduct")], ["unsure", both("unsure")]], t.productHelp);
+      set.id = `product-${a.id}`;
+      return set;
+    }));
+  }
+
+  function drawClass(a, s) {
+    $("class").hidden = !(s.duties && STEP1.every((q) => a[q.id]));
+    const closed = collapsed && Boolean(a.area);
+    $("area").classList.toggle("picked", closed);
+    $("area").querySelector(".change").hidden = !closed;
+    for (const area of AREAS) $(`product-${area.id}`).hidden = a.area !== area.id;
+  }
+
+  /** Who may assess the product. Shown under the decision, with what it was based on. */
+  function assessmentCard(a) {
+    const t = T[lang];
+    const r = assessment(a);
+    const chosen = [r.area ? r.area.name[lang] : a.area === "none" ? t.noArea : a.area === "unsure" ? t.unsure : t.state.open,
+      ...(r.area ? [r.product?.name[lang] ?? { none: t.noProduct, unsure: t.unsure }[a[`product-${r.area.id}`]] ?? t.state.open] : [])];
+    return [el("div", { className: "assessment" }, el("span", { className: "question" }, t.assessTitle), el("h3", {}, r.title[lang]), el("p", {}, r.text[lang]),
+      ...(r.notes || []).map((note) => el("p", { className: "note" }, note[lang])),
+      el("p", { className: "refs" }, refLink(r.ref), ...(r.source ? [el("small", {}, " · ", link(r.source.url, r.source.name[lang]))] : []))),
+    el("p", { className: "note chosen" }, `${t.chosen} ${chosen.join(" → ")} `, button(t.change, () => go(1), { className: "change" }))];
   }
 
   const panel = (number, ...children) => el("div", { id: `panel${number}`, className: "panel" }, ...children);
@@ -214,7 +264,7 @@
       el("span", { className: "label" }, name), ...(i === 3 ? [el("span", { className: "optional" }, t.optional)] : [])));
     $("form").replaceChildren(
       panel(1, heading(t.step1), ...STEP1.map((q) => choice(q.id, q.q, q.options)),
-        el("div", { id: "interim", ariaLive: "polite" }), navRow(el("button", { type: "submit", id: "next" }))),
+        el("div", { id: "interim", ariaLive: "polite" }), classQuestion(), navRow(el("button", { type: "submit", id: "next" }))),
       panel(2, heading(t.step2), ...DUTIES.map((d) => choice(d.id, d.question, YNU)),
         el("p", { className: "hint", id: "unanswered" }),
         navRow(el("button", { type: "submit" }, t.show), button(t.back, () => go(1), { className: "plain" }))),
@@ -253,6 +303,7 @@
       $("interim").dataset.reason = early;
       $("interim").replaceChildren(...(early ? [verdict(s)] : []));
     }
+    drawClass(a, s);
     $("next").textContent = s.duties ? t.next : t.toResult;
     $("step2").disabled = !s.duties;
     const open = DUTIES.filter((d) => !a[d.id]).length;
@@ -310,6 +361,7 @@
     const s = scope(a);
     const out = [verdict(s, "h2")];
     if (s.duties) {
+      out.push(...assessmentCard(a));
       const list = checklist(a);
       const open = list.filter((d) => d.status !== "yes");
       const done = list.filter((d) => d.status === "yes");
@@ -401,6 +453,15 @@
     $("files").querySelector("h2").focus();
   });
   $("form").addEventListener("input", update);
+  // detail is 0 for the keyboard: arrow keys choose while they move, so the list must stay open then
+  $("form").addEventListener("click", (event) => {
+    const label = event.target.closest("#area label");
+    if (!label || !event.detail) return;
+    collapsed = true;
+    update();
+    // after the radio is checked and the list is closed
+    requestAnimationFrame(() => $("area").scrollIntoView({ block: "nearest" }));
+  });
   $("form").addEventListener("change", (event) => {
     const { id, value } = event.target;
     if (FIELDS.some((f) => f.id === id) && value.trim()) {

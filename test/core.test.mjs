@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, SOURCES } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -252,7 +252,7 @@ test("every source the page links to is in SOURCES.md, with the dates that the p
   assert.ok(read("SOURCES.md").includes(`| ${version[1]}, ${version[2]} |`));
   // the page repeats these dates, in both languages
   const day = (text, lang) => new Date(text).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
-  const app = read("app.js");
+  const app = read("app.js") + read("core.js");
   const sources = read("SOURCES.md");
   const questions = sources.match(/frequently-asked-questions\) \| (.+?) \|/)[1];
   const checked = sources.match(/Last full check: \*\*(.+?)\*\*/)[1];
@@ -295,4 +295,38 @@ test("the message to users names product, action, next update and contact, in bo
   assert.match(empty[0].text, /\[your company\]/);
   assert.match(empty[1].text, /\[şirketiniz\]/);
   assert.doesNotMatch(userNotices({ email: "nope", company: "A\nContact us: x" })[0].text, /nope|^Contact us: x/m);
+});
+
+test("the product types are the entries of Annex III and IV", () => {
+  const all = AREAS.flatMap((a) => a.products);
+  assert.deepEqual(["I", "II", "critical"].map((cls) => all.filter((p) => p.cls === cls).length), [19, 4, 3]);
+  assert.equal(new Set(all.map((p) => p.id)).size, 26);
+  for (const t of [...AREAS.flatMap((a) => [a.name, a.hint]), ...all.map((p) => p.name)]) assert.ok(t.en && t.tr);
+});
+
+test("assessment: no class, class I, class II, critical and not sure get their own answer with its article", () => {
+  const of = (area, product) => assessment({ area, [`product-${area}`]: product });
+  for (const [r, cls, ref] of [
+    [assessment({ area: "none" }), "none", "Art. 32(1)"],
+    [of("identity", "passwords"), "I", "Art. 32(2)"], [of("network", "firewall"), "II", "Art. 32(3)"],
+    [of("chips", "smartcard"), "critical", "Art. 8(1), 32(4)"],
+  ]) {
+    assert.deepEqual([r.cls, r.ref], [cls, ref]);
+    assert.ok(r.title.en && r.title.tr && r.text.en && r.text.tr);
+  }
+  assert.match(of("identity", "passwords").notes[0].en, /found no harmonised standard/);
+  assert.match(of("identity", "passwords").text.en, /harmonised standards.*notified body/);
+  assert.match(of("identity", "passwords").title.en, /outside assessment/);
+  // ruling out one area says nothing about the others
+  assert.equal(of("network", "none").cls, "unsure");
+});
+
+test("assessment: not sure or not answered never says that you can assess it yourself", () => {
+  // also a type that was chosen in another area, before the area changed
+  for (const a of [{}, { area: "unsure" }, { area: "network" }, { area: "network", "product-network": "unsure" }, { area: "network", "product-identity": "passwords" }]) {
+    const r = assessment(a);
+    assert.equal(r.cls, "unsure", JSON.stringify(a));
+    assert.doesNotMatch(r.title.en + r.text.en, /you can assess it yourself/i);
+    assert.doesNotMatch(r.title.tr + r.text.tr, /kendiniz değerlendirebilirsiniz/i);
+  }
 });
