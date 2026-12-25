@@ -170,7 +170,10 @@
   ];
 
   const $ = (id) => document.getElementById(id);
-  let lang = (navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en";
+  // a link can name the language, as in #tr; nothing else is read from the address or written to it
+  const linked = () => /^#(en|tr)$/i.exec(location.hash)?.[1].toLowerCase();
+  let lang = linked() ?? ((navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en");
+  let inAddress = Boolean(linked());
   let step = 1;
   // the question about the area closes to the chosen line after a choice with mouse or touch
   let collapsed = false;
@@ -478,6 +481,13 @@
     update();
   }
 
+  function setLang(chosen) {
+    lang = chosen;
+    inAddress = true;
+    drawForm();
+    show();
+  }
+
   /** Opens a step. The browser's Back button returns to the one before, with the answers kept. */
   function go(next, remember = true) {
     const target = next === 2 && !scope(answers()).duties ? 3 : next;
@@ -515,7 +525,17 @@
       drawErrors(answers());
     }
   });
-  addEventListener("popstate", (event) => go(event.state?.step || 1, false));
+  addEventListener("popstate", (event) => {
+    if (!event.state) {
+      // not the Back button: the end of the address was edited, so the step stays
+      history.replaceState({ step }, "");
+      if (linked()) setLang(linked());
+      return;
+    }
+    // the entry can be older than the last change of language
+    if (inAddress) history.replaceState(event.state, "", `#${lang}`);
+    go(event.state.step, false);
+  });
   // closed rows would be missing on paper
   let closed = [];
   addEventListener("beforeprint", () => {
@@ -555,9 +575,8 @@
   $("lang").addEventListener("click", (event) => {
     const chosen = event.target.closest("button")?.value;
     if (!chosen || chosen === lang) return;
-    lang = chosen;
-    drawForm();
-    show();
+    history.replaceState(history.state, "", `#${chosen}`);
+    setLang(chosen);
   });
   history.replaceState({ step }, "");
   drawForm();

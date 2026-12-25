@@ -22,7 +22,7 @@ const chrome = [
 const skip = !chrome && !process.env.CI && "Chrome was not found";
 
 /** Runs `steps` in the page, with the helpers below, and returns what it returns. `change` can edit the page before. */
-function inPage(steps, change = (page) => page) {
+function inPage(steps, change = (page) => page, { browser = "en-US", hash = "" } = {}) {
   const helpers = `
     const $ = (id) => document.getElementById(id);
     const results = $("results");
@@ -43,8 +43,8 @@ function inPage(steps, change = (page) => page) {
     const page = change(readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8"));
     const file = join(folder, "page.html");
     writeFileSync(file, page.replace("</body>", () => `${script}</body>`));
-    // the page starts in the language of the browser, so the tests fix it to English
-    const dom = execFileSync(chrome, ["--headless", "--disable-gpu", "--no-first-run", "--accept-lang=en-US", `--user-data-dir=${join(folder, "profile")}`, "--dump-dom", pathToFileURL(file).href],
+    // the page starts in the language of the browser, so the tests fix it
+    const dom = execFileSync(chrome, ["--headless", "--disable-gpu", "--no-first-run", `--accept-lang=${browser}`, `--user-data-dir=${join(folder, "profile")}`, "--dump-dom", pathToFileURL(file).href + hash],
       { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "ignore"] });
     const out = JSON.parse(decodeURIComponent(dom.match(/data-out="([^"]*)"/)[1]));
     assert.equal(out.error, undefined);
@@ -186,6 +186,30 @@ test("page: duties that start later are always open and have no status, whatever
   }
   assert.notEqual(out.first[0].text, out.second[0].text);
   assert.equal(out.reseller, 0);
+});
+
+test("page: the link names the language, otherwise the browser does", { skip }, () => {
+  const open = (browser, hash) => inPage(`return [document.documentElement.lang, location.hash];`, undefined, { browser, hash });
+  assert.deepEqual(open("tr-TR", ""), ["tr", ""]);
+  assert.deepEqual(open("en-US", "#tr"), ["tr", "#tr"]);
+  assert.deepEqual(open("tr-TR", "#en"), ["en", "#en"]);
+  assert.deepEqual(open("en-US", "#trx"), ["en", "#trx"]);
+});
+
+test("page: a change of language changes the link, also after Back, and no answer gets into it", { skip }, () => {
+  const out = inPage(`const now = () => [document.documentElement.lang, location.hash, document.querySelector('[aria-current="step"]').id];
+    const old = location.pathname, back = (to) => dispatchEvent(new PopStateEvent("popstate", { state: to && { step: to } }));
+    maker(); details(); show(); const before = now(); otherLang(); const changed = now();
+    history.replaceState({ step: 1 }, "", old); back(1); const older = now();
+    show(); history.replaceState(null, "", "#en"); back(null); const edited = now();
+    history.replaceState(null, "", "#other"); back(null); const unknown = now();
+    return { before, changed, older, edited, unknown, search: location.search, company: $("company").value, state: history.state };`);
+  assert.deepEqual(out.before, ["en", "", "step3"]);
+  assert.deepEqual(out.changed, ["tr", "#tr", "step3"]);
+  assert.deepEqual(out.older, ["tr", "#tr", "step1"]);
+  assert.deepEqual(out.edited, ["en", "#en", "step3"]);
+  assert.deepEqual(out.unknown, ["en", "#other", "step3"]);
+  assert.deepEqual([out.search, out.company, out.state], ["", "Acme", { step: 3 }]);
 });
 
 test("page: the title says what the page does, in the language of the reader", { skip }, () => {
