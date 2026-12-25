@@ -187,7 +187,7 @@
     { id: "advisories", when: "2027", ref: "Annex I Part II (4)",
       question: L("After a fix, do you publish what the flaw was and what users should do?", "Bir açığı kapattıktan sonra ne olduğunu ve kullanıcının ne yapacağını yayımlıyor musunuz?"),
       title: L("Publish an advisory for each fixed flaw", "Kapatılan her açık için duyuru yayımlayın"),
-      how: L("Say which versions are affected, how serious it is and how to update. Keep a public list.", "Etkilenen sürümleri, ciddiyetini ve nasıl güncelleneceğini yazın. Herkese açık bir liste tutun.") },
+      how: L("Say which versions are affected, how serious it is and how to update. Keep a public list. There is a draft below the message to your users.", "Etkilenen sürümleri, ciddiyetini ve nasıl güncelleneceğini yazın. Herkese açık bir liste tutun. Kullanıcılarınıza mesajın altında bir taslak var.") },
     { id: "tests", when: "2027", ref: "Annex I Part II (3)",
       question: L("Do you test the security of the product regularly?", "Ürünün güvenliğini düzenli olarak test ediyor musunuz?"),
       title: L("Test security regularly", "Güvenliği düzenli test edin"),
@@ -357,7 +357,7 @@ This covers only our own systems and our own claims. It does not release anyone 
 
 ## 7. Publication
 
-We publish an advisory after a fix or mitigation is available and users had a reasonable time to apply it. Where necessary we share information with suppliers, security incident response teams and authorities. When a vulnerability is being exploited, this can go faster.
+We publish an advisory once a security update is available. In duly justified cases we wait until users have had the possibility to apply it. Where necessary we share information with suppliers, security incident response teams and authorities. When a vulnerability is being exploited, this can go faster.
 
 ## 8. Recognition
 
@@ -483,6 +483,78 @@ Sonraki bilgilendirme:
 Bize ulaşın: ${ways || "[e-posta adresi ya da bildirim formu]"}
 
 ${company || "[şirketiniz]"}
+` },
+    ];
+  }
+
+  /**
+   * Drafts of the advisory for a fixed flaw (Annex I Part II (4)), as plain text in both languages, like the message to users.
+   * That one is for an exploited flaw or a severe incident; this one is for every flaw that was fixed.
+   */
+  function advisories(a) {
+    const company = line(a.company);
+    const products = line(a.products);
+    const ways = [email(a.email), https(a.formUrl)].filter(Boolean).join(" | ");
+    return [
+      { lang: "en", name: "security-advisory-en.txt", text: `Security advisory [number, for example 2027-001]: [short name of the flaw]
+${company || "[your company]"}
+
+Published: [date]
+Last changed: [date and what changed; remove this line in the first version]
+
+Affected product and versions:
+${products ? `[which of these, with every affected version: ${products}]` : "[product and every affected version]"}
+
+Fixed in:
+[version, and the date it became available]
+
+What was wrong:
+[the flaw in plain words; leave out details that help attackers while users are still updating]
+
+What it can mean for you:
+[what an attacker could do, and under which conditions]
+
+Severity:
+[critical, high, medium or low, and why]
+[optional: CVE number, CVSS score with its version; remove this line if you have none]
+
+What you should do:
+[how to get and install the update, step by step; what helps until then]
+
+Thanks to:
+[who found the flaw, only with their consent; otherwise remove this part]
+
+Contact: ${ways || "[email address or report form]"}
+` },
+      { lang: "tr", name: "security-advisory-tr.txt", text: `Güvenlik duyurusu [numara, örneğin 2027-001]: [açığın kısa adı]
+${company || "[şirketiniz]"}
+
+Yayım tarihi: [tarih]
+Son değişiklik: [tarih ve ne değişti; ilk sürümde bu satırı silin]
+
+Etkilenen ürün ve sürümler:
+${products ? `[bunlardan hangisi, etkilenen bütün sürümleriyle: ${products}]` : "[ürün ve etkilenen bütün sürümler]"}
+
+Düzeltilen sürüm:
+[sürüm ve yayımlandığı tarih]
+
+Sorun neydi:
+[açığı sade bir dille yazın; kullanıcılar güncellerken saldırganların işine yarayacak ayrıntıları yazmayın]
+
+Sizin için ne anlama gelebilir:
+[bir saldırgan ne yapabilirdi ve hangi koşullarda]
+
+Ciddiyeti:
+[kritik, yüksek, orta ya da düşük, nedeniyle birlikte]
+[isteğe bağlı: CVE numarası, sürümüyle birlikte CVSS puanı; yoksa bu satırı silin]
+
+Ne yapmalısınız:
+[güncellemenin nasıl alınıp kurulacağı, adım adım; o zamana kadar ne işe yarar]
+
+Teşekkür:
+[açığı bulan kişi, yalnızca izniyle; yoksa bu bölümü silin]
+
+İletişim: ${ways || "[e-posta adresi ya da bildirim formu]"}
 ` },
     ];
   }
@@ -614,5 +686,5 @@ The full text of the EU declaration of conformity is available at the following 
     ];
   }
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

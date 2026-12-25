@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -295,6 +295,32 @@ test("the message to users names product, action, next update and contact, in bo
   assert.match(empty[0].text, /\[your company\]/);
   assert.match(empty[1].text, /\[şirketiniz\]/);
   assert.doesNotMatch(userNotices({ email: "nope", company: "A\nContact us: x" })[0].text, /nope|^Contact us: x/m);
+});
+
+test("the advisory has every part of Annex I Part II (4), in both languages, with and without the last step", () => {
+  // product, description, impact, severity, what to do; then dates, finder and contact
+  const parts = {
+    en: ["Affected product and versions:", "Fixed in:", "What was wrong:", "What it can mean for you:", "Severity:", "What you should do:", "Published:", "Last changed:", "Thanks to:", "Contact:"],
+    tr: ["Etkilenen ürün ve sürümler:", "Düzeltilen sürüm:", "Sorun neydi:", "Sizin için ne anlama gelebilir:", "Ciddiyeti:", "Ne yapmalısınız:", "Yayım tarihi:", "Son değişiklik:", "Teşekkür:", "İletişim:"],
+  };
+  const filled = advisories({ ...details, formUrl: "https://example.com/report" });
+  const empty = advisories({});
+  for (const list of [filled, empty]) {
+    assert.deepEqual(list.map((n) => n.lang), ["en", "tr"]);
+    for (const n of list) {
+      for (const part of parts[n.lang]) assert.ok(n.text.includes(`\n${part}`), part);
+      assert.doesNotMatch(n.text, /undefined|null/);
+    }
+  }
+  for (const n of filled) for (const value of ["Acme 3.x", "security@example.com | https://example.com/report", "\nAcme\n"]) assert.ok(n.text.includes(value), value);
+  // the law asks for the severity, not for a number or a score; the finder is named only with consent
+  assert.match(filled[0].text, /\[critical, high, medium or low, and why\]\n\[optional: CVE number, CVSS score[^\n]*remove this line[^]*only with their consent/);
+  assert.match(filled[1].text, /\[kritik, yüksek, orta ya da düşük[^\n]*\]\n\[isteğe bağlı: CVE numarası[^\n]*CVSS[^\n]*silin[^]*yalnızca izniyle/);
+  assert.match(empty[0].text, /\[your company\]/);
+  assert.match(empty[1].text, /\[şirketiniz\]/);
+  // the policy promises the same moment
+  assert.match(policy(details, NOW), /advisory once a security update is available\. In duly justified cases we wait until users have had the possibility to apply it\./);
+  assert.doesNotMatch(advisories({ email: "nope", company: "A\nContact: x" })[0].text, /nope|^Contact: x/m);
 });
 
 test("the plan has the deadlines of the page and the promises of the policy, in both languages", () => {
