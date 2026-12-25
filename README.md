@@ -47,6 +47,8 @@ To avoid that, download the page and open it from your disk.
 
 **[vefkhq.github.io/resilkit](https://vefkhq.github.io/resilkit/)**
 
+To share it in one language, end the address with `#en` or `#tr`.
+
 It also works without the internet: download this repository and open `index.html`. To get
 one file that you can send to someone, with [Node.js](https://nodejs.org) 24:
 
