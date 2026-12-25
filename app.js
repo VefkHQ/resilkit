@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -41,6 +41,8 @@
       noReport: "No report is needed for a flaw that nobody has exploited as far as you know, or for a flaw in a third-party component that cannot be or has not been exploited in your product, even if attackers use it elsewhere. The same goes for exploitation you already knew about before 11 September 2026. But if you only knew the flaw then and learn later that attackers use it, you must report it. This is about flaws only: a severe incident, such as malicious code in your update, can need a report even if no flaw was exploited (Art. 14(5)). Where no report is needed, you can still report voluntarily to a national CSIRT or to ENISA (Art. 15), but ENISA's platform did not take such reports yet on 17 November 2026:", voluntaryLink: "questions about the platform, number 27",
       stillFix: "Do not ignore such flaws. For products supplied from 11 December 2027 you must fix them during the support period, and if the flaw is in a component, tell whoever makes or maintains it (Art. 13(6), Annex I Part II (2)). You do not have to tell them if you can confirm that they already know, or if nobody maintains it any more.",
       awareSource: "The explanations of when the clock starts and what needs no report follow the Commission's guidance, which is not binding:", awareLink: "C/2026/6013, points 213-218, 223 and 225",
+      plan: "Plan for your team", planHint: "One page that says who does what, from the first message to the final report. Print it, because the computers may be the problem, and fill in names and phone numbers by hand. Try it once with an invented case.",
+      planOpen: "Show the plan", planPrint: "Print the plan",
       drafts: "Drafts for your reports", draftsHint: "Copy a draft, fill in the parts in [brackets] and paste them into the fields of the ENISA platform. The drafts are in English, like the platform, and use the names of its fields. A * marks what the form requires at that step. The law also asks for the points marked \"where available\" or \"where applicable\", although the form may leave them optional. Nothing is sent from here. Do not wait for missing details: send what you know in time and add to it later. For each case the platform takes the early warning first, then the 72-hour notification, then the final report.",
       platformTitle: "Platform shows \"overdue\" or is down?",
       overdue: "The legal deadline of the 72-hour notification counts from the moment you became aware (Art. 14(2)(b) and 14(4)(b)), not from the counter on the platform. On 17 November 2026 the counter showed a due date 48 hours after you sent the early warning, so a notification could appear as overdue before 72 hours had passed. ENISA plans to change this.",
@@ -100,6 +102,8 @@
       noReport: "Bildiğiniz kadarıyla kimsenin kullanmadığı bir açık için bildirim gerekmez. Hazır bir bileşendeki açık, saldırganlar onu başka yerde kullansa bile, ürününüzde kötüye kullanılamıyorsa ya da kullanılmadıysa yine gerekmez. Kullanıldığını 11 Eylül 2026'dan önce zaten bildiğiniz açıklar için de gerekmez. O tarihte yalnızca açığı biliyor, kullanıldığını sonradan öğreniyorsanız bildirim gerekir. Bu yalnızca açıklar içindir: güncellemenize zararlı kod karışması gibi ciddi bir olay, hiçbir açık kullanılmamış olsa da bildirim gerektirebilir (Madde 14(5)). Bildirimin gerekmediği durumlarda isterseniz ulusal bir CSIRT'e ya da ENISA'ya gönüllü olarak bildirebilirsiniz (Madde 15), ancak ENISA'nın platformu 17 Kasım 2026'da bu tür bildirimleri henüz almıyordu:", voluntaryLink: "platform hakkında sorular, 27. soru",
       stillFix: "Bu açıkları görmezden gelmeyin. 11 Aralık 2027'den itibaren piyasaya arz edilen ürünlerde bunları destek süresi boyunca kapatmanız zorunludur. Sorun hazır bir bileşenden geliyorsa onu üreten ya da bakımını yapan kişiye de bildirmeniz gerekir (Madde 13(6), Annex I Part II (2)). Açığı zaten bildiklerini doğrulayabiliyorsanız ya da bileşenin bakımını artık kimse yapmıyorsa bu gerekmez.",
       awareSource: "Sürenin ne zaman başladığı ve neyin bildirilmediği, Komisyon'un bağlayıcı olmayan rehberine göre açıklanmıştır:", awareLink: "C/2026/6013, 213-218, 223 ve 225. noktalar",
+      plan: "Ekibiniz için plan", planHint: "İlk mesajdan son rapora kadar kimin ne yapacağını gösteren tek sayfa. Yazdırın, çünkü sorun bilgisayarlarda olabilir; adları ve telefonları elle doldurun. Uydurma bir olayla bir kez deneyin.",
+      planOpen: "Planı göster", planPrint: "Planı yazdır",
       drafts: "Bildirim taslakları", draftsHint: "Bir taslağı kopyalayın, [köşeli parantez] içindeki yerleri doldurun ve ENISA platformundaki alanlara yapıştırın. Taslaklar, platform gibi İngilizcedir ve oradaki alan adlarını kullanır. * işareti, formun o adımda zorunlu tuttuğu alanları gösterir. Yasa, \"where available\" (bilgi varsa) ve \"where applicable\" (geçerliyse) yazan noktaları da ister; form bunları isteğe bağlı bırakmış olabilir. Buradan hiçbir şey gönderilmez. Eksik ayrıntıları beklemeyin: bildiklerinizi süresinde gönderin, sonra tamamlayın. Platform her olay için önce ilk uyarıyı, sonra 72 saatlik bildirimi, en son da son raporu alır.",
       platformTitle: "Platform \"overdue\" mi gösteriyor ya da açılmıyor mu?",
       overdue: "72 saatlik bildirimin yasal süresi, platformdaki sayaçtan değil, olayı öğrendiğiniz andan başlar (Madde 14(2)(b) ve 14(4)(b)). 17 Kasım 2026'da sayaç, son tarihi ilk uyarıyı gönderdikten 48 saat sonrası olarak gösteriyordu; bu yüzden 72 saat dolmadan bildirim \"overdue\" (gecikmiş) görünebiliyordu. ENISA bunu değiştirmeyi planlıyor.",
@@ -355,6 +359,12 @@
   }
   const fileBlock = (name, title, hint, text) => [el("h3", {}, title), el("p", { className: "hint" }, hint), ...textBlock(name, text)];
 
+  // only the plan goes on paper, not the whole result
+  function printPlan() {
+    document.body.classList.add("only-plan");
+    window.print();
+  }
+
   function filesOffer() {
     const t = T[lang];
     return el("div", { className: "offer" }, el("span", { className: "question" }, t.optional), el("h3", {}, t.optionalTitle),
@@ -399,6 +409,9 @@
         el("details", { className: "more" }, el("summary", {}, t.noReportTitle), el("p", {}, t.noReport, " ", link(FAQ, t.voluntaryLink)), el("p", {}, t.stillFix)),
         el("p", { className: "note" }, t.awareSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.awareLink)),
         el("p", { className: "note" }, t.small),
+        el("h3", { className: "section" }, t.plan), el("p", {}, t.planHint),
+        el("div", { className: "actions" }, button(t.planPrint, printPlan)),
+        el("details", { className: "more plan" }, el("summary", {}, t.planOpen), ...textBlock(`incident-plan-${lang}.txt`, plan(a, lang))),
         el("h3", { className: "section" }, t.drafts), el("p", {}, t.draftsHint),
         ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text))),
         el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)),
@@ -489,6 +502,7 @@
   });
   addEventListener("afterprint", () => {
     for (const d of closed) d.open = false;
+    document.body.classList.remove("only-plan");
   });
 
   // <details> cannot animate its height in every browser, so the click is taken over here

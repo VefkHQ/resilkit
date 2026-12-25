@@ -221,6 +221,17 @@ test("page: the result offers the message to users in both languages, with or wi
   assert.match(out.filled[1], /^Konu: Acme 1 için.*security@example\.com.*Acme/s);
 });
 
+test("page: the plan is closed, follows the language, and is printed alone", { skip }, () => {
+  const out = inPage(`const read = () => [...results.querySelectorAll(".plan")].map((d) => ({ open: d.open, text: d.querySelector("pre").textContent }));
+    let printed = 0; window.print = () => { printed += document.body.classList.contains("only-plan"); };
+    maker(); show(); const first = read(); [...results.querySelectorAll("button")].find((b) => /plan/i.test(b.textContent)).click();
+    dispatchEvent(new Event("beforeprint")); const open = read()[0].open; dispatchEvent(new Event("afterprint")); const after = document.body.className;
+    otherLang(); const second = read(); pick("role", "reseller"); show(); return { first, second, printed, open, after, reseller: read().length };`);
+  assert.deepEqual([out.first.length, out.first[0].open, out.printed, out.open, out.after, out.reseller], [1, false, 1, true, "", 0]);
+  assert.match(out.first[0].text, /^PLAN FOR SECURITY REPORTS/);
+  assert.match(out.second[0].text, /^GÜVENLİK BİLDİRİMİ VE OLAY PLANI/);
+});
+
 test("page: a password manager and an ordinary app get different answers about who may assess", { skip }, () => {
   const out = inPage(`const card = () => results.querySelector(".assessment h3").textContent;
     maker(); pick("area", "identity"); const open = [...document.querySelectorAll('[id^="product-"]')].filter((s) => !s.hidden).map((s) => s.id);
