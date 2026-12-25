@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -54,6 +54,8 @@
       declarationKind: { full: "Draft: full declaration", simple: "Draft: simplified declaration" },
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
+      calendar: "Calendar file", calendarHint: "Adds the renewal of security.txt, two weeks before it expires, and 11 December 2027 to your calendar.",
+      addDates: "Add the dates to your calendar",
       print: "Print or save as PDF", copy: "Copy", copied: "Copied", download: "Download", law: "Law text",
       footer: "This is a guide, not legal advice. Based on Regulation (EU) 2024/2847, the Commission's guidance C/2026/6013, RFC 9116 and ENISA's draft advisory of October 2026. Last checked on 23 December 2026.",
     },
@@ -108,6 +110,8 @@
       declarationKind: { full: "Taslak: tam beyan", simple: "Taslak: kısa beyan" },
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
+      calendar: "Takvim dosyası", calendarHint: "security.txt yenileme gününü (süresi dolmadan iki hafta önce) ve 11 Aralık 2027'yi takviminize ekler.",
+      addDates: "Tarihleri takvime ekle",
       print: "Yazdır ya da PDF olarak kaydet", copy: "Kopyala", copied: "Kopyalandı", download: "İndir", law: "Yasa metni",
       footer: "Bu bir rehberdir, hukuki danışmanlık değildir. Kaynak: (AB) 2024/2847 sayılı Tüzük, Komisyon'un C/2026/6013 sayılı rehberi, RFC 9116 ve ENISA'nın Ekim 2026 taslak rehberi. Son kontrol: 23 Aralık 2026.",
     },
@@ -276,6 +280,13 @@
     }
   }
 
+  function download(name, text) {
+    const type = name.endsWith(".ics") ? "text/calendar" : "text/plain";
+    const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
+    el("a", { href: url, download: name }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function textBlock(name, text) {
     const t = T[lang];
     const copy = el("button", { type: "button", className: "plain" }, t.copy);
@@ -288,12 +299,7 @@
         getSelection().selectAllChildren(pre); // no clipboard access: select it, so Ctrl+C works
       }
     });
-    const save = el("button", { type: "button" }, t.download);
-    save.addEventListener("click", () => {
-      const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-      el("a", { href: url, download: name }).click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    });
+    const save = button(t.download, () => download(name, text));
     return [el("div", { className: "actions" }, save, copy), pre];
   }
   const fileBlock = (name, title, hint, text) => [el("h3", {}, title), el("p", { className: "hint" }, hint), ...textBlock(name, text)];
@@ -316,7 +322,9 @@
       const rows = (items) => el("ul", { className: "duties" }, ...items.map((d) => el("li", { className: d.status },
         el("details", {},
           el("summary", {}, el("span", { className: "state" }, t.state[d.status]), el("span", { className: "name" }, d.title[lang])),
-          el("p", {}, d.how[lang]), refLink(d.ref)))));
+          el("p", {}, d.how[lang]),
+          ...(d.links ? [el("p", {}, d.note[lang]), el("ul", {}, ...d.links.map((l) => el("li", {}, link(l.url, l.name), `: ${l.use[lang]}`)))] : []),
+          refLink(d.ref)))));
       // one group for each date, in the order the duties apply
       out.push(el("h3", { className: "section" }, t.tasks), ...(open.length ? [] : [el("p", {}, t.allDone)]),
         ...["now", "2027", "good"].flatMap((when) => {
@@ -325,6 +333,7 @@
         }));
       if (done.length) out.push(el("details", { className: "more" }, el("summary", {}, t.done(done.length)), rows(done)));
       out.push(el("h3", { className: "section" }, t.later), ...LATER.map((d) => el("p", { className: "later" }, d.text[lang], " ", refLink(d.ref))));
+      out.push(el("div", { className: "actions" }, button(t.addDates, () => download("resilkit.ics", calendar(a, new Date(), lang)), { className: "plain" })));
       out.push(filesOffer());
       const kinds = t.placed[a.kind] ? [a.kind] : ["software", "device"];
       out.push(el("details", { className: "more" }, el("summary", {}, t.placedTitle),
@@ -360,6 +369,8 @@
     const now = new Date();
     $("files").replaceChildren(heading(t.files),
       ...fileBlock("disclosure-policy.md", t.policy, t.policyHint, policy(a, now)), ...fileBlock("security.txt", "security.txt", t.txtHint, securityTxt(a, now)),
+      el("h3", {}, t.calendar), el("p", { className: "hint" }, t.calendarHint),
+      el("div", { className: "actions" }, button(t.download, () => download("resilkit.ics", calendar(a, now, lang)))),
       // only the manufacturer draws it up
       ...(scope(a).duties ? [el("h3", { className: "section" }, t.declarations), el("p", {}, t.declarationsHint),
         ...declarations(a).map((d) => el("details", { className: "more draft" }, el("summary", {}, t.declarationKind[d.kind]), ...textBlock(d.name, d.text))),
