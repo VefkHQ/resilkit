@@ -162,7 +162,12 @@
     { id: "sbom", when: "2027", ref: "Annex I Part II (1)",
       question: L("Do you have a machine-readable list of the components in your product (SBOM)?", "Ürününüzdeki hazır bileşenlerin makinece okunan bir listesi (SBOM) var mı?"),
       title: L("Keep a component list (SBOM)", "Bileşen listesi (SBOM) tutun"),
-      how: L("Create it with every release, in a common machine-readable format (for example SPDX or CycloneDX), with at least the direct dependencies.", "Her sürümde, yaygın ve makinece okunan bir biçimde (örneğin SPDX ya da CycloneDX), en az doğrudan kullanılan bileşenlerle oluşturun.") },
+      how: L("Create it with every release, in a common machine-readable format (for example SPDX or CycloneDX), with at least the direct dependencies.", "Her sürümde, yaygın ve makinece okunan bir biçimde (örneğin SPDX ya da CycloneDX), en az doğrudan kullanılan bileşenlerle oluşturun."),
+      note: L("The law names no tool or format. Two free, open source tools:", "Yasa belirli bir araç ya da biçim istemez. İki ücretsiz, açık kaynaklı araç:"),
+      links: [
+        { name: "Syft", url: "https://github.com/anchore/syft", use: L("one program to install; reads a folder or a container image", "tek bir program olarak kurulur; bir klasörü ya da konteyner imajını okur") },
+        { name: "cdxgen", url: "https://github.com/CycloneDX/cdxgen", use: L("runs with Node.js; reads the dependency files of a source project, in many languages", "Node.js ile çalışır; kaynak projenin bağımlılık dosyalarını okur, birçok dili destekler") },
+      ] },
     { id: "components", when: "2027", ref: "Art. 13(5)-(6)",
       question: L("Do you check components made by others, including open source, before you use them, and report the flaws you find in them?", "Başkalarının geliştirdiği bileşenleri (açık kaynak dahil) kullanmadan önce kontrol ediyor, bulduğunuz açıkları geliştiricisine bildiriyor musunuz?"),
       title: L("Check third-party components", "Hazır bileşenleri kontrol edin"),
@@ -244,8 +249,10 @@
   const localDate = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
 
   /** RFC 9116 file. Expires in 11 months: the RFC recommends less than a year. */
+  const expiry = (now) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 11, Math.min(now.getUTCDate(), 28)));
+
   function securityTxt(a, now) {
-    const expires = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 11, Math.min(now.getUTCDate(), 28)));
+    const expires = expiry(now);
     const lines = [`Contact: mailto:${encodeURIComponent(email(a.email)).replace(/%40/g, "@")}`, `Expires: ${date(expires)}T00:00:00Z`];
     // RFC 9116, 2.5.3: the order is the order of preference. Email comes first: it needs no account and is always there
     if (https(a.formUrl)) lines.splice(1, 0, `Contact: ${https(a.formUrl)}`);
@@ -253,6 +260,39 @@
     lines.push(`Preferred-Languages: ${a.turkish ? "en, tr" : "en"}`);
     lines.push(`Canonical: ${new URL("/.well-known/security.txt", https(a.site)).href}`);
     return lines.join("\n") + "\n";
+  }
+
+  // RFC 5545, 3.1: a line has at most 75 bytes; the rest goes on lines that start with a space
+  function fold(line) {
+    const bytes = new TextEncoder();
+    let out = "", size = 0;
+    for (const char of line) {
+      const n = bytes.encode(char).length;
+      if (size + n > 75) { out += "\r\n "; size = 1; }
+      out += char;
+      size += n;
+    }
+    return out;
+  }
+
+  /** All-day events for a calendar (RFC 5545). The renewal of security.txt is in it only when that file can be made. */
+  function calendar(a, now, lang) {
+    const compact = (d) => date(d).replace(/-/g, "");
+    const text = (value) => value[lang].replace(/[\\;,]/g, "\\$&");
+    const event = (id, day, title, description) => ["BEGIN:VEVENT", `UID:${id}-${compact(day)}@resilkit`,
+      `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, "")}`, `DTSTART;VALUE=DATE:${compact(day)}`,
+      `SUMMARY:${text(title)}`, `DESCRIPTION:${text(description)}`, "END:VEVENT"];
+    const renew = expiry(now);
+    const expires = date(renew);
+    renew.setUTCDate(renew.getUTCDate() - 14);
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//resilkit//EN",
+      ...(problems(a).length ? [] : event("security-txt", renew,
+        L("Renew security.txt", "security.txt dosyasını yenileyin"),
+        L(`The file expires on ${expires}. Make a new one and upload it to /.well-known/security.txt.`, `Dosyanın süresi ${expires} tarihinde doluyor. Yenisini oluşturup /.well-known/security.txt adresine yükleyin.`))),
+      ...event("cra", new Date(Date.UTC(2027, 11, 11)),
+        L("Cyber Resilience Act: the main duties start", "Siber Dayanıklılık Yasası: ana yükümlülükler başlıyor"),
+        L("From this day the main duties of Regulation (EU) 2024/2847 apply (Art. 71(2)).", "(AB) 2024/2847 sayılı Tüzüğün ana yükümlülükleri bu günden itibaren geçerlidir (Madde 71(2)).")),
+      "END:VCALENDAR", ""].map(fold).join("\r\n");
   }
 
   /** Disclosure policy in Markdown, adapted from ENISA's template (CC BY 4.0). In English: reporters come from everywhere. */
@@ -502,5 +542,5 @@ The full text of the EU declaration of conformity is available at the following 
     ];
   }
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

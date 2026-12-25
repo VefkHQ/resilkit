@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -295,6 +295,27 @@ test("the message to users names product, action, next update and contact, in bo
   assert.match(empty[0].text, /\[your company\]/);
   assert.match(empty[1].text, /\[şirketiniz\]/);
   assert.doesNotMatch(userNotices({ email: "nope", company: "A\nContact us: x" })[0].text, /nope|^Contact us: x/m);
+});
+
+test("the calendar file has the two dates, and the renewal only when security.txt can be made", () => {
+  const text = calendar(details, NOW, "en");
+  const expires = new Date(securityTxt(details, NOW).match(/Expires: (.*)/)[1]);
+  const renew = new Date(expires - 14 * 864e5).toISOString().slice(0, 10).replaceAll("-", "");
+  assert.deepEqual([...text.matchAll(/DTSTART;VALUE=DATE:(\d+)/g)].map((m) => m[1]), [renew, "20271211"]);
+  assert.match(text, /^BEGIN:VCALENDAR\r\n[\s\S]*END:VCALENDAR\r\n$/);
+  assert.match(text, /DTSTAMP:20261223T100000Z\r\n/);
+  assert.doesNotMatch(text, /[^\r]\n/);
+  for (const lang of ["en", "tr"]) {
+    const file = calendar(details, NOW, lang);
+    for (const line of file.split("\r\n")) assert.ok(Buffer.byteLength(line) <= 75, line);
+  }
+  assert.match(calendar(details, NOW, "tr").replaceAll("\r\n ", ""), /Siber Dayanıklılık/);
+  assert.equal(calendar({}, NOW, "en").match(/BEGIN:VEVENT/g).length, 1);
+});
+
+test("commas and semicolons in the calendar are escaped", () => {
+  assert.match(calendar(details, NOW, "en").replaceAll("\r\n ", ""), /DESCRIPTION:[^\r]*2024\/2847 apply/);
+  assert.doesNotMatch(calendar(details, NOW, "tr").replaceAll("\r\n ", ""), /(SUMMARY|DESCRIPTION):[^\r]*(?<!\\)[,;]/);
 });
 
 test("the product types are the entries of Annex III and IV", () => {

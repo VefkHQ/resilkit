@@ -27,6 +27,14 @@ law is worse than none. Last full check: **23 December 2026**.
 | Source | Version we used | What depends on it | Look again |
 | --- | --- | --- | --- |
 | [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116) | April 2022 | the `security.txt` file | once a year |
+| RFC 5545 (iCalendar) | September 2009 | the calendar file | once a year |
+
+## Tools the page links to
+
+| Tool | Version we tried | What depends on it | Look again |
+| --- | --- | --- | --- |
+| [Syft](https://github.com/anchore/syft) | 1.58.0, 25 December 2026 | the line about it in the item `sbom` (`DUTIES` in `core.js`) | once a year |
+| [cdxgen](https://github.com/CycloneDX/cdxgen) | 12.9.3, 25 December 2026 | the line about it in the same item | once a year |
 
 ## Texts that will become wrong
 

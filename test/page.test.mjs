@@ -262,3 +262,11 @@ test("page: the drafts of the declaration are closed below the files, and only f
   }
   assert.deepEqual([out.reseller, out.files], [0, 2]);
 });
+
+test("page: the dates can be downloaded as a calendar file, and the component list names its tools", { skip }, () => {
+  const out = inPage(`const saved = []; HTMLAnchorElement.prototype.click = function () { saved.push(this.download); };
+    maker(); show(); [...results.querySelectorAll(".actions button")].find((b) => /calendar|takvim/i.test(b.textContent)).click();
+    return { saved, tools: [...results.querySelectorAll(".duties li li a")].map((a) => a.textContent) };`);
+  assert.deepEqual(out.saved, ["resilkit.ics"]);
+  assert.deepEqual(out.tools, ["Syft", "cdxgen"]);
+});
