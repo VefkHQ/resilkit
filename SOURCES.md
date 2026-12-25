@@ -10,6 +10,8 @@ law is worse than none. Last full check: **23 December 2026**.
 | [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj), also [as one page](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402847) | Official Journal of 20 November 2024 | every duty, date and article on the page | every 3 months: [corrections and changes](https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32024R2847), under "Modified by" |
 | [Correction of 2 July 2025](https://eur-lex.europa.eu/eli/reg/2024/2847/corrigendum/2025-07-02/oj) | the only correction that changes a text of the page | the sentence about fines for small companies (Art. 64(10)) | together with the law |
 | [Commission guidance C/2026/6013](https://eur-lex.europa.eu/eli/C/2026/6013/oj), not binding | 17 November 2026 | products already on sale, when the 24 hours start, what needs no report, when to tell the maker of a component, when a developer for a customer is covered (example 7), how widely to tell users (points 219-221) | every 3 months |
+| [Implementing Regulation (EU) 2025/2392](https://eur-lex.europa.eu/eli/reg_impl/2025/2392/oj) | 28 November 2025 | the product types of the class question | together with the law |
+| [Commission page on standards](https://digital-strategy.ec.europa.eu/en/policies/cra-standardisation) | checked 24 December 2026 | no harmonised standard listed yet (class I result) and the date in that sentence | every month |
 
 ## ENISA and the reporting platform
 
@@ -48,6 +50,10 @@ law is worse than none. Last full check: **23 December 2026**.
 - **Art. 13(4), 31(3) and 32** (`docs` in `core.js`): [Regulation (EU) 2025/327](https://eur-lex.europa.eu/eli/reg/2025/327/oj)
   changes them from 26 March 2027, for health record systems. The page does not mention
   these systems.
+
+- **"we found no harmonised standard"** (`ASSESSMENTS` in `core.js`): wrong as soon as the
+  first reference is published in the Official Journal.
+- **The classes** (`AREAS` in `core.js`): the Commission can change Annex III and IV.
 
 ## How to check
 
