@@ -183,7 +183,7 @@
     { id: "userinfo", when: "2027", ref: "Art. 13(15)-(16), 13(18), Annex II",
       question: L("Do users get written information on who you are, how to set the product up securely, how to install updates and how to remove their data?", "Kullanıcılara kim olduğunuzu, ürünün nasıl güvenli kurulacağını, güncellemelerin nasıl yükleneceğini ve verilerin nasıl silineceğini yazılı olarak anlatıyor musunuz?"),
       title: L("Give users the required information", "Kullanıcıya zorunlu bilgileri verin"),
-      how: L("On paper or online, in a language your users understand easily: what identifies the product, your contact details, intended use, known risks, secure setup, how to install updates and turn automatic ones off, and how to remove data at the end. Annex II has the full list. Keep it available for at least 10 years, or for the support period if that is longer.", "Kâğıtta ya da internette, kullanıcının kolayca anlayacağı bir dilde: ürünü tanıtan bilgi, iletişim bilgileriniz, kullanım amacı, bilinen riskler, güvenli kurulum, güncellemelerin nasıl yükleneceği ve otomatik olanların nasıl kapatılacağı, kullanım bitince verilerin nasıl silineceği. Tam liste Annex II'de. Bu bilgileri en az 10 yıl, destek süresi daha uzunsa o süre boyunca erişilebilir tutun.") },
+      how: L("On paper or online, in a language your users understand easily: what identifies the product, your contact details, intended use, known risks, secure setup, how to install updates and turn automatic ones off, and how to remove data at the end. Annex II has the full list, and there is a draft in the last step. Keep it available for at least 10 years, or for the support period if that is longer.", "Kâğıtta ya da internette, kullanıcının kolayca anlayacağı bir dilde: ürünü tanıtan bilgi, iletişim bilgileriniz, kullanım amacı, bilinen riskler, güvenli kurulum, güncellemelerin nasıl yükleneceği ve otomatik olanların nasıl kapatılacağı, kullanım bitince verilerin nasıl silineceği. Tam liste Annex II'de, bir taslak da son adımda. Bu bilgileri en az 10 yıl, destek süresi daha uzunsa o süre boyunca erişilebilir tutun.") },
     { id: "advisories", when: "2027", ref: "Annex I Part II (4)",
       question: L("After a fix, do you publish what the flaw was and what users should do?", "Bir açığı kapattıktan sonra ne olduğunu ve kullanıcının ne yapacağını yayımlıyor musunuz?"),
       title: L("Publish an advisory for each fixed flaw", "Kapatılan her açık için duyuru yayımlayın"),
@@ -616,5 +616,67 @@ The full text of the EU declaration of conformity is available at the following 
     ];
   }
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  /**
+   * The information for users with the nine points of Annex II, as Markdown, in English or Turkish.
+   * The top names the points that are still open: those with a note in [brackets].
+   */
+  function userInformation(a, lang) {
+    const t = (en, tr) => (lang === "tr" ? tr : en);
+    const ways = [email(a.email), https(a.formUrl)].filter(Boolean).map((way) => `<${way}>`).join(t(" or ", " ya da "));
+    const policyAt = https(a.policyUrl);
+    const points = [
+      [t("Manufacturer", "Üretici"), `- ${t("Name", "Ad")}: ${md(a.company) || t("[name or trademark of the manufacturer]", "[üreticinin adı ya da markası]")}
+- ${t("Postal address", "Posta adresi")}: ${t("[postal address]", "[posta adresi]")}
+- ${t("Email or other digital contact", "E-posta ya da başka bir dijital iletişim yolu")}: ${t("[address for all questions]", "[her konu için adres]")}
+- ${t("Website", "Web sitesi")}: ${https(a.site) ? `<${https(a.site)}>` : t("[address where users can contact you; remove this line if you have none]", "[size ulaşılabilen adres; yoksa bu satırı silin]")}`],
+      [t("Report a security problem", "Güvenlik sorunu bildirme"), `- ${t("Contact", "İletişim")}: ${ways || t("[email address or report form]", "[e-posta adresi ya da bildirim formu]")}
+- ${t("How we handle reports (disclosure policy)", "Bildirimleri nasıl ele alıyoruz (bildirim politikası)")}: ${policyAt ? `<${policyAt}>` : t("[address of your disclosure policy]", "[bildirim politikanızın adresi]")}`],
+      [t("Product", "Ürün"), `- ${t("Name and type", "Ad ve tür")}: ${line(a.products) ? t(`[which of these: ${md(a.products)}]`, `[bunlardan hangisi: ${md(a.products)}]`) : t("[name and type]", "[ad ve tür]")}
+- ${t("What identifies it", "Ayırt edici bilgi")}: ${t("[version, model, batch or serial number, and where to find it]", "[sürüm, model, parti ya da seri numarası ve nerede bulunduğu]")}`],
+      [t("What the product is for", "Ürün ne için"), `- ${t("Intended use", "Kullanım amacı")}: ${t("[who uses it, for what and where]", "[kim, ne için ve nerede kullanır]")}
+- ${t("Main functions", "Temel işlevler")}: ${t("[what it does]", "[ne yapar]")}
+- ${t("Security environment that we provide", "Sağladığımız güvenlik ortamı")}: ${t("[what you do around the product to keep it secure, for example a server that you run and watch]", "[ürünü güvende tutmak için onun çevresinde ne yaptığınız, örneğin işletip izlediğiniz bir sunucu]")}
+- ${t("Security properties", "Güvenlik özellikleri")}: ${t("[for example sign-in, encryption, signed updates]", "[örneğin oturum açma, şifreleme, imzalı güncellemeler]")}`],
+      [t("Known risks", "Bilinen riskler"), t("[Every known or foreseeable circumstance that can lead to a significant security risk, in normal use or in a wrong use that you can expect. Say what can happen and what to do. An example of a useful sentence: \"If the settings page can be reached from the internet, attackers can try passwords. Keep it in your own network.\"]", "[Normal kullanımda ya da beklenebilecek yanlış kullanımda önemli bir güvenlik riskine yol açabilecek, bilinen ya da öngörülebilen her durum. Ne olabileceğini ve ne yapılacağını yazın. İşe yarar bir cümle örneği: \"Ayar sayfasına internetten ulaşılabiliyorsa saldırganlar parola deneyebilir. Sayfayı kendi ağınızın içinde tutun.\"]")],
+      [t("EU declaration of conformity", "AB uygunluk beyanı"), t("[internet address of the declaration; remove this point if it is not online]", "[beyanın internet adresi; internette değilse bu maddeyi silin]")],
+      [t("Security support", "Güvenlik desteği"), `- ${t("What we offer", "Ne sunuyoruz")}: ${t("[for example security updates and help by email]", "[örneğin güvenlik güncellemeleri ve e-postayla yardım]")}
+- ${t("We handle vulnerabilities and provide security updates until", "Açıklarla ilgilendiğimiz ve güvenlik güncellemesi verdiğimiz son tarih")}: ${t("[end date, at least month and year]", "[bitiş tarihi, en azından ay ve yıl]")}`],
+      [t("Instructions", "Talimatlar"), `${t("[Write each part here, or give the internet address of the detailed instructions]", "[Her bölümü buraya yazın ya da ayrıntılı talimatların internet adresini verin]")}
+
+### (a) ${t("Secure setup and use", "Güvenli kurulum ve kullanım")}
+
+${t("[what to do at the first start, and later for as long as the product is used, for example change the password and install updates]", "[ilk açılışta ve sonra ürün kullanıldığı sürece ne yapılmalı, örneğin parolayı değiştirmek ve güncellemeleri kurmak]")}
+
+### (b) ${t("Changes to the product", "Üründe değişiklik")}
+
+${t("[which changes can affect the security of the data, and how, for example add-ons or other settings]", "[hangi değişiklikler verilerin güvenliğini nasıl etkileyebilir, örneğin eklentiler ya da farklı ayarlar]")}
+
+### (c) ${t("Install security updates", "Güvenlik güncellemelerini kurma")}
+
+${t("[step by step]", "[adım adım]")}
+
+### (d) ${t("Stop using the product", "Ürünü kullanmayı bırakma")}
+
+${t("[how to take it out of use securely and remove the user's data for good]", "[ürün güvenli biçimde nasıl devreden çıkarılır, kullanıcının verileri kalıcı olarak nasıl silinir]")}
+
+### (e) ${t("Turn off automatic updates", "Otomatik güncellemeleri kapatma")}
+
+${t("[how to turn off the automatic installation of security updates; if there is none, say so]", "[güvenlik güncellemelerinin otomatik kurulması nasıl kapatılır; otomatik kurulum yoksa bunu yazın]")}
+
+### (f) ${t("Build it into another product", "Başka bir ürünün içinde kullanma")}
+
+${t("[only if the product is meant to be built into other products: what their maker needs to meet Annex I and to write the technical file (Annex VII); otherwise remove this part]", "[yalnızca ürün başka ürünlerin içine konmak için yapıldıysa: o ürünün üreticisinin Annex I'e uymak ve teknik dosyayı (Annex VII) yazmak için bilmesi gerekenler; değilse bu bölümü silin]")}`],
+      [t("List of components (SBOM)", "Bileşen listesi (SBOM)"), t("[where users can get the list; remove this point if you decide not to give it to them]", "[kullanıcılar listeyi nereden alabilir; vermemeye karar verdiyseniz bu maddeyi silin]")],
+    ];
+    // an address can have brackets of its own
+    const open = points.flatMap(([, text], i) => (/(^|[^\\])\[/.test(text.replace(/<[^<>\n]*>/g, "")) ? [i + 1] : [])).join(", ");
+    return `**${t(`DRAFT, NOT READY FOR USERS. Still open: points ${open}. Fill in or remove everything in [brackets], check the rest, then delete this line.`, `TASLAK, HENÜZ KULLANICILARA VERİLMEZ. Eksik maddeler: ${open}. [Köşeli parantez] içindeki her şeyi doldurun ya da silin, kalanını kontrol edin, sonra bu satırı silin.`)}**
+
+# ${t("Security information for users", "Kullanıcılar için güvenlik bilgileri")}
+
+${points.map(([title, text], i) => `## ${i + 1}. ${title}\n\n${text}`).join("\n\n")}
+`;
+  }
+
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

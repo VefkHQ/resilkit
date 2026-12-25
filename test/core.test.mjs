@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, userInformation, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -242,6 +242,41 @@ test("the declaration never looks finished, whatever is filled in", () => {
   }
   // typed text stays on its line
   assert.equal(declarations({ company: "Acme\n8. x" })[0].text.split("\n").length, declarations({})[0].text.split("\n").length);
+});
+
+test("the information for users has the nine points of Annex II and (a) to (f) of point 8, in both languages", () => {
+  const parts = {
+    en: ["Manufacturer", "Report a security problem", "Product", "What the product is for", "Known risks", "EU declaration of conformity", "Security support", "Instructions", "List of components (SBOM)"],
+    tr: ["Üretici", "Güvenlik sorunu bildirme", "Ürün", "Ürün ne için", "Bilinen riskler", "AB uygunluk beyanı", "Güvenlik desteği", "Talimatlar", "Bileşen listesi (SBOM)"],
+  };
+  for (const lang of ["en", "tr"]) {
+    const text = userInformation({ ...details, formUrl: "https://example.com/report", policyUrl: "https://example.com/policy" }, lang);
+    assert.deepEqual([...text.matchAll(/^## (\d)\. (.*)$/gm)].map((m) => [m[1], m[2]]), parts[lang].map((title, i) => [String(i + 1), title]));
+    assert.deepEqual([...text.matchAll(/^### \((.)\)/gm)].map((m) => m[1]).join(""), "abcdef");
+    for (const value of [": Acme\n", "Acme 3.x]", "<security@example.com>", "<https://example.com/report>", "<https://example.com/policy>", "<https://example.com/tr/>"]) assert.ok(text.includes(value), value);
+    // the parts that not every product needs say so: 6, 8(e), 8(f) and 9
+    const part = (from, to) => text.slice(text.indexOf(from), to && text.indexOf(to));
+    assert.match(part("## 6.", "## 7."), /remove this point if|değilse bu maddeyi silin/);
+    assert.match(part("### (e)", "### (f)"), /if there is none, say so|yoksa bunu yazın/);
+    assert.match(part("### (f)", "## 9."), /only if .*otherwise remove|yalnızca .*değilse bu bölümü silin/);
+    assert.match(part("## 9."), /if you decide not to|vermemeye karar/);
+    assert.match(part("## 5.", "## 6."), /known or foreseeable circumstance .*attackers can try passwords|bilinen ya da öngörülebilen her durum.*saldırganlar parola deneyebilir/);
+  }
+});
+
+test("the information for users never looks finished, and typed text stays text", () => {
+  const full = { ...maker, ...details, formUrl: "https://example.com/form?f[id]=1", policyUrl: "https://example.com/policy" };
+  for (const [lang, top] of [["en", "DRAFT, NOT READY FOR USERS. Still open: points "], ["tr", "TASLAK, HENÜZ KULLANICILARA VERİLMEZ. Eksik maddeler: "]]) {
+    const lines = (a) => userInformation(a, lang).split("\n");
+    assert.ok(lines({})[0].startsWith(`**${top}1, 2, 3, 4, 5, 6, 7, 8, 9.`));
+    // with both addresses, point 2 is the only one that is filled in
+    assert.ok(lines(full)[0].startsWith(`**${top}1, 3, 4, 5, 6, 7, 8, 9.`));
+    assert.doesNotMatch(lines({}).join("\n"), /undefined|null/);
+    const evil = { company: "A\n## 10. x [y](https://evil.example) <b>", products: "B\n<script> ![z](https://evil.example)", email: "nope", formUrl: "javascript:alert(1)", policyUrl: "http://evil.example", site: "http://evil.example" };
+    const text = lines(evil);
+    assert.equal(text.length, lines({}).length);
+    assert.doesNotMatch(text.join("\n"), /(^|[^\\])<(b|script)|[^\\]\]\(|nope|javascript|http:/);
+  }
 });
 
 test("every source the page links to is in SOURCES.md, with the dates that the page repeats", () => {

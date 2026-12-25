@@ -33,7 +33,7 @@ function inPage(steps, change = (page) => page, { browser = "en-US", hash = "" }
     const otherLang = () => document.querySelector('#lang [aria-pressed="false"]').click();
     const maker = () => { pick("eu", "yes"); pick("kind", "software"); pick("role", "own"); pick("sector", "no"); };
     const details = () => { type("company", "Acme"); type("products", "Acme 1"); type("email", "security@example.com"); type("site", "https://example.com"); };
-    const files = () => [...$("files").querySelectorAll("pre")].filter((pre) => !pre.closest(".draft")).map((pre) => pre.textContent);
+    const files = () => [...$("files").querySelectorAll("pre")].filter((pre) => !pre.closest(".draft, .userinfo")).map((pre) => pre.textContent);
     const drafts = () => [...results.querySelectorAll(".draft pre")].map((pre) => pre.textContent);
     const marked = () => document.querySelectorAll('[aria-invalid="true"]').length;`;
   const script = `<script>{ let out; try { ${helpers} out = { value: (() => { ${steps} })() }; } catch (error) { out = { error: String(error) }; }
@@ -332,6 +332,20 @@ test("page: the CE mark comes after the declaration, first with the place that f
   }
   assert.match(out.enSoftware.text, /only after the assessment has shown .*declaration is drawn up, and before you place .*from 11 December 2027/);
   assert.match(out.trSoftware.text, /ancak değerlendirme .*beyan hazırlandıktan sonra, ürünü AB pazarına arz etmeden önce .*11 Aralık 2027/);
+  assert.equal(out.reseller, 0);
+});
+
+test("page: the information for users is closed below the CE mark, in both languages, and only for a manufacturer", { skip }, () => {
+  const out = inPage(`const read = () => ({ drafts: [...$("files").querySelectorAll(".userinfo")].map((d) => ({ open: d.open, text: d.querySelector("pre").textContent })), text: $("files").textContent,
+      last: [...$("files").querySelectorAll(".ce, .userinfo")].map((e) => e.className).join() });
+    maker(); details(); step(4); const en = read(); otherLang(); const tr = read(); pick("role", "reseller"); step(4); return { en, tr, reseller: read().drafts.length };`);
+  assert.deepEqual(out.en.drafts, out.tr.drafts);
+  assert.deepEqual(out.en.drafts.map((d) => d.open), [false, false]);
+  assert.match(out.en.drafts[0].text, /^\*\*DRAFT, NOT READY FOR USERS/);
+  assert.match(out.en.drafts[1].text, /^\*\*TASLAK, HENÜZ KULLANICILARA VERİLMEZ/);
+  assert.equal(out.en.last, "ce,ce,more userinfo,more userinfo");
+  assert.match(out.en.text, /From 11 December 2027 a product must come with[^]*language that your users and the authorities understand easily \(Art\. 13\(18\)\)[^]*one contact point [^]*\(Art\. 13\(17\)\)[^]*at least 10 years/);
+  assert.match(out.tr.text, /11 Aralık 2027'den itibaren ürünle birlikte[^]*yetkililerin kolayca anlayacağı bir dilde verin \(Madde 13\(18\)\)[^]*tek bir iletişim noktası [^]*\(Madde 13\(17\)\)[^]*en az 10 yıl/);
   assert.equal(out.reseller, 0);
 });
 

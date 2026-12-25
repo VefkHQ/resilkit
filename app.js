@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -65,6 +65,9 @@
         device: "On a device, the mark has to be visible, legible and permanent. If that is not possible or not suitable because of the kind of product, put it on the packaging and on the EU declaration of conformity (Art. 30(1)). Where the nature of the product calls for it, the mark may be lower than 5 mm, as long as it stays visible and legible (Art. 30(2)).",
       },
       ceBody: "If a notified body is involved in the assessment through full quality assurance (module H), its number follows the mark (Art. 30(4)).", ceLink: "The mark and its exact shape, from the Commission",
+      userInfo: "Later: information for users", userInfoHint: "From 11 December 2027 a product must come with this information, on paper or in electronic form (Art. 13(18)). The draft has the nine points of Annex II. Most of it only you can write.",
+      userInfoLang: { en: "Draft in English", tr: "Draft in Turkish" },
+      userInfoKeep: "Give it in a language that your users and the authorities understand easily (Art. 13(18)). A Turkish text alone will rarely be enough in the EU: use it to prepare the content, then have it translated. Users need one contact point where they can reach you quickly, also to report security problems. It must be easy to find, and it must let them choose how to reach you, not only through automated tools (Art. 13(17)). Keep the information available for at least 10 years after the product is placed on the market, or for the support period if that is longer (Art. 13(18)).",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
       calendar: "Calendar file", calendarHint: "Adds the renewal of security.txt, two weeks before it expires, and 11 December 2027 to your calendar.",
@@ -134,6 +137,9 @@
         device: "Cihazda işaret ürünün üzerinde görünür, okunaklı ve kalıcı olmalıdır. Ürünün türü nedeniyle bu mümkün ya da uygun değilse ambalaja ve AB uygunluk beyanına koyun (Madde 30(1)). Ürünün yapısı gerektiriyorsa işaret, görünür ve okunaklı kalmak şartıyla 5 mm'den küçük olabilir (Madde 30(2)).",
       },
       ceBody: "Uygunluk değerlendirmesinde tam kalite güvencesi (modül H) yoluyla onaylanmış bir kuruluş yer alıyorsa işaretin ardından onun numarası gelir (Madde 30(4)).", ceLink: "İşaret ve tam biçimi, Komisyon'un sayfası (İngilizce)",
+      userInfo: "Daha sonra: kullanıcı bilgileri", userInfoHint: "11 Aralık 2027'den itibaren ürünle birlikte bu bilgiler de verilmelidir, kâğıtta ya da elektronik olarak (Madde 13(18)). Taslakta Annex II'nin dokuz maddesi var. Çoğunu yalnızca siz yazabilirsiniz.",
+      userInfoLang: { en: "İngilizce taslak", tr: "Türkçe taslak" },
+      userInfoKeep: "Bilgileri kullanıcılarınızın ve yetkililerin kolayca anlayacağı bir dilde verin (Madde 13(18)). AB'de yalnızca Türkçe metin çoğu zaman yetmez: onu içeriği hazırlamak için kullanın, sonra çevirtin. Kullanıcıların size hızlıca ulaşabileceği tek bir iletişim noktası olmalı; güvenlik sorunları da oraya bildirilebilmeli. Bu nokta kolay bulunmalı, kullanıcı size nasıl ulaşacağını seçebilmeli ve yalnızca otomatik araçlara bağlı kalmamalı (Madde 13(17)). Bilgileri, ürün piyasaya arz edildikten sonra en az 10 yıl, destek süresi daha uzunsa o süre boyunca erişilebilir tutun (Madde 13(18)).",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
       calendar: "Takvim dosyası", calendarHint: "security.txt yenileme gününü (süresi dolmadan iki hafta önce) ve 11 Aralık 2027'yi takviminize ekler.",
@@ -464,7 +470,10 @@
         // the place that fits the answer comes first; a device often comes with software
         el("h3", { className: "section" }, t.ce), el("p", {}, t.ceWhen),
         ...(a.kind === "device" ? ["device", "software"] : ["software", "device"]).map((kind) => el("p", { className: "ce" }, t.cePlace[kind])),
-        el("p", { className: "note" }, t.ceBody, " ", link("https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en", t.ceLink))] : []));
+        el("p", { className: "note" }, t.ceBody, " ", link("https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en", t.ceLink)),
+        el("h3", { className: "section" }, t.userInfo), el("p", {}, t.userInfoHint),
+        ...["en", "tr"].map((l) => el("details", { className: "more userinfo" }, el("summary", {}, t.userInfoLang[l]), ...textBlock(`user-information-${l}.md`, userInformation(a, l)))),
+        el("p", { className: "note" }, t.userInfoKeep)] : []));
   }
 
   function show() {
