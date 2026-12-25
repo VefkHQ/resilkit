@@ -43,7 +43,8 @@ function inPage(steps, change = (page) => page) {
     const page = change(readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8"));
     const file = join(folder, "page.html");
     writeFileSync(file, page.replace("</body>", () => `${script}</body>`));
-    const dom = execFileSync(chrome, ["--headless", "--disable-gpu", "--no-first-run", `--user-data-dir=${join(folder, "profile")}`, "--dump-dom", pathToFileURL(file).href],
+    // the page starts in the language of the browser, so the tests fix it to English
+    const dom = execFileSync(chrome, ["--headless", "--disable-gpu", "--no-first-run", "--accept-lang=en-US", `--user-data-dir=${join(folder, "profile")}`, "--dump-dom", pathToFileURL(file).href],
       { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "ignore"] });
     const out = JSON.parse(decodeURIComponent(dom.match(/data-out="([^"]*)"/)[1]));
     assert.equal(out.error, undefined);
