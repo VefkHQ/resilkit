@@ -37,8 +37,25 @@ law is worse than none. Last full check: **23 December 2026**.
 | [Syft](https://github.com/anchore/syft) | 1.58.0, 25 December 2026 | the line about it in the item `sbom` (`DUTIES` in `core.js`) | once a year |
 | [cdxgen](https://github.com/CycloneDX/cdxgen) | 12.9.3, 25 December 2026 | the line about it in the same item | once a year |
 
+## Help for small companies
+
+The card "Where small companies can get help" (`HELP` and `helpUse` in `app.js`). All opened on 26 December 2026. A new
+offer has to be official or paid for by the EU, and it has to exist already.
+
+| Source | What we found | Look again |
+| --- | --- | --- |
+| [Commission page for small companies](https://digital-strategy.ec.europa.eu/en/policies/cra-msmes) | last update 23 November 2026 | every 3 months |
+| [Traficom, Finland](https://eservices.traficom.fi/ContactForms/form/Kyberkestavyyssaadoksen-CRA-yhteydenotto?langid=en) | "Ask us about the Cyber Resilience Act"; the form is linked from [its page about the law](https://www.kyberturvallisuuskeskus.fi/en/cyber-resilience-act-cra/cyber-resilience-act-cra) | every 3 months |
+| [Business.gov.nl, Netherlands](https://business.gov.nl/amendments/mandatory-cybersecurity-requirements-for-products-cra/) | phone and form of the Netherlands Enterprise Agency (RVO) | every 3 months |
+| [INCIBE-CERT, Spain](https://www.incibe.es/en/incibe-cert/about-us/reporting-vulnerabilities-incidents-CRA) | email address for technical questions about the law and the platform | every 3 months |
+| [ENISA maturity model](https://www.enisa.europa.eu/publications/sme-cyber-resilience-maturity-assessment-model) | 13 July 2026, table version 1.1 | once a year |
+| [ENISA playbook](https://www.enisa.europa.eu/publications/enisa-secure-by-design-and-default-playbook) | 30 July 2026 | once a year |
+| [SECURE, second call](https://www.secure4sme.eu/cascade-funding/second-open-call), with its [questions](https://www.secure4sme.eu/faq) | open until 29 January 2027; EU and EEA only | **on 30 January 2027** |
+
 ## Texts that will become wrong
 
+- **"Apply by 29 January 2027"** (`helpUse` in `app.js`): remove SECURE after that day, or
+  change the date if there is a new call.
 - **"ENISA's platform did not take such reports yet"** (`noReport` in `app.js`): wrong as
   soon as the platform takes voluntary reports. ENISA has announced this without a date.
 - **"public consultation draft"** (`policy()` in `core.js`, `README.md`, `SECURITY.md`) and
