@@ -3,11 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-<<<<<<< ours
-const { assessment, AREAS, scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, SOURCES } = globalThis.resilkit;
-=======
-const { scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, SOURCES } = globalThis.resilkit;
->>>>>>> theirs
+const { assessment, AREAS, scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -311,7 +307,7 @@ test("the product types are the entries of Annex III and IV", () => {
 test("assessment: no class, class I, class II, critical and not sure get their own answer with its article", () => {
   const of = (area, product) => assessment({ area, [`product-${area}`]: product });
   for (const [r, cls, ref] of [
-    [assessment({ area: "none" }), "none", "Art. 32(1)"], [of("network", "none"), "none", "Art. 32(1)"],
+    [assessment({ area: "none" }), "none", "Art. 32(1)"],
     [of("identity", "passwords"), "I", "Art. 32(2)"], [of("network", "firewall"), "II", "Art. 32(3)"],
     [of("chips", "smartcard"), "critical", "Art. 8(1), 32(4)"],
   ]) {
@@ -320,6 +316,9 @@ test("assessment: no class, class I, class II, critical and not sure get their o
   }
   assert.match(of("identity", "passwords").notes[0].en, /found no harmonised standard/);
   assert.match(of("identity", "passwords").text.en, /harmonised standards.*notified body/);
+  assert.match(of("identity", "passwords").title.en, /outside assessment/);
+  // ruling out one area says nothing about the others
+  assert.equal(of("network", "none").cls, "unsure");
 });
 
 test("assessment: not sure or not answered never says that you can assess it yourself", () => {
