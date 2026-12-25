@@ -34,6 +34,17 @@
         ],
       },
       placedSource: "The reporting duty continues after support ends. The explanation above follows the Commission's guidance, which is not binding. In case of doubt, ask a lawyer.", guidance: "Commission guidance C/2026/6013",
+      help: "Where small companies can get help", helpIntro: "EU countries must help micro and small companies with this law where appropriate, for example with training and answers to questions (Art. 33(1)). What exists is different in each country. If your company is outside the EU, ask first whether you can use it. These are official or EU-funded offers that we found and opened on 26 December 2026; there may be more.",
+      helpUse: {
+        commission: "the Commission's page for small companies, with its guidance and the projects that the EU pays for",
+        model: "a table from ENISA to check how well prepared you are (in English)",
+        playbook: "ENISA's guide for small companies on building secure products (in English)",
+        reports: "questions about ENISA's reporting platform; the address of the helpdesk is at the end of the page. For the reporting duty itself, the national teams (CSIRTs) must help manufacturers too, above all small ones (Art. 17(6))",
+        fi: "Finland: a form for questions about this law, also in English",
+        nl: "Netherlands: phone number and form for questions, at the end of the page",
+        es: "Spain: email address for technical questions about this law and the platform",
+        secure: "a grant that micro, small and medium-sized companies can apply for: it pays half of the costs of a project to meet this law, up to 30,000 euros. Only for companies established in the EU or the EEA, with more conditions. Apply by 29 January 2027",
+      },
       later: "If something changes later (from 11 December 2027)",
       card: "Reporting card", cardIntro: "For a vulnerability that attackers are using, or a severe incident that affects or could affect the security of your product (for example malicious code in an update). The clock starts when you become aware of it.",
       srp: "Report here: ENISA Single Reporting Platform", where: "The report goes to one national team (CSIRT), in the country of your main establishment in the EU. If you have none, choose the country of your authorised representative, otherwise of your importer, then of your distributor, then the one with most users (Art. 14(7)).",
@@ -103,6 +114,17 @@
         ],
       },
       placedSource: "Bildirim yükümlülüğü destek bittikten sonra da sürer. Yukarıdaki açıklama Komisyon'un bağlayıcı olmayan rehberine dayanır. Emin olamadığınız durumda bir hukukçuya sorun.", guidance: "Komisyon rehberi C/2026/6013",
+      help: "Küçük şirketler nereden destek alabilir?", helpIntro: "AB ülkeleri, uygun olduğunda mikro ve küçük şirketlere bu yasa konusunda destek vermek zorunda; örneğin eğitimle ve soruları yanıtlayarak (Madde 33(1)). Sunulan destek her ülkede farklı. Şirketiniz AB dışındaysa yararlanıp yararlanamayacağınızı önce sorun. Bunlar 26 Aralık 2026'da bulup açtığımız resmi ya da AB destekli kaynaklar; başkaları da olabilir.",
+      helpUse: {
+        commission: "Komisyon'un küçük şirketler için sayfası; rehberi ve AB'nin desteklediği projeler (İngilizce)",
+        model: "ne kadar hazır olduğunuzu görmek için ENISA'nın değerlendirme tablosu (İngilizce)",
+        playbook: "ENISA'nın küçük şirketler için güvenli ürün geliştirme rehberi (İngilizce)",
+        reports: "ENISA'nın bildirim platformuyla ilgili sorular; destek adresi sayfanın sonunda (İngilizce). Bildirim yükümlülüğünün kendisi için ulusal ekipler de (CSIRT) üreticilere, özellikle küçük olanlara yardım etmek zorunda (Madde 17(6))",
+        fi: "Finlandiya: bu yasayla ilgili sorular için form, İngilizcesi de var",
+        nl: "Hollanda: sorular için telefon ve form, sayfanın sonunda (İngilizce)",
+        es: "İspanya: bu yasa ve platformla ilgili teknik sorular için e-posta adresi (İngilizce)",
+        secure: "mikro, küçük ve orta ölçekli şirketlerin başvurabileceği bir hibe: bu yasaya uymak için yapılan bir projenin masrafının yarısını karşılıyor, en fazla 30.000 avro. Yalnızca AB ya da AEA'da kurulu şirketler için, başka koşulları da var. Son başvuru 29 Ocak 2027 (İngilizce)",
+      },
       later: "Sonradan bir şey değişirse (11 Aralık 2027'den itibaren)",
       card: "Bildirim kartı", cardIntro: "Saldırganların kullandığı bir açık ya da ürününüzün güvenliğini etkileyen veya etkileyebilecek ciddi bir olay (örneğin güncellemeye zararlı kod karışması) için. Süre, öğrendiğiniz anda başlar.",
       srp: "Bildirim yeri: ENISA Tek Bildirim Platformu", where: "Bildirim tek bir ulusal ekibe (CSIRT) gider: AB'deki ana merkezinizin bulunduğu ülkeninkine. AB'de merkeziniz yoksa sırasıyla yetkili temsilcinizin, ithalatçınızın, dağıtıcınızın, o da yoksa en çok kullanıcınızın bulunduğu ülkeyi seçin (Madde 14(7)).",
@@ -189,6 +211,17 @@
   const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener noreferrer" }, text);
 
   const FAQ = "https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions";
+  // official or EU-funded places where small companies can get help; what each one is for is in helpUse
+  const HELP = [
+    { id: "commission", name: "Cyber Resilience Act: MSMEs", url: "https://digital-strategy.ec.europa.eu/en/policies/cra-msmes" },
+    { id: "fi", name: "Traficom", url: "https://eservices.traficom.fi/ContactForms/form/Kyberkestavyyssaadoksen-CRA-yhteydenotto?langid=en" },
+    { id: "nl", name: "Business.gov.nl", url: "https://business.gov.nl/amendments/mandatory-cybersecurity-requirements-for-products-cra/" },
+    { id: "es", name: "INCIBE-CERT", url: "https://www.incibe.es/en/incibe-cert/about-us/reporting-vulnerabilities-incidents-CRA" },
+    { id: "reports", name: "ENISA helpdesk", url: FAQ },
+    { id: "model", name: "SME Cyber Resilience Maturity Assessment Model", url: "https://www.enisa.europa.eu/publications/sme-cyber-resilience-maturity-assessment-model" },
+    { id: "playbook", name: "Secure by Design and Default Playbook", url: "https://www.enisa.europa.eu/publications/enisa-secure-by-design-and-default-playbook" },
+    { id: "secure", name: "SECURE", url: "https://www.secure4sme.eu/cascade-funding/second-open-call" },
+  ];
   // the plain HTML of the Official Journal: the only view of EUR-Lex that jumps to an article
   const ARTICLES = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402847";
 
@@ -422,6 +455,8 @@
       out.push(el("details", { className: "more" }, el("summary", {}, t.placedTitle),
         ...kinds.flatMap((kind) => t.placed[kind]).map((text) => el("p", { className: "placed" }, text)),
         el("p", { className: "note" }, t.placedSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance))));
+      out.push(el("details", { className: "more help" }, el("summary", {}, t.help), el("p", {}, t.helpIntro),
+        el("ul", {}, ...HELP.map((h) => el("li", {}, link(h.url, h.name), `: ${t.helpUse[h.id]}`)))));
       out.push(el("h3", { className: "section" }, t.card), el("p", {}, t.cardIntro), el("p", {}, t.aware),
         el("ol", { className: "timeline" }, ...DEADLINES.map((d) => el("li", {},
           el("strong", {}, d.mark[lang]), el("div", {}, el("span", { className: "time" }, d.time[lang]), el("p", {}, d.what[lang]), refLink(d.ref))))),
