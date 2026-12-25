@@ -6,9 +6,9 @@ Answer a few questions and leave with a to-do list and files you can use. In Eng
 [![CI](https://github.com/VefkHQ/resilkit/actions/workflows/ci.yml/badge.svg)](https://github.com/VefkHQ/resilkit/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#develop)
-[![nothing is sent](https://img.shields.io/badge/data_sent-nothing-brightgreen)](#your-answers-stay-with-you)
+[![no answers are sent](https://img.shields.io/badge/answers_sent-none-brightgreen)](#your-answers-stay-with-you)
 
-[Use it](#use-it) · [Sources](#sources) · [Contribute](CONTRIBUTING.md)
+**[Open the page](https://vefkhq.github.io/resilkit/)** · [Use it](#use-it) · [Sources](#sources) · [Contribute](CONTRIBUTING.md)
 
 <img src="docs/result-en.png" width="720" alt="The result page of resilkit: whether the Cyber Resilience Act seems to apply, and the start of the to-do list.">
 
@@ -35,13 +35,19 @@ not write the technical file, and it cannot tell you that your product complies.
 
 ## Your answers stay with you
 
-Everything runs in the browser tab. No account, no cookies, no server. When you close
-the page, the answers are gone.
+Everything runs in the browser tab. No account, no cookies, no statistics. Your answers are
+not sent anywhere, and they are gone when you close the page.
+
+GitHub hosts the page and
+[logs the IP address of every visitor](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
+To avoid that, download the page and open it from your disk.
 
 ## Use it
 
-Download this repository and open `index.html`. To get one file that you can send to
-someone, with [Node.js](https://nodejs.org) 24:
+**[vefkhq.github.io/resilkit](https://vefkhq.github.io/resilkit/)**
+
+It also works without the internet: download this repository and open `index.html`. To get
+one file that you can send to someone, with [Node.js](https://nodejs.org) 24:
 
 ```sh
 node build.mjs   # writes dist/resilkit.html
