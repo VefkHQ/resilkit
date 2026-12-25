@@ -15,6 +15,9 @@ node --test test/*.test.mjs   # all tests
 node build.mjs                # writes dist/resilkit.html
 ```
 
+A change on `main` goes online at [vefkhq.github.io/resilkit](https://vefkhq.github.io/resilkit/)
+as soon as its tests have passed.
+
 The tests of the page itself run in Chrome. They are skipped when Chrome is not
 installed, but CI always runs them. Set `CHROME` when it is in an unusual place.
 

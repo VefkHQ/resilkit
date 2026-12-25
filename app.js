@@ -7,7 +7,8 @@
       pageTitle: "EU Cyber Resilience Act check | resilkit",
       title: "Is your company ready for the EU Cyber Resilience Act?",
       intro: "Answer a few questions. You get a to-do list, a draft disclosure policy and a security.txt file.",
-      privacy: "Everything stays in this tab. Nothing is sent or stored, and the answers are gone when you close the page.",
+      privacy: "Your answers stay in this tab. They are not sent or stored, and they are gone when you close the page. The web version is hosted by GitHub, which logs the IP address of every visitor.",
+      version: "Version",
       steps: ["Product", "Current state", "Result", "Files"], step1: "Your product", step2: "What you already have", step3: "For the policy and security.txt",
       step3hint: "The two files are created as soon as these fields are complete.",
       stepsLabel: "Steps", next: "Continue", back: "Back", toResult: "See the result", toFiles: "Create the two files", create: "Create the files",
@@ -68,7 +69,8 @@
       pageTitle: "AB Siber Dayanıklılık Yasası kontrolü | resilkit",
       title: "Şirketiniz AB Siber Dayanıklılık Yasası'na hazır mı?",
       intro: "Birkaç soruyu cevaplayın. Yapılacaklar listesi, bildirim politikası taslağı ve security.txt dosyası alın.",
-      privacy: "Her şey bu sekmede kalır. Hiçbir şey gönderilmez ya da saklanmaz; sayfayı kapatınca cevaplar silinir.",
+      privacy: "Cevaplarınız bu sekmede kalır. Gönderilmez, saklanmaz; sayfayı kapatınca silinir. Web sürümünü GitHub barındırır ve her ziyaretçinin IP adresini kaydeder.",
+      version: "Sürüm",
       steps: ["Ürün", "Mevcut durum", "Sonuç", "Dosyalar"], step1: "Ürününüz", step2: "Şu an neler hazır?", step3: "Politika ve security.txt için bilgiler",
       step3hint: "Bu alanlar tamamlanınca iki dosya oluşturulur.",
       stepsLabel: "Adımlar", next: "Devam et", back: "Geri", toResult: "Sonucu gör", toFiles: "İki dosyayı oluştur", create: "Dosyaları oluştur",
@@ -264,6 +266,8 @@
     document.title = t.pageTitle;
     for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
     $("footer").append(" ", ...SOURCES.flatMap((s, i) => [i ? " · " : "", link(s.url, s.name[lang])]));
+    const version = document.querySelector('meta[name="version"]').content;
+    if (version) $("footer").append(` · ${t.version} ${version}`);
     for (const b of $("lang").children) b.setAttribute("aria-pressed", String(b.value === lang));
     $("steps").setAttribute("aria-label", t.stepsLabel);
     $("steps").replaceChildren(el("ol", {}, ...t.steps.map((name, i) =>

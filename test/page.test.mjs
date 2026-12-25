@@ -21,8 +21,8 @@ const chrome = [
 ].find((path) => path && existsSync(path));
 const skip = !chrome && !process.env.CI && "Chrome was not found";
 
-/** Runs `steps` in the page, with the helpers below, and returns what it returns. */
-function inPage(steps) {
+/** Runs `steps` in the page, with the helpers below, and returns what it returns. `change` can edit the page before. */
+function inPage(steps, change = (page) => page) {
   const helpers = `
     const $ = (id) => document.getElementById(id);
     const results = $("results");
@@ -40,7 +40,7 @@ function inPage(steps) {
     document.documentElement.setAttribute("data-out", encodeURIComponent(JSON.stringify(out))); }</script>`;
   const folder = mkdtempSync(join(tmpdir(), "resilkit-"));
   try {
-    const page = readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8");
+    const page = change(readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8"));
     const file = join(folder, "page.html");
     writeFileSync(file, page.replace("</body>", () => `${script}</body>`));
     const dom = execFileSync(chrome, ["--headless", "--disable-gpu", "--no-first-run", `--user-data-dir=${join(folder, "profile")}`, "--dump-dom", pathToFileURL(file).href],
@@ -192,6 +192,23 @@ test("page: duties that start later are always open and have no status, whatever
 test("page: the title says what the page does, in the language of the reader", { skip }, () => {
   const out = inPage(`const read = () => [document.documentElement.lang, document.title]; const first = read(); otherLang(); return Object.fromEntries([first, read()]);`);
   assert.deepEqual(out, { en: "EU Cyber Resilience Act check | resilkit", tr: "AB Siber Dayanıklılık Yasası kontrolü | resilkit" });
+});
+
+test("page: the build for the web is the same page, with its preview picture", () => {
+  const read = (name) => readFileSync(new URL(`../dist/${name}`, import.meta.url), "utf8");
+  assert.equal(read("site/index.html"), read("resilkit.html"));
+  assert.match(read("site/index.html"), /<meta property="og:image" content="https:\/\/vefkhq\.github\.io\/resilkit\/preview\.png">/);
+  assert.ok(existsSync(new URL("../dist/site/preview.png", import.meta.url)));
+});
+
+test("page: the footer names the version when there is one, and the privacy text names the host", { skip }, () => {
+  const steps = `const read = () => ({ footer: $("footer").textContent, privacy: $("privacy").textContent }); const first = read(); otherLang(); return [first, read()];`;
+  const [en, tr] = inPage(steps, (page) => page.replace(/<meta name="version" content="[^"]*">/, '<meta name="version" content="0123abc">'));
+  assert.match(en.footer, / · Version 0123abc$/);
+  assert.match(tr.footer, / · Sürüm 0123abc$/);
+  assert.match(en.privacy, /not sent or stored[^]*GitHub, which logs the IP address/);
+  assert.match(tr.privacy, /Gönderilmez, saklanmaz[^]*GitHub[^]*IP adresini kaydeder/);
+  for (const { footer } of inPage(steps, (page) => page.replace(/<meta name="version" content="[^"]*">/, '<meta name="version" content="">'))) assert.doesNotMatch(footer, /Version|Sürüm/);
 });
 
 test("page: without JavaScript the page says so in both languages", () => {
