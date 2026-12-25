@@ -52,9 +52,16 @@
       noticeLang: { en: "Message in English", tr: "Message in Turkish" },
       files: "Your files",
       declarations: "Later: EU declaration of conformity",
-      declarationsHint: "From 11 December 2027 a product needs this declaration before you put it on the EU market (Art. 13(12)). It comes last, after the conformity assessment and the technical file. So these are only drafts, and they do not show that your product complies.",
+      declarationsHint: "From 11 December 2027 a product needs this declaration before you put it on the EU market (Art. 13(12)). It comes after the conformity assessment and the technical file. So these are only drafts, and they do not show that your product complies.",
       declarationsKeep: "Give a copy with the product, or the simplified one with the exact internet address of the full one (Art. 13(20)). Update it when needed. Keep it for the authorities for at least 10 years after the product is placed on the market, or for the support period if that is longer (Art. 13(13)). One declaration covers all EU laws that ask for one (Art. 28(3)). The drafts are in English; each EU country decides which languages it requires (Art. 28(2)).",
       declarationKind: { full: "Draft: full declaration", simple: "Draft: simplified declaration" },
+      ce: "Last: the CE mark",
+      ceWhen: "Put it on only after the assessment has shown that the product and your processes comply and the declaration is drawn up, and before you place the product on the EU market (Art. 13(12), 30(3)). This law asks for it from 11 December 2027. Other EU laws may already ask for it; the one mark then stands for all of them (Art. 30(5)).",
+      cePlace: {
+        software: "Software needs it too. Put it on the EU declaration of conformity or on the website of the product. On the website, consumers must be able to reach the section with the mark easily and directly (Art. 30(1)).",
+        device: "On a device, the mark has to be visible, legible and permanent. If that is not possible or not suitable because of the kind of product, put it on the packaging and on the EU declaration of conformity (Art. 30(1)). Where the nature of the product calls for it, the mark may be lower than 5 mm, as long as it stays visible and legible (Art. 30(2)).",
+      },
+      ceBody: "If a notified body is involved in the assessment through full quality assurance (module H), its number follows the mark (Art. 30(4)).", ceLink: "The mark and its exact shape, from the Commission",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
       calendar: "Calendar file", calendarHint: "Adds the renewal of security.txt, two weeks before it expires, and 11 December 2027 to your calendar.",
@@ -111,9 +118,16 @@
       noticeLang: { en: "İngilizce mesaj", tr: "Türkçe mesaj" },
       files: "Dosyalarınız",
       declarations: "Daha sonra: AB uygunluk beyanı",
-      declarationsHint: "11 Aralık 2027'den itibaren bir ürünü AB pazarına sunmadan önce bu beyan gerekir (Madde 13(12)). Beyan en son, uygunluk değerlendirmesinden ve teknik dosyadan sonra hazırlanır. Bu yüzden bunlar yalnızca taslaktır ve ürününüzün yasaya uyduğunu göstermez.",
+      declarationsHint: "11 Aralık 2027'den itibaren bir ürünü AB pazarına sunmadan önce bu beyan gerekir (Madde 13(12)). Beyan, uygunluk değerlendirmesinden ve teknik dosyadan sonra hazırlanır. Bu yüzden bunlar yalnızca taslaktır ve ürününüzün yasaya uyduğunu göstermez.",
       declarationsKeep: "Ürünle birlikte beyanın bir kopyasını ya da tam beyanın internet adresini aynen veren kısa beyanı verin (Madde 13(20)). Gerektiğinde güncelleyin. Yetkililer için, ürün piyasaya arz edildikten sonra en az 10 yıl, destek süresi daha uzunsa o süre boyunca saklayın (Madde 13(13)). Beyan isteyen bütün AB yasaları için tek bir beyan hazırlanır (Madde 28(3)). Taslaklar İngilizcedir; hangi dillerin gerektiğini her AB ülkesi kendisi belirler (Madde 28(2)).",
       declarationKind: { full: "Taslak: tam beyan", simple: "Taslak: kısa beyan" },
+      ce: "En son: CE işareti",
+      ceWhen: "İşareti ancak değerlendirme ürünün ve süreçlerinizin yasaya uyduğunu gösterdikten ve beyan hazırlandıktan sonra, ürünü AB pazarına arz etmeden önce koyun (Madde 13(12), 30(3)). Bu yasa onu 11 Aralık 2027'den itibaren istiyor. Başka AB yasaları şimdiden isteyebilir; bu durumda tek işaret hepsi için geçerlidir (Madde 30(5)).",
+      cePlace: {
+        software: "Yazılım için de gerekir. İşareti AB uygunluk beyanına ya da ürünün web sitesine koyun. Web sitesinde tüketiciler işaretin bulunduğu bölüme kolayca ve doğrudan ulaşabilmelidir (Madde 30(1)).",
+        device: "Cihazda işaret ürünün üzerinde görünür, okunaklı ve kalıcı olmalıdır. Ürünün türü nedeniyle bu mümkün ya da uygun değilse ambalaja ve AB uygunluk beyanına koyun (Madde 30(1)). Ürünün yapısı gerektiriyorsa işaret, görünür ve okunaklı kalmak şartıyla 5 mm'den küçük olabilir (Madde 30(2)).",
+      },
+      ceBody: "Uygunluk değerlendirmesinde tam kalite güvencesi (modül H) yoluyla onaylanmış bir kuruluş yer alıyorsa işaretin ardından onun numarası gelir (Madde 30(4)).", ceLink: "İşaret ve tam biçimi, Komisyon'un sayfası (İngilizce)",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
       calendar: "Takvim dosyası", calendarHint: "security.txt yenileme gününü (süresi dolmadan iki hafta önce) ve 11 Aralık 2027'yi takviminize ekler.",
@@ -426,7 +440,11 @@
       // only the manufacturer draws it up
       ...(scope(a).duties ? [el("h3", { className: "section" }, t.declarations), el("p", {}, t.declarationsHint),
         ...declarations(a).map((d) => el("details", { className: "more draft" }, el("summary", {}, t.declarationKind[d.kind]), ...textBlock(d.name, d.text))),
-        el("p", { className: "note" }, t.declarationsKeep)] : []));
+        el("p", { className: "note" }, t.declarationsKeep),
+        // the place that fits the answer comes first; a device often comes with software
+        el("h3", { className: "section" }, t.ce), el("p", {}, t.ceWhen),
+        ...(a.kind === "device" ? ["device", "software"] : ["software", "device"]).map((kind) => el("p", { className: "ce" }, t.cePlace[kind])),
+        el("p", { className: "note" }, t.ceBody, " ", link("https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en", t.ceLink))] : []));
   }
 
   function show() {
