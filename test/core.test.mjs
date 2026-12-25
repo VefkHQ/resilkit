@@ -3,7 +3,11 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
+<<<<<<< ours
 const { assessment, AREAS, scope, checklist, problems, securityTxt, policy, reports, userNotices, DUTIES, LATER, DEADLINES, SOURCES } = globalThis.resilkit;
+=======
+const { scope, checklist, problems, securityTxt, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, SOURCES } = globalThis.resilkit;
+>>>>>>> theirs
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -208,6 +212,36 @@ test("the drafts mark what the ENISA form requires at each step", () => {
   });
   assert.match(reports({})[0].text, /^Title \*: .*\(max\. 255 characters\)$/m);
   assert.match(reports({})[0].text, /^Summary \*: .*\(max\. 4000 characters\)$/m);
+});
+
+test("the declaration has every point of Annex V, the simplified one the wording of Annex VI", () => {
+  const [full, simple] = declarations(details);
+  assert.deepEqual([...full.text.matchAll(/^(\d)\. /gm)].map((m) => m[1]), ["1", "2", "3", "4", "5", "6", "7", "8"]);
+  for (const point of ["Product (name, type", "(name and address): Acme,", "sole responsibility", "Object of the declaration", "in conformity with the relevant Union harmonisation legislation",
+    "essential cybersecurity requirements set out in Annex I to that Regulation has been demonstrated", "Every other EU law", "Harmonised standards, common specifications or cybersecurity certification", "Notified body, where applicable",
+    "Additional information", "Signed for and on behalf of: Acme", "Place and date of issue", "Name, function", "Signature"]) assert.ok(full.text.includes(point), point);
+  assert.match(simple.text, /Hereby, Acme declares that the product with digital elements type \[.*Acme 3\.x\] is in compliance with Regulation \(EU\) 2024\/2847/);
+  assert.match(simple.text, /^The full text of the EU declaration of conformity is available at the following internet address: \[/m);
+});
+
+test("the declaration never looks finished, whatever is filled in", () => {
+  const yes = Object.fromEntries(DUTIES.map((d) => [d.id, "yes"]));
+  for (const a of [{}, { ...maker, ...details, ...yes }]) {
+    for (const d of declarations(a)) {
+      assert.match(d.text, /^DRAFT, NOT A DECLARATION\. Do not sign it/);
+      assert.match(d.text, /assessment is done \(Art\. 32\)[^]*technical file is complete \(Art\. 31\)[^]*takes responsibility for the compliance of the product \(Art\. 28\(4\)\)/);
+      // the condition stands right above the sentence that says the product complies
+      const lines = d.text.split("\n");
+      const claims = lines.flatMap((text, i) => (/is in (conformity|compliance) with/.test(text) ? [i] : []));
+      assert.equal(claims.length, 1);
+      assert.match(lines[claims[0] - 1], /\[Use [^\]]* only if the conformity assessment has shown it, and then delete this note\. If it has not, do not draw up this declaration\]$/);
+      // without the notes in brackets, the sentence is still whole
+      assert.match(lines[claims[0]], /^(The object of the declaration|Hereby, )[^]*\.$/);
+      assert.doesNotMatch(d.text, /undefined|null/);
+    }
+  }
+  // typed text stays on its line
+  assert.equal(declarations({ company: "Acme\n8. x" })[0].text.split("\n").length, declarations({})[0].text.split("\n").length);
 });
 
 test("every source the page links to is in SOURCES.md, with the dates that the page repeats", () => {
