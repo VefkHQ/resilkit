@@ -146,7 +146,7 @@
     { id: "report", when: "now", ref: "Art. 14",
       question: L("Does someone know what to do within 24 hours when a flaw in your product is being used by attackers?", "Ürününüzdeki bir açık saldırganlarca kullanılırsa ilk 24 saatte ne yapacağını bilen biri var mı?"),
       title: L("Prepare for the 24-hour report", "24 saatlik bildirime hazırlanın"),
-      how: L("Name one person and a stand-in. Create a personal EU Login account with two-step sign-in for each of them now; ENISA advises registering on its platform only when you need to report. Keep the reporting card below where both can find it.", "Bir sorumlu ve bir yedek belirleyin. Her biri için iki adımlı girişli kişisel bir EU Login hesabını şimdiden açın; ENISA, platforma yalnızca bildirim yapmanız gerektiğinde kaydolmanızı öneriyor. Aşağıdaki bildirim kartını ikisinin de bulacağı yere koyun.") },
+      how: L("Name one person and a stand-in. Create a personal EU Login account with two-step sign-in for each of them now; ENISA advises registering on its platform only when you need to report. Print the plan below the reporting card, fill it in and keep it where both can find it.", "Bir sorumlu ve bir yedek belirleyin. Her biri için iki adımlı girişli kişisel bir EU Login hesabını şimdiden açın; ENISA, platforma yalnızca bildirim yapmanız gerektiğinde kaydolmanızı öneriyor. Bildirim kartının altındaki planı yazdırıp doldurun ve ikisinin de bulacağı yere koyun.") },
     { id: "design", when: "2027", ref: "Art. 13(1), Annex I Part I",
       question: L("Is security built into the product: safe default settings, access control, protected data, no known exploitable flaws at release?", "Güvenlik ürünün içinde mi: güvenli varsayılan ayarlar, erişim denetimi, korunan veriler, yayımlarken bilinen ve kullanılabilir açık olmaması?"),
       title: L("Build the product securely", "Ürünü güvenli tasarlayın"),
@@ -487,6 +487,78 @@ ${company || "[şirketiniz]"}
     ];
   }
 
+  /**
+   * The plan for the company itself, as plain text to print: who does what when a report or an incident comes in (Art. 13(8) and 14).
+   * Names and numbers are written in by hand, so the page never asks for them. It also works when the last step is empty.
+   * Lines stay below 97 characters and the whole below 65 lines: it has to fit on one printed page.
+   */
+  function plan(a, lang) {
+    const t = (en, tr) => (lang === "tr" ? tr : en);
+    const gap = "__________";
+    const [early, second, flaw, incident] = DEADLINES.map((d) => d.time[lang]);
+    const number = (value) => days(value) ?? "____";
+    const inDays = (value) => t(`within ${number(value)} ${days(value) === 1 ? "day" : "days"}`, `${number(value)} gün içinde`);
+    const ways = [email(a.email), https(a.formUrl)].filter(Boolean).join(" | ");
+    const person = (role) => `${role.padEnd(30)} ${gap}${gap}${gap}  ${t("Phone", "Telefon")}: ${gap}${gap}`;
+    return `${t("PLAN FOR SECURITY REPORTS AND INCIDENTS", "GÜVENLİK BİLDİRİMİ VE OLAY PLANI")}
+${t("Company", "Şirket")}: ${line(a.company) || gap + gap}
+${t("Products", "Ürünler")}: ${line(a.products) || gap + gap}
+${t("Tried with an invented case on", "Uydurma bir olayla denendiği tarih")}: ${gap}   ${t("Next time", "Sonraki deneme")}: ${gap}
+
+1. ${t("WHO", "KİM")}
+${person(t("Responsible", "Sorumlu"))}
+${person(t("Stand-in", "Yedek"))}
+${person(t("Decides whether we report", "Bildirime karar veren"))}
+${person(t("Writes to the users", "Kullanıcılara yazan"))}
+[ ] ${t("Both the responsible person and the stand-in have an EU Login with two-step sign-in", "Sorumlunun ve yedeğin iki adımlı girişli EU Login hesabı var")}
+
+2. ${t("SOMETHING COMES IN", "BİR BİLDİRİM YA DA ŞÜPHE GELDİ")}
+${t("It arrives at", "Geldiği yer")}: ${ways || gap + gap}
+${t("Read by", "Okuyan")}: ${gap}${gap}   ${t("At weekends and on holidays", "Hafta sonu ve tatilde")}: ${gap}${gap}
+[ ] ${t("Write down who reported what. Date and time", "Kimin ne bildirdiğini yazın. Tarih ve saat")}: ${gap}${gap}
+[ ] ${t(`Confirm to the reporter ${inDays(a.ackDays)}, first assessment ${inDays(a.triageDays)}`, `Bildirene ${inDays(a.ackDays)} yanıt verin, ilk değerlendirmeyi ${inDays(a.triageDays)} yapın`)}
+[ ] ${t("Go to part 3 IMMEDIATELY. That check does not wait for the days above", "HEMEN 3. bölüme geçin. O kontrol yukarıdaki günleri beklemez")}
+
+3. ${t("DO WE HAVE TO REPORT IT?", "BİLDİRMEMİZ GEREKİYOR MU?")}
+[ ] ${t("Attackers are using a flaw in our product", "Saldırganlar ürünümüzdeki bir açığı kullanıyor")}
+[ ] ${t("An incident harms, or can harm, how our product protects important data or functions", "Bir olay, ürünümüzün önemli verileri ya da işlevleri korumasını bozdu ya da bozabilir")}
+[ ] ${t("An incident brought, or can bring, malicious code into our product or to a user", "Bir olay, ürünümüze ya da bir kullanıcının sistemine zararlı kod soktu ya da sokabilir")}
+${t("ONE box is reasonably certain: report. The clock starts at that moment, not when we decide.", "BİRİNDEN makul ölçüde eminsek: bildirin. Süre karar verince değil, emin olduğumuz an başlar.")}
+${t("We became aware on (date, time)", "Öğrendiğimiz an (tarih, saat)")}: ${gap}${gap}   ${t("Decided by", "Karar veren")}: ${gap}${gap}
+${t("NONE of them: go to part 5. Ask again when something new is known. Why not", "HİÇBİRİ değilse: 5. bölüme geçin, yeni bilgi gelince yeniden sorun. Neden değil")}:
+${gap.repeat(9)}
+
+4. ${t("REPORT (ENISA Single Reporting Platform)", "BİLDİRİN (ENISA Tek Bildirim Platformu)")}
+${t("Address", "Adres")}: enisa.europa.eu/topics/product-security/single-reporting-platform-srp
+${t("Country of our CSIRT", "CSIRT'imizin ülkesi")}: ${gap}${gap}   ${t("Phone", "Telefon")}: ${gap}${gap}
+${t("The first two are counted from the moment in part 3:", "İlk ikisi 3. bölümdeki andan sayılır:")}
+[ ] ${t("Early warning", "İlk uyarı")}: ${early}
+    ${t("Due", "En geç")}: ${gap}${gap}   ${t("Sent", "Gönderildi")}: ${gap}${gap}
+[ ] ${t("Notification", "Bildirim")}: ${second}
+    ${t("Due", "En geç")}: ${gap}${gap}   ${t("Sent", "Gönderildi")}: ${gap}${gap}
+[ ] ${t("Tell the affected users what they can do, as soon as possible. Sent", "Etkilenen kullanıcılara ne yapabileceklerini en kısa sürede yazın. Gönderildi")}: ${gap}
+[ ] ${t("Final report. Due", "Son rapor. En geç")}: ${gap}${gap}   ${t("Sent", "Gönderildi")}: ${gap}${gap}
+    ${t("Exploited flaw", "Kullanılan açık")}: ${flaw}
+    ${t("Severe incident", "Ciddi olay")}: ${incident}
+${t("Details are missing? Send what we know in time. Platform down? Report when it is back;", "Ayrıntı eksikse bildiğimizi süresinde gönderin. Platform kapalıysa açılınca bildirin;")}
+${t("if it is urgent, call the CSIRT too.", "durum acilse CSIRT'i de arayın.")}
+
+5. ${t("FIX AND PUBLISH", "DÜZELTİN VE DUYURUN")}
+[ ] ${t(`Fix or workaround. Our target: ${inDays(a.fixDays)}, much faster if attackers use it`, `Düzeltme ya da geçici önlem. Hedef: ${inDays(a.fixDays)}, saldırganlar kullanıyorsa daha hızlı`)}
+    ${t("Ready on (for an exploited flaw, the 14 days start here)", "Hazır olduğu tarih (kullanılan açıkta 14 gün buradan başlar)")}: ${gap}${gap}
+[ ] ${t("The flaw is in a component: tell its maintainer, unless they already know", "Açık hazır bir bileşendeyse geliştiricisine bildirin; zaten biliyorsa gerekmez")}
+[ ] ${t(`Tell the reporter how it is going, every ${days(a.updateDays) === 1 ? "day" : `${number(a.updateDays)} days`}`, `Bildirene ${days(a.updateDays) === 1 ? "her gün" : `${number(a.updateDays)} günde bir`} durumu yazın`)}
+[ ] ${t("Update released: publish what was fixed and what users should do", "Güncelleme çıkınca neyin düzeldiğini ve kullanıcının ne yapacağını yayımlayın")}
+
+6. ${t("AFTERWARDS", "SONRASINDA")}
+[ ] ${t("What do we change, in the product and in this plan?", "Üründe ve bu planda neyi değiştiriyoruz?")} ${gap.repeat(4)}
+[ ] ${t("Risk assessment updated", "Risk değerlendirmesi güncellendi")}
+
+${t("Other laws can ask for reports of their own, for example the GDPR (personal data) or NIS2.", "Başka yasalar da ayrı bildirim isteyebilir, örneğin GDPR (kişisel veri) ya da NIS2.")}
+${t("Based on Regulation (EU) 2024/2847, Art. 13(8) and 14. A guide, not legal advice.", "Kaynak: (AB) 2024/2847 sayılı Tüzük, Madde 13(8) ve 14. Rehberdir, hukuki danışmanlık değildir.")}
+`;
+  }
+
   const NOT_YET = `DRAFT, NOT A DECLARATION. Do not sign it or give it to anyone before
 - the conformity assessment is done (Art. 32), and it has shown that the product and your processes meet Annex I
 - the technical file is complete (Art. 31)
@@ -542,5 +614,5 @@ The full text of the EU declaration of conformity is available at the following 
     ];
   }
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, declarations, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -295,6 +295,34 @@ test("the message to users names product, action, next update and contact, in bo
   assert.match(empty[0].text, /\[your company\]/);
   assert.match(empty[1].text, /\[şirketiniz\]/);
   assert.doesNotMatch(userNotices({ email: "nope", company: "A\nContact us: x" })[0].text, /nope|^Contact us: x/m);
+});
+
+test("the plan has the deadlines of the page and the promises of the policy, in both languages", () => {
+  for (const lang of ["en", "tr"]) {
+    const text = plan(details, lang);
+    assert.deepEqual([...text.matchAll(/^(\d)\. /gm)].map((m) => m[1]), ["1", "2", "3", "4", "5", "6"]);
+    for (const d of DEADLINES.slice(0, 4)) assert.ok(text.includes(d.time[lang]), d.time[lang]);
+    for (const known of ["Acme", details.products, details.email]) assert.ok(text.includes(known), known);
+    assert.doesNotMatch(text, /undefined|null|NaN/);
+  }
+  assert.match(plan({ ...details, ackDays: "1", triageDays: "3", updateDays: "1", fixDays: "60" }, "en"), /within 1 day, first assessment within 3 days[^]*within 60 days[^]*every day$/m);
+  assert.match(plan({ ...details, updateDays: "7" }, "tr"), /Bildirene 7 günde bir durumu yazın/);
+});
+
+test("the plan checks at once whether it has to be reported, and counts from the moment of knowing", () => {
+  assert.match(plan(details, "en"), /part 3 IMMEDIATELY[^]*clock starts at that moment, not when we decide/);
+  assert.match(plan(details, "tr"), /HEMEN 3\. bölüme[^]*karar verince değil, emin olduğumuz an başlar/);
+});
+
+test("the plan works without the last step and stays short enough for one page", () => {
+  for (const lang of ["en", "tr"]) for (const a of [{}, details]) {
+    const lines = plan(a, lang).split("\n");
+    assert.ok(lines.length < 65, `${lines.length} lines`);
+    for (const l of lines) assert.ok(l.length < 97, l);
+    assert.doesNotMatch(lines.join("\n"), /undefined|null|NaN/);
+  }
+  // typed text stays on its line
+  assert.equal(plan({ company: "Acme\n7. x" }, "en").split("\n").length, plan({}, "en").split("\n").length);
 });
 
 test("the calendar file has the two dates, and the renewal only when security.txt can be made", () => {
