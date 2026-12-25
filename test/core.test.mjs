@@ -83,8 +83,8 @@ test("updates and user information stay available for the longer of the two peri
 test("the duties that start later name what to do when the product changes or does not comply, an authority asks, or the company closes", () => {
   assert.deepEqual(LATER.map((d) => d.ref), ["Art. 13(14)", "Art. 13(21)", "Art. 13(22)", "Art. 13(23)"]);
   const [change, comply, asked, close] = LATER.map((d) => d.text);
-  assert.match(change.en, /design or features .*series of production, or how you develop or produce it, check .*assessment and technical file.*harmonised standard, European cybersecurity certification scheme or common specification .*fixed routine/);
-  assert.match(change.tr, /Seri üretimin parçası .*tasarımını ya da özelliklerini .*geliştirme ya da üretme .*değerlendirmenizin ve teknik dosyanızın .*uyumlaştırılmış standart, Avrupa siber güvenlik sertifika programı ya da ortak şartname .*düzenli bir yönteme/);
+  assert.match(change.en, /design or features .*series of production, or how you develop or produce it, check .*assessment and technical file.*harmonised standard, European cybersecurity certification scheme or common specification .*fixed routine for this from the start/);
+  assert.match(change.tr, /Seri üretimin parçası .*tasarımını ya da özelliklerini .*geliştirme ya da üretme .*değerlendirmenizin ve teknik dosyanızın .*uyumlaştırılmış standart, Avrupa siber güvenlik sertifika programı ya da ortak şartname .*baştan düzenli bir yönteme/);
   assert.match(asked.en, /authority asks for it and gives its reasons, .*product and your processes meet Annex I, .*language the authority understands easily\. If it asks, .*risks/);
   assert.match(asked.tr, /gerekçesini bildirerek isterse, ürünün ve süreçlerinizin Annex I'e .*kolayca anlayacağı bir dilde verin\. Makam isterse .*risklerine/);
   assert.match(comply.en, /know, or have reason to believe, .* act immediately\. Correct it or, where appropriate, .*\(withdrawal\) .*\(recall\)/);
