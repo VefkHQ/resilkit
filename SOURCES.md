@@ -11,6 +11,7 @@ law is worse than none. Last full check: **23 December 2026**.
 | [Correction of 2 July 2025](https://eur-lex.europa.eu/eli/reg/2024/2847/corrigendum/2025-07-02/oj) | the only correction that changes a text of the page | the sentence about fines for small companies (Art. 64(10)) | together with the law |
 | [Commission guidance C/2026/6013](https://eur-lex.europa.eu/eli/C/2026/6013/oj), not binding | 17 November 2026 | products already on sale, when the 24 hours start, what needs no report, when to tell the maker of a component, when a developer for a customer is covered (example 7), how widely to tell users (points 219-221) | every 3 months |
 | [Implementing Regulation (EU) 2025/2392](https://eur-lex.europa.eu/eli/reg_impl/2025/2392/oj) | 28 November 2025 | the product types of the class question | together with the law |
+| [Regulation (EC) No 765/2008](https://eur-lex.europa.eu/eli/reg/2008/765/oj), Annex II | Official Journal of 13 August 2008 | the normal height of the CE mark | once a year |
 | [Commission page on the CE mark](https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en) | checked 25 December 2026 | the link below the text about the CE mark in the last step | once a year |
 | [Commission page on standards](https://digital-strategy.ec.europa.eu/en/policies/cra-standardisation) | checked 24 December 2026 | no harmonised standard listed yet (class I result) and the date in that sentence | every month |
 
@@ -21,7 +22,7 @@ law is worse than none. Last full check: **23 December 2026**.
 | [Glossary of the platform](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp/cra-srp-glossary2) | 1.8, 21 December 2026 | the six report drafts: field names, `*` marks and length limits; the date under them (`draftsSource`) | every month |
 | [Questions about the platform](https://www.enisa.europa.eu/topics/product-security/vulnerability-services/eu-incident-response-and-cyber-crisis-management/single-reporting-platform-srp/frequently-asked-questions) | 17 November 2026 | no voluntary reports yet (question 27) and the date in that sentence (`noReport`), register only when you need to report (9), English only (24), platform not available (25), the 72-hour counter (26) and the date in that text (`overdue`) | every month |
 | [Main page of the platform](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp) | platform version 1.6, 15 December 2026 | the link on the reporting card | every month: it names new versions of the platform |
-| [Advisory on security.txt and disclosure policies](https://www.enisa.europa.eu/sites/default/files/2026-10/Technical%20Advisory%20on%20security.txt%20CVD%20Policies%20and%20Security%20Advisories%20Public%20Consultation.pdf) | draft for consultation, October 2026 | the text of the disclosure policy, and the advice to add `security.txt` | every month, until the final version is out |
+| [Advisory on security.txt and disclosure policies](https://www.enisa.europa.eu/sites/default/files/2026-10/Technical%20Advisory%20on%20security.txt%20CVD%20Policies%20and%20Security%20Advisories%20Public%20Consultation.pdf) | draft for consultation, October 2026 | the text of the disclosure policy, the advice to add `security.txt`, the parts of the advisory for a fixed flaw and the advice about CSAF | every month, until the final version is out |
 
 ## Standards
 
@@ -36,9 +37,27 @@ law is worse than none. Last full check: **23 December 2026**.
 | --- | --- | --- | --- |
 | [Syft](https://github.com/anchore/syft) | 1.58.0, 25 December 2026 | the line about it in the item `sbom` (`DUTIES` in `core.js`) | once a year |
 | [cdxgen](https://github.com/CycloneDX/cdxgen) | 12.9.3, 25 December 2026 | the line about it in the same item | once a year |
+| [Secvisogram](https://github.com/secvisogram/secvisogram) | 2.7.0, 26 December 2026 | the link below the advisory for a fixed flaw | once a year |
+
+## Help for small companies
+
+The card "Where small companies can get help" (`HELP` and `helpUse` in `app.js`). All opened on 26 December 2026. A new
+offer has to be official or paid for by the EU, and it has to exist already.
+
+| Source | What we found | Look again |
+| --- | --- | --- |
+| [Commission page for small companies](https://digital-strategy.ec.europa.eu/en/policies/cra-msmes) | last update 23 November 2026 | every 3 months |
+| [Traficom, Finland](https://eservices.traficom.fi/ContactForms/form/Kyberkestavyyssaadoksen-CRA-yhteydenotto?langid=en) | "Ask us about the Cyber Resilience Act"; the form is linked from [its page about the law](https://www.kyberturvallisuuskeskus.fi/en/cyber-resilience-act-cra/cyber-resilience-act-cra) | every 3 months |
+| [Business.gov.nl, Netherlands](https://business.gov.nl/amendments/mandatory-cybersecurity-requirements-for-products-cra/) | phone and form of the Netherlands Enterprise Agency (RVO) | every 3 months |
+| [INCIBE-CERT, Spain](https://www.incibe.es/en/incibe-cert/about-us/reporting-vulnerabilities-incidents-CRA) | email address for technical questions about the law and the platform | every 3 months |
+| [ENISA maturity model](https://www.enisa.europa.eu/publications/sme-cyber-resilience-maturity-assessment-model) | 13 July 2026, table version 1.1 | once a year |
+| [ENISA playbook](https://www.enisa.europa.eu/publications/enisa-secure-by-design-and-default-playbook) | 30 July 2026 | once a year |
+| [SECURE, second call](https://www.secure4sme.eu/cascade-funding/second-open-call), with its [questions](https://www.secure4sme.eu/faq) | open until 29 January 2027; EU and EEA only | **on 30 January 2027** |
 
 ## Texts that will become wrong
 
+- **"Apply by 29 January 2027"** (`helpUse` in `app.js`): remove SECURE after that day, or
+  change the date if there is a new call.
 - **"ENISA's platform did not take such reports yet"** (`noReport` in `app.js`): wrong as
   soon as the platform takes voluntary reports. ENISA has announced this without a date.
 - **"public consultation draft"** (`policy()` in `core.js`, `README.md`, `SECURITY.md`) and

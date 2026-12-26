@@ -187,7 +187,7 @@
     { id: "advisories", when: "2027", ref: "Annex I Part II (4)",
       question: L("After a fix, do you publish what the flaw was and what users should do?", "Bir açığı kapattıktan sonra ne olduğunu ve kullanıcının ne yapacağını yayımlıyor musunuz?"),
       title: L("Publish an advisory for each fixed flaw", "Kapatılan her açık için duyuru yayımlayın"),
-      how: L("Say which versions are affected, how serious it is and how to update. Keep a public list.", "Etkilenen sürümleri, ciddiyetini ve nasıl güncelleneceğini yazın. Herkese açık bir liste tutun.") },
+      how: L("Say which versions are affected, how serious it is and how to update. Keep a public list. There is a draft below the message to your users.", "Etkilenen sürümleri, ciddiyetini ve nasıl güncelleneceğini yazın. Herkese açık bir liste tutun. Kullanıcılarınıza mesajın altında bir taslak var.") },
     { id: "tests", when: "2027", ref: "Annex I Part II (3)",
       question: L("Do you test the security of the product regularly?", "Ürünün güvenliğini düzenli olarak test ediyor musunuz?"),
       title: L("Test security regularly", "Güvenliği düzenli test edin"),
@@ -204,7 +204,7 @@
 
   /** Duties that only matter when something happens. Nobody can tick them off in advance, so they have no question and no status. */
   const LATER = [
-    { ref: "Art. 13(14)", text: L("When you change the design or features of a product that is part of a series of production, or how you develop or produce it, check whether your assessment and technical file are still right. Do the same when a harmonised standard, European cybersecurity certification scheme or common specification you rely on changes. Have a fixed routine for this, so that the product stays in line with this law.", "Seri üretimin parçası olan bir ürünün tasarımını ya da özelliklerini veya onu geliştirme ya da üretme biçiminizi değiştirdiğinizde, değerlendirmenizin ve teknik dosyanızın hâlâ doğru olup olmadığını kontrol edin. Dayandığınız bir uyumlaştırılmış standart, Avrupa siber güvenlik sertifika programı ya da ortak şartname değiştiğinde de aynısını yapın. Ürünün yasaya uygun kalması için bunu düzenli bir yönteme bağlayın.") },
+    { ref: "Art. 13(14)", text: L("When you change the design or features of a product that is part of a series of production, or how you develop or produce it, check whether your assessment and technical file are still right. Do the same when a harmonised standard, European cybersecurity certification scheme or common specification you rely on changes. Have a fixed routine for this from the start, so that the product stays in line with this law.", "Seri üretimin parçası olan bir ürünün tasarımını ya da özelliklerini veya onu geliştirme ya da üretme biçiminizi değiştirdiğinizde, değerlendirmenizin ve teknik dosyanızın hâlâ doğru olup olmadığını kontrol edin. Dayandığınız bir uyumlaştırılmış standart, Avrupa siber güvenlik sertifika programı ya da ortak şartname değiştiğinde de aynısını yapın. Ürünün yasaya uygun kalması için bunu baştan düzenli bir yönteme bağlayın.") },
     { ref: "Art. 13(21)", text: L("From the day the product is on the EU market until support ends: if you know, or have reason to believe, that the product or your processes do not meet Annex I, act immediately. Correct it or, where appropriate, stop it from being supplied further (withdrawal) or get it back from users (recall).", "Ürünün AB pazarına çıktığı günden destek bitene kadar: ürünün ya da süreçlerinizin Annex I'e uymadığını biliyorsanız ya da böyle düşünmek için nedeniniz varsa hemen harekete geçin. Sorunu giderin ya da duruma göre ürünün sunulmasını durdurun (piyasadan çekme) veya ürünü kullanıcılardan geri alın (geri çağırma).") },
     { ref: "Art. 13(22)", text: L("If a market surveillance authority asks for it and gives its reasons, hand over the information and documents that show that the product and your processes meet Annex I, on paper or electronically, in a language the authority understands easily. If it asks, also work with it on measures against the risks of the product.", "Bir piyasa gözetimi makamı gerekçesini bildirerek isterse, ürünün ve süreçlerinizin Annex I'e uyduğunu gösteren bilgi ve belgeleri kâğıt üzerinde ya da elektronik olarak, makamın kolayca anlayacağı bir dilde verin. Makam isterse ürünün risklerine karşı alınan önlemlerde de onunla iş birliği yapın.") },
     { ref: "Art. 13(23)", text: L("If your company closes and can therefore no longer meet its duties under this law, tell the market surveillance authorities before it closes and, as far as possible, your users.", "Şirketiniz kapanıyor ve bu yüzden yasadaki yükümlülüklerini artık yerine getiremeyecekse, kapanmadan önce piyasa gözetimi makamlarına ve mümkün olduğunca kullanıcılarınıza haber verin.") },
@@ -359,7 +359,7 @@ This covers only our own systems and our own claims. It does not release anyone 
 
 ## 7. Publication
 
-We publish an advisory after a fix or mitigation is available and users had a reasonable time to apply it. Where necessary we share information with suppliers, security incident response teams and authorities. When a vulnerability is being exploited, this can go faster.
+We publish an advisory once a security update is available. In duly justified cases we wait until users have had the possibility to apply it. Where necessary we share information with suppliers, security incident response teams and authorities. When a vulnerability is being exploited, this can go faster.
 
 ## 8. Recognition
 
@@ -485,6 +485,78 @@ Sonraki bilgilendirme:
 Bize ulaşın: ${ways || "[e-posta adresi ya da bildirim formu]"}
 
 ${company || "[şirketiniz]"}
+` },
+    ];
+  }
+
+  /**
+   * Drafts of the advisory for a fixed flaw (Annex I Part II (4)), as plain text in both languages, like the message to users.
+   * That one is for an exploited flaw or a severe incident; this one is for every flaw that was fixed.
+   */
+  function advisories(a) {
+    const company = line(a.company);
+    const products = line(a.products);
+    const ways = [email(a.email), https(a.formUrl)].filter(Boolean).join(" | ");
+    return [
+      { lang: "en", name: "security-advisory-en.txt", text: `Security advisory [number, for example 2027-001]: [short name of the flaw]
+${company || "[your company]"}
+
+Published: [date]
+Last changed: [date and what changed; remove this line in the first version]
+
+Affected product and versions:
+${products ? `[which of these, with every affected version: ${products}]` : "[product and every affected version]"}
+
+Fixed in:
+[version, and the date it became available]
+
+What was wrong:
+[the flaw in plain words; leave out details that help attackers while users are still updating]
+
+What it can mean for you:
+[what an attacker could do, and under which conditions]
+
+Severity:
+[critical, high, medium or low, and why]
+[optional: CVE number, CVSS score with its version; remove this line if you have none]
+
+What you should do:
+[how to get and install the update, step by step; what helps until then]
+
+Thanks to:
+[who found the flaw, only with their consent; otherwise remove this part]
+
+Contact: ${ways || "[email address or report form]"}
+` },
+      { lang: "tr", name: "security-advisory-tr.txt", text: `Güvenlik duyurusu [numara, örneğin 2027-001]: [açığın kısa adı]
+${company || "[şirketiniz]"}
+
+Yayım tarihi: [tarih]
+Son değişiklik: [tarih ve ne değişti; ilk sürümde bu satırı silin]
+
+Etkilenen ürün ve sürümler:
+${products ? `[bunlardan hangisi, etkilenen bütün sürümleriyle: ${products}]` : "[ürün ve etkilenen bütün sürümler]"}
+
+Düzeltilen sürüm:
+[sürüm ve yayımlandığı tarih]
+
+Sorun neydi:
+[açığı sade bir dille yazın; kullanıcılar güncellerken saldırganların işine yarayacak ayrıntıları yazmayın]
+
+Sizin için ne anlama gelebilir:
+[bir saldırgan ne yapabilirdi ve hangi koşullarda]
+
+Ciddiyeti:
+[kritik, yüksek, orta ya da düşük, nedeniyle birlikte]
+[isteğe bağlı: CVE numarası, sürümüyle birlikte CVSS puanı; yoksa bu satırı silin]
+
+Ne yapmalısınız:
+[güncellemenin nasıl alınıp kurulacağı, adım adım; o zamana kadar ne işe yarar]
+
+Teşekkür:
+[açığı bulan kişi, yalnızca izniyle; yoksa bu bölümü silin]
+
+İletişim: ${ways || "[e-posta adresi ya da bildirim formu]"}
 ` },
     ];
   }
@@ -678,5 +750,5 @@ ${points.map(([title, text], i) => `## ${i + 1}. ${title}\n\n${text}`).join("\n\
 `;
   }
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, plan, declarations, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

@@ -20,10 +20,12 @@ Answer a few questions and leave with a to-do list and files you can use. In Eng
 | --- | --- |
 | Does the law apply to us? | a first answer (probably yes, probably no, or it depends), with the reason and the article |
 | What is still missing? | a to-do list, sorted by the date each duty applies from |
+| Who can help a small company? | links to official and EU-funded offers |
 | Attackers use a flaw in our product, or there is a severe incident. What now? | a card with the deadlines: 24 hours, 72 hours and the final report |
 | Who does what when it happens? | a plan for your team, one page to print and fill in by hand |
 | What do we write to the authorities? | six drafts with the field names of the ENISA platform |
 | What do we tell our users? | a draft message in English and Turkish |
+| What do we publish when a flaw is fixed? | a draft advisory in English and Turkish |
 | How do people report a flaw to us? | a draft disclosure policy and a `security.txt` file ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) |
 | What does the EU declaration of conformity look like? | two drafts, full and simplified, to complete after the assessment |
 | Where does the CE mark go, and when? | a short answer for software and for devices |

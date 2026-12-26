@@ -176,6 +176,21 @@ test("page: the drafts of the reports are there without step 3, open for printin
   assert.ok(out.html.includes("Manufacturer name *: <img src=x>"));
 });
 
+test("page: small companies find where to get help, closed, in both languages, and only with the list", { skip }, () => {
+  const out = inPage(`const read = () => [...results.querySelectorAll(".help")].map((d) => ({ open: d.open, text: d.textContent, links: [...d.querySelectorAll("li a")].map((a) => a.href), items: [...d.querySelectorAll("li")].map((li) => li.textContent) }));
+    maker(); show(); const en = read(); otherLang(); const tr = read(); pick("role", "reseller"); show(); return { en, tr, reseller: read().length };`);
+  for (const [card] of [out.en, out.tr]) {
+    assert.equal(card.open, false);
+    assert.equal(card.links.length, 8);
+    for (const item of card.items) assert.doesNotMatch(item, /undefined/);
+  }
+  assert.deepEqual(out.en[0].links, out.tr[0].links);
+  // where appropriate, different in each country, no promise outside the EU, and how long the money is there
+  assert.match(out.en[0].text, /where appropriate.*\(Art\. 33\(1\)\).*different in each country.*outside the EU, ask first.*can apply for: it pays half of the costs of a project.*Only for companies established in the EU or the EEA.*by 29 January 2027/s);
+  assert.match(out.tr[0].text, /uygun olduğunda.*\(Madde 33\(1\)\).*her ülkede farklı.*AB dışındaysa.*önce sorun.*başvurabileceği bir hibe: .*projenin masrafının yarısını.*Yalnızca AB ya da AEA'da kurulu.*29 Ocak 2027/s);
+  assert.equal(out.reseller, 0);
+});
+
 test("page: duties that start later are always open and have no status, whatever the answers are", { skip }, () => {
   const out = inPage(`const read = () => [...results.querySelectorAll(".later")].map((p) => ({ text: p.textContent, open: !p.closest("details"), status: !!p.closest(".duties") }));
     maker(); for (const input of document.querySelectorAll('input[value="yes"]')) if (input.name !== "sector") input.click();
@@ -261,6 +276,18 @@ test("page: the result offers the message to users in both languages, with or wi
   assert.match(out.filled[1], /^Konu: Acme 1 için.*security@example\.com.*Acme/s);
 });
 
+test("page: the advisory comes after the message to users and says which is needed when, only for a manufacturer", { skip }, () => {
+  const out = inPage(`const read = () => ({ text: results.textContent, open: [...results.querySelectorAll(".advisory")].map((d) => d.open), names: [...results.querySelectorAll(".notice, .advisory")].map((d) => d.className) });
+    maker(); show(); const en = read(); otherLang(); const tr = read(); pick("role", "reseller"); show(); return { en, tr, reseller: read().open.length };`);
+  for (const page of [out.en, out.tr]) {
+    assert.deepEqual(page.open, [false, false]);
+    assert.deepEqual(page.names, ["more notice", "more notice", "more advisory", "more advisory"]);
+  }
+  assert.match(out.en.text, /attackers use or a severe incident, even if there is no fix yet\. This one is for every flaw you fix.*11 December 2027[^]*only in duly justified cases.*only until users have had the possibility/);
+  assert.match(out.tr.text, /henüz düzeltme olmasa bile gönderilir\. Bu duyuru ise kapattığınız her açık içindir.*11 Aralık 2027[^]*yalnızca haklı gerekçesi olan durumlarda.*en fazla kullanıcılar güncellemeyi kurma imkânı bulana kadar/);
+  assert.equal(out.reseller, 0);
+});
+
 test("page: the plan is closed, follows the language, and is printed alone", { skip }, () => {
   const out = inPage(`const read = () => [...results.querySelectorAll(".plan")].map((d) => ({ open: d.open, text: d.querySelector("pre").textContent }));
     let printed = 0; window.print = () => { printed += document.body.classList.contains("only-plan"); };
@@ -321,8 +348,8 @@ test("page: the CE mark comes after the declaration, first with the place that f
     pick("role", "reseller"); step(4); return { ...all, reseller: read().places.length };`);
   assert.match(out.enSoftware.places[0], /^Software needs it too\..*declaration of conformity or on the website.*Art\. 30\(1\)/);
   assert.match(out.trSoftware.places[0], /^Yazılım için de gerekir\..*uygunluk beyanına ya da ürünün web sitesine.*Madde 30\(1\)/);
-  assert.match(out.enDevice.places[0], /^On a device, .*packaging and on the EU declaration.*nature of the product calls for it, .*5 mm, as long as it stays visible/);
-  assert.match(out.trDevice.places[0], /^Cihazda işaret .*ambalaja ve AB uygunluk beyanına.*yapısı gerektiriyorsa .*görünür ve okunaklı kalmak şartıyla 5 mm/);
+  assert.match(out.enDevice.places[0], /^On a device, .*packaging and on the EU declaration.*normally at least 5 mm high \(Regulation \(EC\) No 765\/2008, Annex II\)\. Where the nature of the product calls for it, it may be lower, as long as it stays visible/);
+  assert.match(out.trDevice.places[0], /^Cihazda işaret .*ambalaja ve AB uygunluk beyanına.*normalde en az 5 mm'dir \(765\/2008 sayılı Tüzük, Ek II\)\. Ürünün yapısı gerektiriyorsa, görünür ve okunaklı kalmak şartıyla daha küçük/);
   for (const [lang, word] of [["en", "Art."], ["tr", "Madde"]]) {
     const { places, text, last } = out[`${lang}Software`];
     assert.equal(places.length, 2);
