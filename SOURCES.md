@@ -52,7 +52,7 @@ offer has to be official or paid for by the EU, and it has to exist already.
 | [INCIBE-CERT, Spain](https://www.incibe.es/en/incibe-cert/about-us/reporting-vulnerabilities-incidents-CRA) | email address for technical questions about the law and the platform | every 3 months |
 | [ENISA maturity model](https://www.enisa.europa.eu/publications/sme-cyber-resilience-maturity-assessment-model) | 13 July 2026, table version 1.1 | once a year |
 | [ENISA playbook](https://www.enisa.europa.eu/publications/enisa-secure-by-design-and-default-playbook) | 30 July 2026 | once a year |
-| [SECURE, second call](https://www.secure4sme.eu/cascade-funding/second-open-call), with its [questions](https://www.secure4sme.eu/faq) | open until 29 January 2027; EU and EEA only | **on 30 January 2027** |
+| [SECURE, second call](https://www.secure4sme.eu/cascade-funding/second-open-call), with its [questions](https://www.secure4sme.eu/faq) | open until 29 January 2027; only companies established in the EU or the EEA whose beneficial owner is a citizen of one of these countries ([guidelines of the call](https://www.secure4sme.eu/document/open?id=129), version 2, page 25) | **on 30 January 2027** |
 
 ## Texts that will become wrong
 
