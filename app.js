@@ -494,7 +494,7 @@
     $("supportOut").replaceChildren(...(period ? [el("p", { className: "note" }, t.supportRound),
       ...(period.old ? [el("p", {}, t.supportBefore)] : []),
       ...(period.years < 5 ? [el("p", {}, t.supportShort)] : period.years === 5 ? [el("p", {}, t.supportFive)] : []),
-      ...supportTexts(a).map((x, i) => el("details", { className: "more", open: Boolean(open[i]) }, el("summary", {}, t.supportKind[x.kind][x.lang]), ...textBlock(x.name, x.text))),
+      ...supportTexts(a).map((x, i) => el("details", { className: "more", open: Boolean(open[i]) }, el("summary", {}, t.supportKind[x.kind][x.lang]), ...textBlock(x.name, x.text, x.lang))),
       el("div", { className: "actions" }, button(t.addDates, () => download("resilkit.ics", calendar(a, new Date(), lang)), { className: "plain" })),
       el("p", { className: "note" }, t.supportKeep, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance)), el("p", { className: "note" }, t.supportOld)] : []));
   }
@@ -521,10 +521,13 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function textBlock(name, text) {
+  /** A text to copy or download. `textLang` names its language when that can differ from the page, so a screen reader changes its voice. */
+  function textBlock(name, text, textLang) {
     const t = T[lang];
-    const copy = el("button", { type: "button", className: "plain" }, t.copy);
+    // polite: "Copied" is read out without moving the focus
+    const copy = el("button", { type: "button", className: "plain", ariaLive: "polite" }, t.copy);
     const pre = el("pre", { tabIndex: 0 }, text);
+    if (textLang) pre.lang = textLang;
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(text);
@@ -536,7 +539,8 @@
     const save = button(t.download, () => download(name, text));
     return [el("div", { className: "actions" }, save, copy), pre];
   }
-  const fileBlock = (name, title, hint, text) => [el("h3", {}, title), el("p", { className: "hint" }, hint), ...textBlock(name, text)];
+  // the two files are in English in both languages of the page
+  const fileBlock = (name, title, hint, text) => [el("h3", {}, title), el("p", { className: "hint" }, hint), ...textBlock(name, text, "en")];
 
   // only the plan goes on paper, not the whole result
   function printPlan() {
@@ -594,15 +598,15 @@
         el("div", { className: "actions" }, button(t.planPrint, printPlan)),
         el("details", { className: "more plan" }, el("summary", {}, t.planOpen), ...textBlock(`incident-plan-${lang}.txt`, plan(a, lang))),
         el("h3", { className: "section" }, t.drafts), el("p", {}, t.draftsHint),
-        ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text))),
+        ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text, "en"))),
         el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)),
         el("details", { className: "more platform" }, el("summary", {}, t.platformTitle), el("p", {}, t.overdue), el("p", {}, t.unavailable),
           el("p", { className: "note" }, link(FAQ, t.platformLink))),
         el("h3", { className: "section" }, t.notices), el("p", {}, t.noticesHint),
-        ...userNotices(a).map((n) => el("details", { className: "more notice" }, el("summary", {}, t.noticeLang[n.lang]), ...textBlock(n.name, n.text))),
+        ...userNotices(a).map((n) => el("details", { className: "more notice" }, el("summary", {}, t.noticeLang[n.lang]), ...textBlock(n.name, n.text, n.lang))),
         el("p", { className: "note" }, t.noticesSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.noticesLink)),
         el("h3", { className: "section" }, t.advisories), el("p", {}, t.advisoriesHint),
-        ...advisories(a).map((n) => el("details", { className: "more advisory" }, el("summary", {}, t.advisoryLang[n.lang]), ...textBlock(n.name, n.text))),
+        ...advisories(a).map((n) => el("details", { className: "more advisory" }, el("summary", {}, t.advisoryLang[n.lang]), ...textBlock(n.name, n.text, n.lang))),
         el("p", { className: "note" }, t.advisoriesWait, " ", link("https://github.com/secvisogram/secvisogram", "Secvisogram")));
     }
     if (!s.duties) out.push(filesOffer());
@@ -622,14 +626,14 @@
       el("div", { className: "actions" }, button(t.download, () => download("resilkit.ics", calendar(a, now, lang)))),
       // only the manufacturer draws it up
       ...(scope(a).duties ? [el("h3", { className: "section" }, t.declarations), el("p", {}, t.declarationsHint),
-        ...declarations(a).map((d) => el("details", { className: "more draft" }, el("summary", {}, t.declarationKind[d.kind]), ...textBlock(d.name, d.text))),
+        ...declarations(a).map((d) => el("details", { className: "more draft" }, el("summary", {}, t.declarationKind[d.kind]), ...textBlock(d.name, d.text, "en"))),
         el("p", { className: "note" }, t.declarationsKeep),
         // the place that fits the answer comes first; a device often comes with software
         el("h3", { className: "section" }, t.ce), el("p", {}, t.ceWhen),
         ...(a.kind === "device" ? ["device", "software"] : ["software", "device"]).map((kind) => el("p", { className: "ce" }, t.cePlace[kind])),
         el("p", { className: "note" }, t.ceBody, " ", link("https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en", t.ceLink)),
         el("h3", { className: "section" }, t.userInfo), el("p", {}, t.userInfoHint),
-        ...["en", "tr"].map((l) => el("details", { className: "more userinfo" }, el("summary", {}, t.userInfoLang[l]), ...textBlock(`user-information-${l}.md`, userInformation(a, l)))),
+        ...["en", "tr"].map((l) => el("details", { className: "more userinfo" }, el("summary", {}, t.userInfoLang[l]), ...textBlock(`user-information-${l}.md`, userInformation(a, l), l))),
         el("p", { className: "note" }, t.userInfoKeep)] : []));
   }
 
