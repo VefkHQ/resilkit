@@ -179,7 +179,7 @@
     { id: "support", when: "2027", ref: "Art. 13(8), 13(19), Annex II (7)",
       question: L("Have you told users until which date the product gets security updates?", "Ürünün hangi tarihe kadar güvenlik güncellemesi alacağını kullanıcılara söylediniz mi?"),
       title: L("Set and publish the end of support", "Destek bitiş tarihini belirleyip yayımlayın"),
-      how: L("It must match how long people are expected to use the product: at least five years, longer if they use it longer, shorter only if they use it for less. Show the month and year at the time of purchase, and write down how you chose them.", "Süre, ürünün beklenen kullanım süresine uymalı: en az beş yıl, daha uzun kullanılacaksa daha uzun, yalnızca daha kısa kullanılacaksa daha kısa. Ay ve yılı satın alma anında gösterin, nasıl seçtiğinizi de yazın.") },
+      how: L("It must match how long people are expected to use the product: at least five years, longer if they use it longer, shorter only if they use it for less. Show the month and year at the time of purchase, and write down how you chose them. The last step (Files) helps with both.", "Süre, ürünün beklenen kullanım süresine uymalı: en az beş yıl, daha uzun kullanılacaksa daha uzun, yalnızca daha kısa kullanılacaksa daha kısa. Ay ve yılı satın alma anında gösterin, nasıl seçtiğinizi de yazın. İkisi için de son adımda (Dosyalar) yardım var.") },
     { id: "userinfo", when: "2027", ref: "Art. 13(15)-(16), 13(18), Annex II",
       question: L("Do users get written information on who you are, how to set the product up securely, how to install updates and how to remove their data?", "Kullanıcılara kim olduğunuzu, ürünün nasıl güvenli kurulacağını, güncellemelerin nasıl yükleneceğini ve verilerin nasıl silineceğini yazılı olarak anlatıyor musunuz?"),
       title: L("Give users the required information", "Kullanıcıya zorunlu bilgileri verin"),
@@ -287,6 +287,8 @@
     const renew = expiry(now);
     const expires = date(renew);
     renew.setUTCDate(renew.getUTCDate() - 14);
+    const period = scope(a).duties ? support(a) : null;
+    const product = line(a.supportProduct);
     return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//resilkit//EN",
       ...(problems(a).length ? [] : event("security-txt", renew,
         L("Renew security.txt", "security.txt dosyasını yenileyin"),
@@ -294,6 +296,10 @@
       ...event("cra", new Date(Date.UTC(2027, 11, 11)),
         L("Cyber Resilience Act: the main duties start", "Siber Dayanıklılık Yasası: ana yükümlülükler başlıyor"),
         L("From this day the main duties of Regulation (EU) 2024/2847 apply (Art. 71(2)).", "(AB) 2024/2847 sayılı Tüzüğün ana yükümlülükleri bu günden itibaren geçerlidir (Madde 71(2)).")),
+      // six full months before the end, always on the first day of a month
+      ...(period ? event("support-end", new Date(Date.UTC(period.end.getUTCFullYear(), period.end.getUTCMonth() - 5, 1)),
+        L("Security support ends in six months", "Güvenlik desteği altı ay sonra bitiyor"),
+        L(`Support${product ? ` for ${product}` : ""} ends on ${period.until.en}. Tell your users in time, and prepare the notice in the product where that is technically feasible (Art. 13(19)).`, `${product ? `${product}: destek` : "Destek"} ${period.until.tr} tarihinde bitiyor. Kullanıcılarınıza zamanında haber verin ve teknik olarak mümkünse ürünün içinde gösterilecek bildirimi hazırlayın (Madde 13(19)).`)) : []),
       "END:VCALENDAR", ""].map(fold).join("\r\n");
   }
 
@@ -689,6 +695,90 @@ The full text of the EU declaration of conformity is available at the following 
   }
 
   /**
+   * The end of support from the day of placing on the market and the expected years of use, or null.
+   * Art. 13(8): the period follows the expected use. Five years is the minimum, unless the use is shorter,
+   * so the expected years are the period in both cases. It runs to the end of the month: never too short.
+   */
+  function support(a) {
+    const from = new Date(`${line(a.supportFrom)}T00:00:00Z`);
+    const years = /^[1-9]\d?$/.test(line(a.supportYears)) ? Number(line(a.supportYears)) : 0;
+    if (!years || !/^20[2-9]\d-\d\d-\d\d$/.test(line(a.supportFrom)) || Number.isNaN(from.getTime()) || date(from) !== line(a.supportFrom)) return null;
+    const end = new Date(Date.UTC(from.getUTCFullYear() + years, from.getUTCMonth() + 1, 0));
+    const text = (d) => Object.fromEntries([["en", "en-GB"], ["tr", "tr-TR"]].map(([lang, locale]) =>
+      [lang, d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })]));
+    return { years, end, from: text(from), until: text(end) };
+  }
+
+  /** The record of the reasons (Art. 13(8), Annex VII (4)) and the sentence for buyers (Art. 13(19)), in both languages. */
+  function supportTexts(a) {
+    const s = support(a);
+    if (!s) return [];
+    const or = (value, open) => line(value) || open;
+    const short = s.years < 5;
+    const product = line(a.supportProduct);
+    return [
+      { lang: "en", kind: "record", name: "support-period-record-en.txt", text: `HOW WE DETERMINED THE SUPPORT PERIOD
+For the technical file: Regulation (EU) 2024/2847, Art. 13(8) and Annex VII (4)
+[Fill in or remove everything in brackets and check the rest, then delete this line]
+
+Manufacturer: ${or(a.company, "[name of the manufacturer]")}
+Product: ${product || "[product, with the version or model this record is for]"}
+Placed on the EU market (for a device: the last unit): ${s.from.en}
+Expected use: ${s.years} ${s.years === 1 ? "year" : "years"}
+End of the support period: ${s.until.en}
+
+What the law says we must take into account
+1. What users can reasonably expect: ${or(a.supportWhy, "[how long people use it, and how you know: for example your own sales, support requests or a survey]")}
+2. Nature and intended purpose of the product: [what it is for, how long the hardware lasts, whether it stops working when a subscription ends]
+3. EU law that determines the lifetime of such products: [name it, or write that you looked and found none]
+
+What the law says we may also take into account
+4. Support periods of similar products of other manufacturers: ${or(a.supportSimilar, "[product, period and where you found it; or remove this point]")}
+5. Availability of the operating environment: ${or(a.supportSystem, "[operating system or platform, and how long it is supported; or remove this point]")}
+6. Support periods of third-party components with core functions: ${or(a.supportParts, "[component and how long it is supported; or remove this point]")}
+7. Guidance of the market surveillance authorities (ADCO) and the Commission: [what they say about this kind of product and when you looked; or remove this point]
+
+How we weighed these points, in proportion: [which points decided it, and why]
+${short ? `
+Why less than five years: [why the nature of the product means that people use it for only ${s.years} ${s.years === 1 ? "year" : "years"}. Without such a reason the period must be at least five years]
+` : ""}
+Decided by: [name, function], on [date]
+Look at it again: when a substantial modification may change how long people use the product.
+` },
+      { lang: "tr", kind: "record", name: "support-period-record-tr.txt", text: `DESTEK SÜRESİNİ NASIL BELİRLEDİK
+Teknik dosya için: (AB) 2024/2847 sayılı Tüzük, Madde 13(8) ve Annex VII (4)
+[Köşeli parantez içindeki her şeyi doldurun ya da silin, kalanını kontrol edin, sonra bu satırı silin]
+
+Üretici: ${or(a.company, "[üreticinin adı]")}
+Ürün: ${product || "[ürün, bu kaydın geçerli olduğu sürüm ya da modelle birlikte]"}
+AB pazarına arz tarihi (cihazda son adet için): ${s.from.tr}
+Beklenen kullanım: ${s.years} yıl
+Destek süresinin sonu: ${s.until.tr}
+
+Yasaya göre dikkate almamız gerekenler
+1. Kullanıcıların makul beklentisi: ${or(a.supportWhy, "[insanlar ürünü ne kadar kullanıyor ve bunu nereden biliyorsunuz: örneğin kendi satışlarınız, destek talepleri ya da bir anket]")}
+2. Ürünün yapısı ve kullanım amacı: [ne işe yarar, donanım ne kadar dayanır, abonelik bitince çalışmaz hale gelir mi]
+3. Bu tür ürünlerin ömrünü belirleyen AB mevzuatı: [adını yazın ya da baktığınızı ve bulamadığınızı yazın]
+
+Yasaya göre ayrıca dikkate alabileceklerimiz
+4. Başka üreticilerin benzer ürünlerinin destek süreleri: ${or(a.supportSimilar, "[ürün, süre ve nerede bulduğunuz; yoksa bu maddeyi silin]")}
+5. Çalışma ortamının ne kadar süre bulunacağı: ${or(a.supportSystem, "[işletim sistemi ya da platform ve ne zamana kadar desteklendiği; yoksa bu maddeyi silin]")}
+6. Temel işlevleri sağlayan hazır bileşenlerin destek süreleri: ${or(a.supportParts, "[bileşen ve ne zamana kadar desteklendiği; yoksa bu maddeyi silin]")}
+7. Piyasa gözetimi makamlarının (ADCO) ve Komisyon'un rehberleri: [bu tür ürün için ne diyorlar ve ne zaman baktınız; yoksa bu maddeyi silin]
+
+Bu noktaları ölçülü biçimde nasıl değerlendirdik: [hangileri belirleyici oldu ve neden]
+${short ? `
+Neden beş yıldan kısa: [ürünün yapısı nedeniyle insanlar onu neden yalnızca ${s.years} yıl kullanıyor. Böyle bir neden yoksa süre en az beş yıl olmalıdır]
+` : ""}
+Karar veren: [ad, görev], tarih: [tarih]
+Yeniden bakılacak zaman: önemli bir değişiklik, ürünün ne kadar kullanılacağını değiştirebilecekse.
+` },
+      { lang: "en", kind: "notice", name: "support-period-notice-en.txt", text: `${product || "[product, with version or model]"}: security updates until ${s.until.en}.\n` },
+      { lang: "tr", kind: "notice", name: "support-period-notice-tr.txt", text: `${product || "[ürün, sürüm ya da modelle birlikte]"}: ${s.until.tr} tarihine kadar güvenlik güncellemesi verilir.\n` },
+    ];
+  }
+
+  /**
    * The information for users with the nine points of Annex II, as Markdown, in English or Turkish.
    * The top names the points that are still open: those with a note in [brackets].
    */
@@ -696,6 +786,7 @@ The full text of the EU declaration of conformity is available at the following 
     const t = (en, tr) => (lang === "tr" ? tr : en);
     const ways = [email(a.email), https(a.formUrl)].filter(Boolean).map((way) => `<${way}>`).join(t(" or ", " ya da "));
     const policyAt = https(a.policyUrl);
+    const period = support(a);
     const points = [
       [t("Manufacturer", "Üretici"), `- ${t("Name", "Ad")}: ${md(a.company) || t("[name or trademark of the manufacturer]", "[üreticinin adı ya da markası]")}
 - ${t("Postal address", "Posta adresi")}: ${t("[postal address]", "[posta adresi]")}
@@ -712,7 +803,7 @@ The full text of the EU declaration of conformity is available at the following 
       [t("Known risks", "Bilinen riskler"), t("[Every known or foreseeable circumstance that can lead to a significant security risk, in normal use or in a wrong use that you can expect. Say what can happen and what to do. An example of a useful sentence: \"If the settings page can be reached from the internet, attackers can try passwords. Keep it in your own network.\"]", "[Normal kullanımda ya da beklenebilecek yanlış kullanımda önemli bir güvenlik riskine yol açabilecek, bilinen ya da öngörülebilen her durum. Ne olabileceğini ve ne yapılacağını yazın. İşe yarar bir cümle örneği: \"Ayar sayfasına internetten ulaşılabiliyorsa saldırganlar parola deneyebilir. Sayfayı kendi ağınızın içinde tutun.\"]")],
       [t("EU declaration of conformity", "AB uygunluk beyanı"), t("[internet address of the declaration; remove this point if it is not online]", "[beyanın internet adresi; internette değilse bu maddeyi silin]")],
       [t("Security support", "Güvenlik desteği"), `- ${t("What we offer", "Ne sunuyoruz")}: ${t("[for example security updates and help by email]", "[örneğin güvenlik güncellemeleri ve e-postayla yardım]")}
-- ${t("We handle vulnerabilities and provide security updates until", "Açıklarla ilgilendiğimiz ve güvenlik güncellemesi verdiğimiz son tarih")}: ${t("[end date, at least month and year]", "[bitiş tarihi, en azından ay ve yıl]")}`],
+- ${t("We handle vulnerabilities and provide security updates until", "Açıklarla ilgilendiğimiz ve güvenlik güncellemesi verdiğimiz son tarih")}: ${period ? `${period.until[lang]}${line(a.supportProduct) ? ` (${md(a.supportProduct)})` : ""}` : t("[end date, at least month and year]", "[bitiş tarihi, en azından ay ve yıl]")}`],
       [t("Instructions", "Talimatlar"), `${t("[Write each part here, or give the internet address of the detailed instructions]", "[Her bölümü buraya yazın ya da ayrıntılı talimatların internet adresini verin]")}
 
 ### (a) ${t("Secure setup and use", "Güvenli kurulum ve kullanım")}
@@ -750,5 +841,5 @@ ${points.map(([title, text], i) => `## ${i + 1}. ${title}\n\n${text}`).join("\n\
 `;
   }
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

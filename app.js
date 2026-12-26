@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -82,9 +82,18 @@
       userInfo: "Later: information for users", userInfoHint: "From 11 December 2027 a product must come with this information, on paper or in electronic form (Art. 13(18)). The draft has the nine points of Annex II. Most of it only you can write.",
       userInfoLang: { en: "Draft in English", tr: "Draft in Turkish" },
       userInfoKeep: "Give it in a language that your users and the authorities understand easily (Art. 13(18)). A Turkish text alone will rarely be enough in the EU: use it to prepare the content, then have it translated. Users need one contact point where they can reach you quickly, also to report security problems. It must be easy to find, and it must let them choose how to reach you, not only through automated tools (Art. 13(17)). Keep the information available for at least 10 years after the product is placed on the market, or for the support period if that is longer (Art. 13(18)).",
+      support: "Support period (optional)", supportHint: "Until when do you promise security updates? Two answers give the date. You get a record of the reasons for your technical file and a sentence for buyers.",
+      supportStart: "Software: the day this version was first offered in the EU. Small updates keep that day; a substantial modification starts a new one. Device: every unit counts from its own day, so to be safe take the day the last unit of the model goes on the EU market. This follows the Commission's guidance (points 11-15), which is not binding.",
+      supportMissing: "Fill in the day and the years (whole years, 1 to 99) to get the date.", supportEnd: (d) => `End of support: ${d}`,
+      supportRound: "Counted from that day and taken to the end of the month.",
+      supportShort: "Less than five years is allowed only if the nature of the product means that people use it for less than five years (Art. 13(8), recital 60). This page cannot decide that. Write the reason in the record; without one it must be at least five years.",
+      supportFive: "Five years is the minimum, not the standard answer. If people are likely to use the product longer, the period has to be longer (Art. 13(8), recital 60).",
+      supportKind: { record: { en: "Record for your file, in English", tr: "Record for your file, in Turkish" }, notice: { en: "Sentence for buyers, in English", tr: "Sentence for buyers, in Turkish" } },
+      supportKeep: "Show the date clearly at the time of purchase, at least month and year, and where it applies also on the product, on its packaging or by digital means. When support ends, the product has to tell its users, where that is technically feasible (Art. 13(19)). The date is for one version or model. According to the Commission's guidance (points 128-135, not binding), a substantially modified version needs its own declared period, but the time does not have to start again if the change does not affect how long people use the product.",
+      supportOld: "Once you have placed a substantially modified version of your software on the market, you may fix flaws only in that latest version, if users of the earlier ones can move to it free of charge and without extra costs for their hardware or software (Art. 13(10)). The other duties for handling flaws, and the duty to report, stay.",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
-      calendar: "Calendar file", calendarHint: "Adds the renewal of security.txt, two weeks before it expires, and 11 December 2027 to your calendar.",
+      calendar: "Calendar file", calendarHint: "Adds the renewal of security.txt, two weeks before it expires, and 11 December 2027 to your calendar. If you filled in the support period, also a reminder six months before it ends.",
       addDates: "Add the dates to your calendar",
       print: "Print or save as PDF", copy: "Copy", copied: "Copied", download: "Download", law: "Law text",
       footer: "This is a guide, not legal advice. Based on Regulation (EU) 2024/2847, the Commission's guidance C/2026/6013, RFC 9116 and ENISA's draft advisory of October 2026. Last checked on 23 December 2026.",
@@ -168,9 +177,18 @@
       userInfo: "Daha sonra: kullanıcı bilgileri", userInfoHint: "11 Aralık 2027'den itibaren ürünle birlikte bu bilgiler de verilmelidir, kâğıtta ya da elektronik olarak (Madde 13(18)). Taslakta Annex II'nin dokuz maddesi var. Çoğunu yalnızca siz yazabilirsiniz.",
       userInfoLang: { en: "İngilizce taslak", tr: "Türkçe taslak" },
       userInfoKeep: "Bilgileri kullanıcılarınızın ve yetkililerin kolayca anlayacağı bir dilde verin (Madde 13(18)). AB'de yalnızca Türkçe metin çoğu zaman yetmez: onu içeriği hazırlamak için kullanın, sonra çevirtin. Kullanıcıların size hızlıca ulaşabileceği tek bir iletişim noktası olmalı; güvenlik sorunları da oraya bildirilebilmeli. Bu nokta kolay bulunmalı, kullanıcı size nasıl ulaşacağını seçebilmeli ve yalnızca otomatik araçlara bağlı kalmamalı (Madde 13(17)). Bilgileri, ürün piyasaya arz edildikten sonra en az 10 yıl, destek süresi daha uzunsa o süre boyunca erişilebilir tutun (Madde 13(18)).",
+      support: "Destek süresi (isteğe bağlı)", supportHint: "Hangi tarihe kadar güvenlik güncellemesi sözü veriyorsunuz? İki cevap tarihi verir. Teknik dosyanız için gerekçe kaydını ve alıcılar için bir cümleyi alırsınız.",
+      supportStart: "Yazılım: bu sürümün AB'de ilk sunulduğu gün. Küçük güncellemeler bu günü değiştirmez; önemli bir değişiklik yeni bir gün başlatır. Cihaz: her adet kendi gününden sayılır; bu yüzden güvenli tarafta kalmak için modelin son adedinin AB pazarına arz edildiği günü alın. Bu açıklama Komisyon'un bağlayıcı olmayan rehberine dayanır (11-15. maddeler).",
+      supportMissing: "Tarihi görmek için günü ve yılı doldurun (tam yıl, 1 ile 99 arası).", supportEnd: (d) => `Destek bitişi: ${d}`,
+      supportRound: "O günden sayılır ve ayın sonuna tamamlanır.",
+      supportShort: "Beş yıldan kısa süreye yalnızca ürünün yapısı gereği insanlar onu beş yıldan az kullanıyorsa izin var (Madde 13(8), gerekçe 60). Buna bu sayfa karar veremez. Nedenini kayda yazın; neden yoksa süre en az beş yıl olmalıdır.",
+      supportFive: "Beş yıl alt sınırdır, standart cevap değildir. İnsanlar ürünü büyük olasılıkla daha uzun kullanacaksa süre de daha uzun olmalıdır (Madde 13(8), gerekçe 60).",
+      supportKind: { record: { en: "Dosyanız için kayıt, İngilizce", tr: "Dosyanız için kayıt, Türkçe" }, notice: { en: "Alıcılar için cümle, İngilizce", tr: "Alıcılar için cümle, Türkçe" } },
+      supportKeep: "Tarihi satın alma anında açıkça gösterin, en azından ay ve yıl olarak; uygun olduğunda ürünün ya da ambalajının üzerinde veya dijital yolla da gösterin. Destek bittiğinde, teknik olarak mümkünse ürün bunu kullanıcılarına bildirmelidir (Madde 13(19)). Tarih tek bir sürüm ya da model içindir. Komisyon'un rehberine göre (128-135. maddeler, bağlayıcı değil) önemli ölçüde değiştirilmiş bir sürüm için ayrıca süre açıklanmalıdır; ama değişiklik ürünün ne kadar kullanılacağını etkilemiyorsa sürenin baştan başlaması gerekmez.",
+      supportOld: "Yazılımınızın önemli ölçüde değiştirilmiş bir sürümünü piyasaya arz ettikten sonra açıkları yalnızca bu son sürümde kapatabilirsiniz; bunun için önceki sürümlerin kullanıcıları ona ücretsiz ve donanım ya da yazılımları için ek masraf olmadan geçebilmelidir (Madde 13(10)). Açıklarla ilgili diğer yükümlülükler ve bildirim yükümlülüğü sürer.",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
-      calendar: "Takvim dosyası", calendarHint: "security.txt yenileme gününü (süresi dolmadan iki hafta önce) ve 11 Aralık 2027'yi takviminize ekler.",
+      calendar: "Takvim dosyası", calendarHint: "security.txt yenileme gününü (süresi dolmadan iki hafta önce) ve 11 Aralık 2027'yi takviminize ekler. Destek süresini doldurduysanız bitişinden altı ay önceye bir hatırlatma da ekler.",
       addDates: "Tarihleri takvime ekle",
       print: "Yazdır ya da PDF olarak kaydet", copy: "Kopyala", copied: "Kopyalandı", download: "İndir", law: "Yasa metni",
       footer: "Bu bir rehberdir, hukuki danışmanlık değildir. Kaynak: (AB) 2024/2847 sayılı Tüzük, Komisyon'un C/2026/6013 sayılı rehberi, RFC 9116 ve ENISA'nın Ekim 2026 taslak rehberi. Son kontrol: 23 Aralık 2026.",
@@ -201,6 +219,16 @@
     { id: "triageDays", label: { en: "First assessment within (days)", tr: "İlk değerlendirme kaç günde?" }, value: "14", days: true },
     { id: "updateDays", label: { en: "Status update every (days)", tr: "Kaç günde bir durum yazarsınız?" }, value: "30", days: true },
     { id: "fixDays", label: { en: "Target for a fix (days)", tr: "Düzeltme hedefi kaç gün?" }, value: "90", days: true },
+  ];
+  // for the support period; none of them is needed for the files
+  const SUPPORT = [
+    { id: "supportProduct", label: { en: "Product, with the version or model", tr: "Ürün, sürüm ya da modelle birlikte" }, hint: "Acme Desktop 3.0" },
+    { id: "supportFrom", label: { en: "Placed on the EU market on", tr: "AB pazarına arz tarihi" }, type: "date" },
+    { id: "supportYears", label: { en: "How many years do you expect people to use it?", tr: "İnsanların ürünü kaç yıl kullanmasını bekliyorsunuz?" }, days: true },
+    { id: "supportWhy", label: { en: "Why do you think so? (optional)", tr: "Neden böyle düşünüyorsunuz? (isteğe bağlı)" } },
+    { id: "supportSimilar", label: { en: "How long do similar products get updates? (optional)", tr: "Benzer ürünler ne kadar güncelleme alıyor? (isteğe bağlı)" } },
+    { id: "supportSystem", label: { en: "How long is the operating system supported? (optional)", tr: "İşletim sistemi ne zamana kadar destekleniyor? (isteğe bağlı)" } },
+    { id: "supportParts", label: { en: "How long are the main components supported? (optional)", tr: "Ana bileşenler ne zamana kadar destekleniyor? (isteğe bağlı)" } },
   ];
 
   const $ = (id) => document.getElementById(id);
@@ -324,6 +352,7 @@
   function drawForm() {
     const t = T[lang];
     const old = $("form").childElementCount ? answers() : null;
+    const wasOpen = Boolean($("support")?.open);
     document.documentElement.lang = lang;
     document.title = t.pageTitle;
     for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
@@ -347,7 +376,10 @@
         el("div", { className: "days" }, ...FIELDS.filter((f) => f.days).map(field)),
         el("label", { className: "check" }, el("input", { type: "checkbox", name: "turkish" }),
           { en: "We can also read reports in Turkish", tr: "Türkçe bildirimleri de okuyabiliriz" }[lang]),
-        navRow(el("button", { type: "submit" }, t.create), button(t.back, () => go(3), { className: "plain" }))));
+        navRow(el("button", { type: "submit" }, t.create), button(t.back, () => go(3), { className: "plain" })),
+        el("details", { className: "more", id: "support", open: wasOpen }, el("summary", {}, t.support), el("p", {}, t.supportHint),
+          field(SUPPORT[0]), el("p", { className: "hint" }, t.supportStart), el("div", { className: "days" }, ...SUPPORT.slice(1, 3).map(field)), ...SUPPORT.slice(3).map(field),
+          el("p", { id: "supportEnd", ariaLive: "polite" }), el("div", { id: "supportOut" }))));
     if (old) {
       for (const input of $("form").elements) {
         if (input.type === "radio") input.checked = old[input.name] === input.value;
@@ -383,7 +415,26 @@
     const open = DUTIES.filter((d) => !a[d.id]).length;
     $("unanswered").textContent = open ? t.unanswered(open) : "";
     drawErrors(a);
-    if (step === 4) drawFiles(a);
+    $("support").hidden = !s.duties;
+    if (step === 4) {
+      drawSupport(a);
+      drawFiles(a);
+    }
+  }
+
+  /** The end of support and its texts, below their own questions: they need none of the other fields. */
+  function drawSupport(a) {
+    const t = T[lang];
+    const period = support(a);
+    const end = period ? t.supportEnd(period.until[lang]) : t.supportMissing;
+    // changed only when it differs, so a screen reader does not repeat it
+    if ($("supportEnd").textContent !== end) $("supportEnd").replaceChildren(period ? el("strong", {}, end) : end);
+    const open = [...$("supportOut").querySelectorAll("details")].map((d) => d.open);
+    $("supportOut").replaceChildren(...(period ? [el("p", { className: "note" }, t.supportRound),
+      ...(period.years < 5 ? [el("p", {}, t.supportShort)] : period.years === 5 ? [el("p", {}, t.supportFive)] : []),
+      ...supportTexts(a).map((x, i) => el("details", { className: "more", open: Boolean(open[i]) }, el("summary", {}, t.supportKind[x.kind][x.lang]), ...textBlock(x.name, x.text))),
+      el("div", { className: "actions" }, button(t.addDates, () => download("resilkit.ics", calendar(a, new Date(), lang)), { className: "plain" })),
+      el("p", { className: "note" }, t.supportKeep, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance)), el("p", { className: "note" }, t.supportOld)] : []));
   }
 
   function drawErrors(a) {
@@ -562,6 +613,10 @@
     $("files").querySelector("h2").focus();
   });
   $("form").addEventListener("input", update);
+  // Enter in a question about the support period must not check the fields of the two files
+  $("form").addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && event.target.matches("#support input")) event.preventDefault();
+  });
   // detail is 0 for the keyboard: arrow keys choose while they move, so the list must stay open then
   $("form").addEventListener("click", (event) => {
     const label = event.target.closest("#area label");
