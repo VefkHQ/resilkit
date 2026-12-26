@@ -180,6 +180,7 @@ input { scroll-margin-bottom: 6rem; }
   .duties li, .timeline li, .verdict { break-inside: avoid; }
   pre { max-height: none; }
   .only-plan :is(aside, footer), .only-plan #results > :not(.plan), .only-plan .plan summary { display: none; }
-  .only-plan .plan pre { border: 0; padding: 0; margin: 0; font-size: 8.5pt; line-height: 1.45; }
+  /* 1.3 keeps the plan on one page of Letter paper too, also with long names and addresses */
+  .only-plan .plan pre { border: 0; padding: 0; margin: 0; font-size: 8.5pt; line-height: 1.3; }
   .only-plan .plan { border: 0; padding: 0; margin: 0; }
 }

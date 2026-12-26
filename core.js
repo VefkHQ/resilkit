@@ -289,6 +289,8 @@
     renew.setUTCDate(renew.getUTCDate() - 14);
     const period = scope(a).duties ? support(a) : null;
     const product = line(a.supportProduct);
+    // six full months before the end, always on the first day of a month
+    const remind = period && new Date(Date.UTC(period.end.getUTCFullYear(), period.end.getUTCMonth() - 5, 1));
     return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//resilkit//EN",
       ...(problems(a).length ? [] : event("security-txt", renew,
         L("Renew security.txt", "security.txt dosyasını yenileyin"),
@@ -296,8 +298,8 @@
       ...event("cra", new Date(Date.UTC(2027, 11, 11)),
         L("Cyber Resilience Act: the main duties start", "Siber Dayanıklılık Yasası: ana yükümlülükler başlıyor"),
         L("From this day the main duties of Regulation (EU) 2024/2847 apply (Art. 71(2)).", "(AB) 2024/2847 sayılı Tüzüğün ana yükümlülükleri bu günden itibaren geçerlidir (Madde 71(2)).")),
-      // six full months before the end, always on the first day of a month
-      ...(period ? event("support-end", new Date(Date.UTC(period.end.getUTCFullYear(), period.end.getUTCMonth() - 5, 1)),
+      // a reminder for a day that has passed would only be noise
+      ...(period && date(remind) >= date(now) ? event("support-end", remind,
         L("Security support ends in six months", "Güvenlik desteği altı ay sonra bitiyor"),
         L(`Support${product ? ` for ${product}` : ""} ends on ${period.until.en}. Tell your users in time, and prepare the notice in the product where that is technically feasible (Art. 13(19)).`, `${product ? `${product}: destek` : "Destek"} ${period.until.tr} tarihinde bitiyor. Kullanıcılarınıza zamanında haber verin ve teknik olarak mümkünse ürünün içinde gösterilecek bildirimi hazırlayın (Madde 13(19)).`)) : []),
       "END:VCALENDAR", ""].map(fold).join("\r\n");
@@ -698,6 +700,7 @@ The full text of the EU declaration of conformity is available at the following 
    * The end of support from the day of placing on the market and the expected years of use, or null.
    * Art. 13(8): the period follows the expected use. Five years is the minimum, unless the use is shorter,
    * so the expected years are the period in both cases. It runs to the end of the month: never too short.
+   * `old` marks a day before 11 December 2027: such a product needs no period unless it is substantially modified later (Art. 69(2)).
    */
   function support(a) {
     const from = new Date(`${line(a.supportFrom)}T00:00:00Z`);
@@ -706,7 +709,7 @@ The full text of the EU declaration of conformity is available at the following 
     const end = new Date(Date.UTC(from.getUTCFullYear() + years, from.getUTCMonth() + 1, 0));
     const text = (d) => Object.fromEntries([["en", "en-GB"], ["tr", "tr-TR"]].map(([lang, locale]) =>
       [lang, d.toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })]));
-    return { years, end, from: text(from), until: text(end) };
+    return { years, end, old: line(a.supportFrom) < "2027-12-11", from: text(from), until: text(end) };
   }
 
   /** The record of the reasons (Art. 13(8), Annex VII (4)) and the sentence for buyers (Art. 13(19)), in both languages. */
