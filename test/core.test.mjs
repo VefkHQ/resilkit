@@ -23,6 +23,33 @@ test("the manufacturer list is not shown to a reseller, a non-commercial project
   for (const change of [{}, { sector: "yes" }, { eu: "unsure" }]) assert.equal(scope({ ...maker, ...change }).duties, true);
 });
 
+test("an importer and a distributor get their own short list, each line with its paragraph, and never the list of the manufacturer", () => {
+  const seller = (chain) => scope({ ...maker, role: "reseller", chain });
+  const refs = (s) => s.sellers.map((list) => [list.kind, list.items.map((item) => item.ref)]);
+  // every paragraph of Art. 19 and of Art. 20, in the order of the law
+  assert.deepEqual(refs(seller("importer")), [["importer", ["Art. 19(1)", "Art. 19(2)", "Art. 19(3)", "Art. 19(4)", "Art. 19(5)", "Art. 19(5)", "Art. 19(6)", "Art. 19(7)", "Art. 19(8)"]]]);
+  assert.deepEqual(refs(seller("distributor")), [["distributor", ["Art. 20(1)", "Art. 20(2)", "Art. 20(3)", "Art. 20(4)", "Art. 20(4)", "Art. 20(5)", "Art. 20(6)"]]]);
+  assert.deepEqual(refs(seller("unsure")).map(([kind, list]) => [kind, list.length]), [["importer", 9], ["distributor", 7]]);
+  assert.deepEqual([refs(seller(undefined)), refs(seller("admin"))], [[], []]);
+  for (const chain of ["importer", "distributor", "unsure", undefined]) {
+    const s = seller(chain);
+    assert.deepEqual([s.duties, s.result, s.ref], [false, "unclear", "Art. 19-21, 71(2)"]);
+    // the warning of Art. 21 and the date stay in every answer, in both languages
+    assert.match(s.reason.en, /If you put your own name on the product or change it substantially, you count as the manufacturer \(Art\. 21\)\.$/);
+    assert.match(s.reason.tr, /Ürüne kendi adınızı koyar ya da onu önemli ölçüde değiştirirseniz üretici sayılırsınız \(Madde 21\)\.$/);
+    assert.match(s.reason.en, /The to-do list of this page is for manufacturers, so it is not shown\./);
+    if (chain !== "unsure") assert.ok(s.reason.en.includes("11 December 2027") && s.reason.tr.includes("11 Aralık 2027"), String(chain));
+    for (const item of s.sellers.flatMap((list) => list.items)) assert.ok(item.text.en.length > 40 && item.text.tr.length > 40 && item.text.en !== item.text.tr);
+  }
+  assert.match(seller("importer").reason.en, /^You are an importer: established in the EU, and the first to offer there a product that carries the name of a company outside the EU \(Art\. 3\(16\)\)\./);
+  assert.match(seller("distributor").reason.en, /^You are a distributor: .* without changing its properties \(Art\. 3\(17\)\)\./);
+  assert.match(seller("unsure").reason.en, /A company outside the EU is not an importer; its business customer in the EU can be one, if it sells the product on\./);
+  assert.match(seller(undefined).reason.en, /Say below which of the two you are/);
+  // the question is only asked after "we resell it": its answer changes nothing for anyone else
+  for (const change of [{}, { role: "customer" }, { kind: "oss" }, { eu: "no" }]) assert.equal(scope({ ...maker, ...change, chain: "importer" }).sellers, undefined);
+  assert.equal(scope({ ...maker, kind: "saas", role: "reseller", chain: "importer" }).sellers, undefined);
+});
+
 test("scope: the reason fits the answers", () => {
   assert.match(scope({ ...maker, eu: "unsure" }).reason.en, /find out whether your product is offered in the EU/);
   assert.match(scope({ ...maker, sector: undefined }).reason.en, /Answer all questions/);

@@ -14,6 +14,7 @@
       stepsLabel: "Steps", next: "Continue", back: "Back", toResult: "See the result", toFiles: "Create the two files", create: "Create the files",
       unanswered: (n) => `Not answered yet: ${n}. You can still continue; they are listed as "Not answered".`,
       progress: (n, total, name) => `Step ${n} of ${total} · ${name}`, why: "Why?", tasks: "What is coming up", allDone: "You answered yes to all of these.",
+      sellers: { importer: "Your duties as an importer", distributor: "Your duties as a distributor" }, sellersWhen: "They apply from 11 December 2027 (Art. 71(2)), and only when the product is covered by the law. Each line is a paragraph of the article in plain words; the law text decides.",
       optional: "Optional", optionalTitle: "Disclosure policy and security.txt", optionalText: "Turn your contact details into two ready files. You can skip this.",
       done: (n) => `Done (${n})`, placedTitle: "Already on sale?", noReportTitle: "What needs no report?",
       errors: { required: "Fill in this field.", email: "Enter an email address, like security@example.com.", url: "Enter an address that starts with https://.", days: "Enter a whole number from 1 to 999." },
@@ -109,6 +110,7 @@
       stepsLabel: "Adımlar", next: "Devam et", back: "Geri", toResult: "Sonucu gör", toFiles: "İki dosyayı oluştur", create: "Dosyaları oluştur",
       unanswered: (n) => `Henüz cevaplanmayan: ${n}. Devam edebilirsiniz; listede "Cevaplanmadı" görünür.`,
       progress: (n, total, name) => `Adım ${n}/${total} · ${name}`, why: "Neden?", tasks: "Sırada ne var", allDone: "Bunların hepsine evet dediniz.",
+      sellers: { importer: "İthalatçı olarak yükümlülükleriniz", distributor: "Dağıtıcı olarak yükümlülükleriniz" }, sellersWhen: "11 Aralık 2027'den itibaren (Madde 71(2)) ve yalnızca ürün yasanın kapsamındaysa geçerlidir. Her satır, maddenin bir fıkrasını sade bir dille anlatır; belirleyici olan yasa metnidir.",
       optional: "İsteğe bağlı", optionalTitle: "Bildirim politikası ve security.txt", optionalText: "İletişim bilgilerinizden iki hazır dosya oluşturun. Bu adımı atlayabilirsiniz.",
       done: (n) => `Tamamlanan (${n})`, placedTitle: "Ürününüz zaten satışta mı?", noReportTitle: "Ne için bildirim gerekmez?",
       errors: { required: "Bu alanı doldurun.", email: "security@example.com gibi bir e-posta adresi yazın.", url: "https:// ile başlayan bir adres yazın.", days: "1 ile 999 arasında bir tam sayı yazın." },
@@ -230,6 +232,11 @@
     { id: "supportSystem", label: { en: "How long is the operating system supported? (optional)", tr: "İşletim sistemi ne zamana kadar destekleniyor? (isteğe bağlı)" } },
     { id: "supportParts", label: { en: "How long are the main components supported? (optional)", tr: "Ana bileşenler ne zamana kadar destekleniyor? (isteğe bağlı)" } },
   ];
+  // asked only after "we resell it": the two have different duties (Art. 19 and 20)
+  const CHAIN = { id: "chain", q: { en: "How does it reach your customers in the EU?", tr: "Ürün AB'deki müşterilerinize nasıl ulaşıyor?" }, options: [
+    ["importer", { en: "We are in the EU and are the first to offer it there", tr: "AB'deyiz ve ürünü AB'de ilk sunan biziz" }, { en: "The name on it is of a company outside the EU. You are an importer.", tr: "Üzerindeki ad AB dışındaki bir şirketin. İthalatçısınız." }],
+    ["distributor", { en: "It is already on the EU market, and we sell it on unchanged", tr: "Ürün zaten AB pazarında; değiştirmeden satıyoruz" }, { en: "Also when the company named on it is in the EU. You are a distributor.", tr: "Üzerinde adı olan şirket AB'deyse de böyle. Dağıtıcısınız." }],
+    ["unsure", { en: "Not sure, or our company is outside the EU", tr: "Emin değilim ya da şirketimiz AB dışında" }]] };
 
   const $ = (id) => document.getElementById(id);
   // a link can name the language, as in #tr; nothing else is read from the address or written to it
@@ -366,7 +373,7 @@
     t.steps.forEach((name, i) => $("steps").querySelectorAll("button")[i].replaceChildren(
       el("span", { className: "label" }, name), ...(i === 3 ? [el("span", { className: "optional" }, t.optional)] : [])));
     $("form").replaceChildren(
-      panel(1, heading(t.step1), ...STEP1.map((q) => choice(q.id, q.q, q.options)),
+      panel(1, heading(t.step1), ...STEP1.flatMap((q) => [choice(q.id, q.q, q.options), ...(q.id === "role" ? [Object.assign(choice(CHAIN.id, CHAIN.q, CHAIN.options), { id: "chainQ" })] : [])]),
         el("div", { id: "interim", ariaLive: "polite" }), classQuestion(), navRow(el("button", { type: "submit", id: "next" }))),
       panel(2, heading(t.step2), ...DUTIES.map((d) => choice(d.id, d.question, YNU)),
         el("p", { className: "hint", id: "unanswered" }),
@@ -410,6 +417,7 @@
       $("interim").replaceChildren(...(early ? [verdict(s)] : []));
     }
     drawClass(a, s);
+    $("chainQ").hidden = a.role !== "reseller";
     $("next").textContent = s.duties ? t.next : t.toResult;
     $("step2").disabled = !s.duties;
     const open = DUTIES.filter((d) => !a[d.id]).length;
@@ -493,6 +501,11 @@
     const a = answers();
     const s = scope(a);
     const out = [verdict(s, "h2")];
+    // someone who sells another company's product: the short list of the importer or the distributor, never the list of the manufacturer
+    for (const seller of s.sellers ?? []) {
+      out.push(el("h3", { className: "section" }, t.sellers[seller.kind]), el("p", { className: "note" }, t.sellersWhen),
+        el("ul", { className: "sellers" }, ...seller.items.map((item) => el("li", {}, item.text[lang], " ", refLink(item.ref)))));
+    }
     if (s.duties) {
       out.push(...assessmentCard(a));
       const list = checklist(a);

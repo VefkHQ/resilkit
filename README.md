@@ -20,6 +20,7 @@ Answer a few questions and leave with a to-do list and files you can use. In Eng
 | --- | --- |
 | Does the law apply to us? | a first answer (probably yes, probably no, or it depends), with the reason and the article |
 | What is still missing? | a to-do list, sorted by the date each duty applies from |
+| We sell another company's product. What do we have to do? | the short list of the importer (Art. 19) or of the distributor (Art. 20) |
 | Who can help a small company? | links to official and EU-funded offers |
 | Attackers use a flaw in our product, or there is a severe incident. What now? | a card with the deadlines: 24 hours, 72 hours and the final report |
 | Who does what when it happens? | a plan for your team, one page to print and fill in by hand |
