@@ -186,8 +186,8 @@ test("page: small companies find where to get help, closed, in both languages, a
   }
   assert.deepEqual(out.en[0].links, out.tr[0].links);
   // where appropriate, different in each country, no promise outside the EU, and how long the money is there
-  assert.match(out.en[0].text, /where appropriate.*\(Art\. 33\(1\)\).*different in each country.*outside the EU, ask first.*can apply for: it pays half of the costs of a project.*Only for companies established in the EU or the EEA.*by 29 January 2027/s);
-  assert.match(out.tr[0].text, /uygun olduğunda.*\(Madde 33\(1\)\).*her ülkede farklı.*AB dışındaysa.*önce sorun.*başvurabileceği bir hibe: .*projenin masrafının yarısını.*Yalnızca AB ya da AEA'da kurulu.*29 Ocak 2027/s);
+  assert.match(out.en[0].text, /where appropriate.*\(Art\. 33\(1\)\).*different in each country.*outside the EU, ask first.*can apply for: it pays half of the costs of a project.*Only for companies established in the EU or the EEA whose beneficial owner is a citizen of one of these countries.*by 29 January 2027/s);
+  assert.match(out.tr[0].text, /uygun olduğunda.*\(Madde 33\(1\)\).*her ülkede farklı.*AB dışındaysa.*önce sorun.*başvurabileceği bir hibe: .*projenin masrafının yarısını.*Yalnızca AB ya da AEA'da kurulu ve gerçek faydalanıcısı \(nihai sahibi\) bu ülkelerden birinin vatandaşı olan şirketler.*29 Ocak 2027/s);
   assert.equal(out.reseller, 0);
 });
 
