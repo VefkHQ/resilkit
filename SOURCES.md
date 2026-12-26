@@ -60,6 +60,11 @@ offer has to be official or paid for by the EU, and it has to exist already.
   change the date if there is a new call.
 - **"ENISA's platform did not take such reports yet"** (`noReport` in `app.js`): wrong as
   soon as the platform takes voluntary reports. ENISA has announced this without a date.
+- **"On 27 December 2026 it was not published"** (`technicalFile()` in `core.js`,
+  `techFileKeep` in `app.js`): the simplified form of the technical documentation for micro
+  and small enterprises (Art. 33(5)). When the implementing act is out, link to the form and
+  say that it replaces the outline for those who choose it. Checked in the list of acts
+  based on the law at the Publications Office.
 - **"public consultation draft"** (`policy()` in `core.js`, `README.md`, `SECURITY.md`) and
   **"draft advisory"** (footer in `app.js`): when ENISA publishes the final version. The
   link to the PDF changes too.

@@ -977,5 +977,75 @@ ${t("Based on Regulation (EU) 2024/2847, Art. 13(2)-(4) and Annex I.", "Kaynak: 
   /** How many points of the draft are still open. `md` escapes the asterisks of typed text, so an answer cannot add to the count or hide a point. */
   const riskOpen = (a) => riskAssessment(a, "en").split("**OPEN:**").length - 1;
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, riskAssessment, riskOpen, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  /**
+   * An outline of the technical documentation in Markdown, with the eight points of Annex VII in their order (Art. 31).
+   * Under each: what belongs there in plain words, who usually knows it (our own hint, not the law), and what the answers already give.
+   * It is an outline: nothing in it says that a part is done.
+   */
+  function technicalFile(a, lang) {
+    const t = (en, tr) => (lang === "tr" ? tr : en);
+    const who = (en, tr) => `*${t("Who usually knows", "Genelde kim bilir")}: ${t(en, tr)}*`;
+    const here = (en, tr) => t(`The page gives a draft: "${en}".`, `Sayfa bir taslak verir: "${tr}".`);
+    const period = support(a);
+    const ways = [email(a.email), https(a.formUrl)].filter(Boolean).map((way) => `<${way}>`).join(t(" or ", " ya da "));
+    const file = https(a.site) && new URL("/.well-known/security.txt", https(a.site)).href;
+    const parts = [
+      [t("General description", "Genel tanım"), `- (a) ${t("Intended purpose", "Kullanım amacı")}: ${md(a.riskPurpose) || t("[who uses the product, and for what]", "[ürünü kim, ne için kullanır]")}
+- (b) ${t("The versions of the software that matter for the security requirements", "Güvenlik gereklilikleri açısından önemli yazılım sürümleri")}: ${t("[list them]", "[listeleyin]")}
+- (c) ${a.kind === "device" ? t("Photographs or illustrations of the device: the outside, the marking and the layout inside", "Cihazın fotoğrafları ya da çizimleri: dış görünüş, işaretleme ve iç yerleşim") : t("Only for a hardware product: photographs or illustrations of the outside, the marking and the layout inside", "Yalnızca donanım ürünü için: dış görünüşün, işaretlemenin ve iç yerleşimin fotoğrafları ya da çizimleri")}: ${a.kind === "device" ? t("[add them]", "[ekleyin]") : t("[add them, or say that the product is not hardware]", "[ekleyin ya da ürünün donanım olmadığını yazın]")}
+- (d) ${t("The information and instructions for users (Annex II)", "Kullanıcı bilgileri ve talimatları (Annex II)")}: ${t("[add them]", "[ekleyin]")} ${here("Later: information for users", "Daha sonra: kullanıcı bilgileri")}
+
+${who("the person responsible for the product", "üründen sorumlu kişi")}`],
+      [t("Design, development, production and the handling of flaws", "Tasarım, geliştirme, üretim ve açıkların ele alınması"), `- (a) ${t("How the product is designed and developed. Where it applies, drawings and schemes, and a description of the architecture: how the software components build on each other and work together", "Ürünün nasıl tasarlandığı ve geliştirildiği. Uygun olduğu yerde çizimler ve şemalar ile mimarinin tanımı: yazılım bileşenlerinin birbirine nasıl dayandığı ve birlikte nasıl çalıştığı")}: ${t("[describe]", "[anlatın]")}
+- (b) ${t("How flaws are handled", "Açıkların nasıl ele alındığı")}:
+  - ${t("The component list (SBOM)", "Bileşen listesi (SBOM)")}: ${t("[where it is kept and how it is made]", "[nerede tutulduğu ve nasıl üretildiği]")}
+  - ${t("The policy on coordinated vulnerability disclosure", "Eşgüdümlü açık bildirimi politikası")}: ${https(a.policyUrl) ? `<${https(a.policyUrl)}>` : t("[the policy or its address]", "[politika ya da adresi]")}
+  - ${t("Evidence that there is a contact address for reports", "Bildirimler için bir iletişim adresi bulunduğunun kanıtı")}: ${ways || t("[the address]", "[adres]")}${file ? t(`, and <${file}> once the file is there`, `; dosya oraya konduğunda <${file}> de`) : ""}
+  - ${t("The technical solutions for distributing updates securely", "Güncellemelerin güvenli dağıtımı için seçilen teknik çözümler")}: ${t("[describe, for example signed updates over an encrypted connection]", "[anlatın; örneğin şifreli bağlantı üzerinden imzalı güncellemeler]")}
+- (c) ${t("The production and monitoring processes, and how they are validated", "Üretim ve izleme süreçleri ile bunların nasıl doğrulandığı")}: ${t("[describe, for software for example the build and release process]", "[anlatın; yazılımda örneğin derleme ve yayımlama süreci]")}
+
+${who("the lead developer, and whoever answers security reports and publishes releases", "baş geliştirici ile güvenlik bildirimlerini cevaplayan ve sürümleri yayımlayan kişi")}`],
+      [t("The cybersecurity risk assessment", "Siber güvenlik risk değerlendirmesi"), `${t("The assessment of the risks against which the product is designed, developed, produced, delivered and maintained (Art. 13(2)-(4)), with how the requirements of Annex I Part I apply", "Ürünün tasarlanırken, geliştirilirken, üretilirken, teslim edilirken ve bakımı yapılırken karşısında durduğu risklerin değerlendirmesi (Madde 13(2)-(4)); Annex I Part I gerekliliklerinin nasıl geçerli olduğu da içinde")}: ${t("[add it]", "[ekleyin]")} ${here("Risk assessment (optional)", "Risk değerlendirmesi (isteğe bağlı)")}
+
+${who("the lead developer together with the person responsible for the product", "baş geliştirici ve üründen sorumlu kişi birlikte")}`],
+      [t("The support period", "Destek süresi"), `${t("What you took into account when you set the support period (Art. 13(8))", "Destek süresini belirlerken dikkate aldıklarınız (Madde 13(8))")}: ${period ? t(`the end of support is ${period.until.en}, for an expected use of ${period.years} ${period.years === 1 ? "year" : "years"}. Add the record of the reasons.`, `destek ${period.until.tr} tarihinde biter; beklenen kullanım süresi ${period.years} yıl. Gerekçe kaydını ekleyin.`) : t("[add the record of the reasons]", "[gerekçe kaydını ekleyin]")} ${here("Support period (optional)", "Destek süresi (isteğe bağlı)")}
+
+${who("the person responsible for the product", "üründen sorumlu kişi")}`],
+      [t("Standards and other specifications", "Standartlar ve diğer şartnameler"), `- ${t("The harmonised standards whose references are in the Official Journal, the common specifications (Art. 27) and the European cybersecurity certification schemes that you applied, in full or in part. For one applied in part, say which parts", "Tamamen ya da kısmen uyguladığınız, künyesi AB Resmî Gazetesi'nde yayımlanmış uyumlaştırılmış standartlar, ortak şartnameler (Madde 27) ve Avrupa siber güvenlik belgelendirme şemaları. Kısmen uygulananda hangi bölümlerin uygulandığını yazın")}: ${t("[list them, or write \"none\"]", "[listeleyin ya da \"yok\" yazın]")}
+- ${t("Where you applied none of these: the solutions that meet the requirements of Annex I Parts I and II, with a list of the other technical specifications you used", "Bunlardan hiçbirini uygulamadığınız yerde: Annex I Part I ve II gerekliliklerini karşılayan çözümler ve kullandığınız diğer teknik şartnamelerin listesi")}: ${t("[describe]", "[anlatın]")}
+
+${who("the lead developer", "baş geliştirici")}`],
+      [t("Test reports", "Test raporları"), `${t("The reports of the tests that check the product and the handling of flaws against the requirements of Annex I Parts I and II that apply", "Ürünün ve açıkların ele alınmasının, geçerli olan Annex I Part I ve II gerekliliklerine uygunluğunu denetleyen testlerin raporları")}: ${t("[add them]", "[ekleyin]")}
+
+${who("whoever tests the product", "ürünü test eden kişi")}`],
+      [t("The EU declaration of conformity", "AB uygunluk beyanı"), `${t("A copy of the declaration", "Beyanın bir kopyası")}: ${t("[add it once it is signed]", "[imzalandığında ekleyin]")} ${here("Later: EU declaration of conformity", "Daha sonra: AB uygunluk beyanı")}
+
+${who("the person who signs for the company", "şirket adına imzalayan kişi")}`],
+      [t("The component list, on request", "İstendiğinde bileşen listesi"), `${t("Where it applies, the component list (SBOM): a market surveillance authority can ask for it with a reasoned request, when it needs it to check the requirements of Annex I. Keep it ready", "Uygun olduğu yerde bileşen listesi (SBOM): piyasa gözetim otoritesi, Annex I gerekliliklerini denetlemek için ihtiyaç duyduğunda gerekçeli bir taleple isteyebilir. Hazır tutun")}: ${t("[where it is kept]", "[nerede tutulduğu]")}
+
+${who("the lead developer", "baş geliştirici")}`],
+    ];
+    return `**${t("OUTLINE, NOT A TECHNICAL FILE. It shows what Annex VII asks for; the content is yours to write. Fill in or remove everything in [brackets]. A guide, not legal advice.", "İSKELET, TEKNİK DOSYA DEĞİL. Annex VII'nin ne istediğini gösterir; içeriği siz yazarsınız. [Köşeli parantez] içindeki her şeyi doldurun ya da silin. Rehberdir, hukuki danışmanlık değildir.")}**
+
+# ${t("Technical documentation", "Teknik dosya")}
+
+- ${t("Manufacturer", "Üretici")}: ${md(a.company) || t("[name of the manufacturer]", "[üreticinin adı]")}
+- ${t("Product, with the version or model", "Ürün, sürüm ya da modelle birlikte")}: ${md(a.riskProduct) || md(a.supportProduct) || t("[one product]", "[tek bir ürün]")}
+- ${t("Last update of this file", "Bu dosyanın son güncellenmesi")}: ${t("[date, name]", "[tarih, ad]")}
+
+${t("The file must be ready before the product is placed on the market, and it is kept up to date, where appropriate, at least during the support period (Art. 31(2)). It contains at least the following, as far as it applies to the product (Annex VII).", "Dosya, ürün piyasaya arz edilmeden önce hazır olmalı ve en az destek süresi boyunca, gerektiğinde güncel tutulmalıdır (Madde 31(2)). Ürün için geçerli olduğu ölçüde en az aşağıdakileri içerir (Annex VII).")}
+
+${parts.map(([title, text], i) => `## ${i + 1}. ${title} (Annex VII (${i + 1}))\n\n${text}`).join("\n\n")}
+
+## ${t("Good to know", "Bilmekte fayda var")}
+
+- ${t("Keep the file and the declaration for the market surveillance authorities for at least 10 years after the product was placed on the market, or for the support period if that is longer (Art. 13(13)).", "Dosyayı ve beyanı, ürün piyasaya arz edildikten sonra en az 10 yıl ya da daha uzunsa destek süresi boyunca piyasa gözetim otoriteleri için saklayın (Madde 13(13)).")}
+- ${t("Language: when a notified body takes part in the assessment, an official language of its country or a language it accepts (Art. 31(4)). An authority that asks for documents gets them in a language it can easily understand (Art. 13(22)).", "Dil: değerlendirmede onaylanmış bir kuruluş yer alıyorsa, onun ülkesinin resmî dillerinden biri ya da kabul ettiği bir dil (Madde 31(4)). Belge isteyen otoriteye belgeler kolayca anlayabileceği bir dilde verilir (Madde 13(22)).")}
+- ${t("Micro and small enterprises may use a simplified form instead, which the Commission is to specify (Art. 33(5)). On 27 December 2026 it was not published. Once it is, a company that chooses the simplified way must use that form.", "Mikro ve küçük işletmeler bunun yerine, Komisyon'un belirleyeceği basitleştirilmiş bir form kullanabilir (Madde 33(5)). 27 Aralık 2026'da henüz yayımlanmamıştı. Yayımlandığında, basitleştirilmiş yolu seçen şirket o formu kullanmak zorundadır.")}
+
+${t("Based on Regulation (EU) 2024/2847, Art. 13(12), (13) and (22), Art. 31, Art. 33(5) and Annex VII.", "Kaynak: (AB) 2024/2847 sayılı Tüzük, Madde 13(12), (13) ve (22), Madde 31, Madde 33(5) ve Annex VII.")}
+`;
+  }
+
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, riskAssessment, riskOpen, technicalFile, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

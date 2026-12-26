@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, riskAssessment, riskOpen, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, riskAssessment, riskOpen, technicalFile, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -597,4 +597,38 @@ test("the count of open points is the one in the draft, and typed text cannot ch
   const all = { riskPurpose: "x", riskUse: "x", riskWhere: "x", riskAssets: "x", riskYears: "5", risks: "x", riskOther: "x",
     ...Object.fromEntries(REQUIREMENTS.flatMap((r) => [[`req-${r.id}`, "yes"], [`req-${r.id}-note`, "x"]])), ...Object.fromEntries(HANDLING.map((h) => [`handle-${h.id}`, "x"])) };
   assert.equal(riskOpen(all), 0);
+});
+
+test("the outline of the technical file has the eight points of Annex VII in their order, in both languages", () => {
+  for (const lang of ["en", "tr"]) {
+    const text = technicalFile({}, lang);
+    assert.deepEqual([...text.matchAll(/^## (\d)\. .+ \(Annex VII \((\d)\)\)$/gm)].map((m) => [m[1], m[2]]), [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [String(n), String(n)]), lang);
+    assert.match(text.split("\n")[0], lang === "en" ? /^\*\*OUTLINE, NOT A TECHNICAL FILE\. .* A guide, not legal advice\.\*\*$/ : /^\*\*İSKELET, TEKNİK DOSYA DEĞİL\. .* Rehberdir, hukuki danışmanlık değildir\.\*\*$/);
+    // every part says who usually knows it, and nothing is left as a hole
+    assert.equal(text.match(/^\*(Who usually knows|Genelde kim bilir): .+\*$/gm).length, 8, lang);
+    assert.doesNotMatch(text, /undefined|null|NaN|\[object/);
+    for (const ref of ["13(12)", "13(13)", "13(22)", "31(2)", "31(4)", "33(5)", "13(8)", "13(2)-(4)"]) assert.ok(text.includes(ref), `${lang} ${ref}`);
+  }
+  const en = technicalFile({}, "en");
+  for (const part of ["Manufacturer: [name of the manufacturer]", "Product, with the version or model: [one product]", "(a) Intended purpose: [who uses the product, and for what]",
+    "Only for a hardware product: photographs or illustrations", "[add them, or say that the product is not hardware]", "Evidence that there is a contact address for reports: [the address]\n",
+    "[add the record of the reasons]", "On 27 December 2026 it was not published."]) assert.ok(en.includes(part), part);
+});
+
+test("the outline takes what the answers give, and typed text stays text", () => {
+  const a = { company: "Acme <b>Ltd</b>", kind: "device", supportProduct: "Acme Cam 2", riskPurpose: "Shops watch the door [x](http://x)", email: "security@example.com", formUrl: "https://example.com/report",
+    site: "https://example.com/", policyUrl: "https://example.com/security", supportFrom: "2027-12-15", supportYears: "7" };
+  const en = technicalFile(a, "en");
+  for (const part of ["Product, with the version or model: Acme Cam 2", "(c) Photographs or illustrations of the device: the outside, the marking and the layout inside: [add them]",
+    "The policy on coordinated vulnerability disclosure: <https://example.com/security>",
+    "Evidence that there is a contact address for reports: <security@example.com> or <https://example.com/report>, and <https://example.com/.well-known/security.txt> once the file is there",
+    "the end of support is 31 December 2034, for an expected use of 7 years. Add the record of the reasons."]) assert.ok(en.includes(part), part);
+  assert.ok(!en.includes("<b>") && !en.includes("[x](http://x)"));
+  const tr = technicalFile(a, "tr");
+  for (const part of ["destek 31 Aralık 2034 tarihinde biter; beklenen kullanım süresi 7 yıl.", "<security@example.com> ya da <https://example.com/report>; dosya oraya konduğunda <https://example.com/.well-known/security.txt> de",
+    "Cihazın fotoğrafları ya da çizimleri"]) assert.ok(tr.includes(part), part);
+  // the product of the risk assessment comes before the one of the support period; a wrong address is not printed
+  assert.ok(technicalFile({ ...a, riskProduct: "Acme Cam 2, firmware 1.4" }, "en").includes("Product, with the version or model: Acme Cam 2, firmware 1.4"));
+  assert.ok(technicalFile({ policyUrl: "javascript:alert(1)", site: "http://example.com", email: "x" }, "en").includes("disclosure: [the policy or its address]"));
+  assert.ok(!technicalFile({ policyUrl: "javascript:alert(1)", site: "http://example.com", email: "x" }, "en").includes("security.txt"));
 });

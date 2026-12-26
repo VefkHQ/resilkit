@@ -33,7 +33,7 @@ function inPage(steps, change = (page) => page, { browser = "en-US", hash = "" }
     const otherLang = () => document.querySelector('#lang [aria-pressed="false"]').click();
     const maker = () => { pick("eu", "yes"); pick("kind", "software"); pick("role", "own"); pick("sector", "no"); };
     const details = () => { type("company", "Acme"); type("products", "Acme 1"); type("email", "security@example.com"); type("site", "https://example.com"); };
-    const files = () => [...$("files").querySelectorAll("pre")].filter((pre) => !pre.closest(".draft, .userinfo")).map((pre) => pre.textContent);
+    const files = () => [...$("files").querySelectorAll("pre")].filter((pre) => !pre.closest(".draft, .userinfo, .outline")).map((pre) => pre.textContent);
     const drafts = () => [...results.querySelectorAll(".draft pre")].map((pre) => pre.textContent);
     const marked = () => document.querySelectorAll('[aria-invalid="true"]').length;`;
   const script = `<script>{ let out; try { ${helpers} out = { value: (() => { ${steps} })() }; } catch (error) { out = { error: String(error) }; }
@@ -384,6 +384,24 @@ test("page: Enter in a one-line field of the risk assessment does not check the 
   assert.equal(out.count, "No point is open any more. Read every answer again.");
   assert.match(out.first, /No point is marked OPEN any more; read every answer again\./);
   assert.equal(out.marked, 0);
+});
+
+test("page: the outline of the technical file comes last, closed, in both languages, and only for a manufacturer", { skip }, () => {
+  const out = inPage(`const read = () => ({ outlines: [...$("files").querySelectorAll(".outline")].map((d) => ({ open: d.open, title: d.querySelector("summary").textContent, first: d.querySelector("pre").textContent.split("\\n")[0],
+      text: d.querySelector("pre").textContent })), text: $("files").textContent, last: [...$("files").querySelectorAll(".userinfo, .outline")].map((e) => e.className.split(" ").pop()).join(),
+      heading: [...$("files").querySelectorAll("h3")].pop().textContent, files: files().length });
+    maker(); details(); type("supportProduct", "Acme 1 <i>x</i>"); step(4); const en = read(); otherLang(); const tr = read(); pick("role", "reseller"); step(4); return { en, tr, reseller: read().outlines.length, html: document.querySelectorAll("i").length };`);
+  assert.deepEqual(out.en.outlines.map((o) => [o.open, o.title]), [[false, "Outline in English"], [false, "Outline in Turkish"]]);
+  assert.match(out.en.outlines[0].first, /^\*\*OUTLINE, NOT A TECHNICAL FILE\./);
+  assert.match(out.en.outlines[1].first, /^\*\*İSKELET, TEKNİK DOSYA DEĞİL\./);
+  assert.ok(out.en.outlines[0].text.includes("Manufacturer: Acme\n") && out.en.outlines[0].text.includes("<security@example.com>") && out.en.outlines[0].text.includes("Acme 1"));
+  assert.deepEqual([out.en.last, out.en.heading, out.en.files, out.html], ["userinfo,userinfo,outline,outline", "Later: the technical file", 2, 0]);
+  assert.match(out.en.text, /From 11 December 2027 the technical documentation must be ready before a product is placed on the market \(Art\. 13\(12\), Art\. 31\)\./);
+  assert.match(out.en.text, /simplified form for micro and small enterprises \(Art\. 33\(5\)\)\. On 27 December 2026 it was not published\./);
+  assert.deepEqual([out.tr.outlines.map((o) => o.title), out.tr.heading], [["İngilizce iskelet", "Türkçe iskelet"], "Daha sonra: teknik dosya"]);
+  assert.match(out.tr.text, /Madde 13\(12\), Madde 31/);
+  assert.match(out.tr.text, /Madde 33\(5\)\)\. 27 Aralık 2026'da henüz yayımlanmamıştı\./);
+  assert.equal(out.reseller, 0);
 });
 
 test("page: the drafts of the declaration are closed below the files, and only for a manufacturer", { skip }, () => {
