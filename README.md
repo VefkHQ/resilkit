@@ -44,6 +44,9 @@ not write the technical file, and it cannot tell you that your product complies.
 Everything runs in the browser tab. No account, no cookies, no statistics. Your answers are
 not sent anywhere, and they are gone when you close the page.
 
+To go on another day, save your answers to a file on your own device and open it on the
+page again. The file is read in the browser; nothing goes into browser storage.
+
 GitHub hosts the page and
 [logs the IP address of every visitor](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
 To avoid that, download the page and open it from your disk.

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -502,4 +502,32 @@ test("assessment: not sure or not answered never says that you can assess it you
     assert.doesNotMatch(r.title.en + r.text.en, /you can assess it yourself/i);
     assert.doesNotMatch(r.title.tr + r.text.tr, /kendiniz değerlendirebilirsiniz/i);
   }
+});
+
+const KNOWN = { eu: ["yes", "no", "unsure"], role: ["own", "reseller", "customer"], report: ["yes", "no", "unsure"], company: "text", ackDays: "text", turkish: "flag" };
+
+test("saved answers come back as they were, and only the fields of the form are saved", () => {
+  const a = { eu: "yes", role: "own", company: "Acme \"Ltd\"", ackDays: "", turkish: true, secret: "x", report: undefined };
+  const text = saveAnswers(a, Object.keys(KNOWN), new Date(2026, 11, 26, 23, 30));
+  assert.deepEqual(JSON.parse(text), { resilkit: 1, saved: "2026-12-26", answers: { eu: "yes", role: "own", company: "Acme \"Ltd\"", ackDays: "", turkish: true } });
+  assert.ok(text.endsWith("}\n"));
+  assert.deepEqual(openAnswers(text, KNOWN), { answers: { eu: "yes", role: "own", company: "Acme \"Ltd\"", ackDays: "", turkish: true }, ignored: 0, saved: "2026-12-26" });
+  assert.deepEqual(openAnswers(saveAnswers({}, Object.keys(KNOWN), new Date()), KNOWN).answers, {});
+});
+
+test("a broken, foreign or newer file is refused with its reason", () => {
+  for (const broken of ["", "not json", "{", "\uFFFD\u0000", '{"resilkit": 1, "answers": {']) assert.deepEqual(openAnswers(broken, KNOWN), { error: "broken" }, broken);
+  for (const foreign of ["null", "[]", "3", '"text"', "{}", '{"answers":{"eu":"yes"}}', '{"resilkit":"1","answers":{}}', '{"resilkit":0,"answers":{}}', '{"resilkit":1.5,"answers":{}}',
+    '{"resilkit":1}', '{"resilkit":1,"answers":[]}', '{"resilkit":1,"answers":"eu"}', '{"name":"package","version":"1.0.0"}']) assert.deepEqual(openAnswers(foreign, KNOWN), { error: "foreign" }, foreign);
+  assert.deepEqual(openAnswers('{"resilkit":2,"answers":{"eu":"yes"}}', KNOWN), { error: "newer" });
+});
+
+test("only known fields with known values are taken from a file", () => {
+  const file = { resilkit: 1, saved: "<b>today</b>", answers: { eu: "yes", role: "admin", report: ["yes"], company: 5, ackDays: "x".repeat(5001), turkish: "on", unknown: "x", constructor: "x", toString: "x",
+    hasOwnProperty: "x", "product-none": "none" } };
+  const found = openAnswers(`${JSON.stringify(file).slice(0, -2)},"__proto__":{"polluted":true}}}`, KNOWN);
+  assert.deepEqual(found, { answers: { eu: "yes" }, ignored: 11, saved: "" });
+  assert.equal({}.polluted, undefined);
+  assert.equal(Object.getPrototypeOf(found.answers), Object.prototype);
+  assert.deepEqual(openAnswers(JSON.stringify({ resilkit: 1, answers: { company: "x".repeat(5000), turkish: false } }), KNOWN).ignored, 0);
 });

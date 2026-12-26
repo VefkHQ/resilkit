@@ -440,3 +440,52 @@ test("page: the dates can be downloaded as a calendar file, and the component li
   assert.deepEqual(out.saved, ["resilkit.ics"]);
   assert.deepEqual(out.tools, ["Syft", "cdxgen"]);
 });
+
+// a file picker cannot be clicked here, so the tests hand the page a file whose text is there at once
+const KEEP = `let saved = ""; const B = Blob; window.Blob = function (parts, options) { saved = parts[0]; return new B(parts, options); };
+    let name = ""; HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    const keep = (text) => [...$("keep").querySelectorAll("button")].find((b) => b.textContent === text).click();
+    const give = (text, size) => { const input = $("keepFile"); Object.defineProperty(input, "files", { configurable: true, value: [{ size: size ?? text.length, text: () => ({ then: (ok) => { ok(text); } }) }] });
+      input.dispatchEvent(new Event("change")); return $("keepNote").textContent; };
+    const state = () => { step(4); const made = files(); show(); return { result: results.textContent, files: made, company: $("company").value, days: $("ackDays").value, turkish: document.querySelector('[name="turkish"]').checked, years: $("supportYears").value }; };`;
+
+test("page: answers saved to a file and opened in another browser give the same result and the same files", { skip }, () => {
+  const first = inPage(`${KEEP} maker(); pick("area", "network"); pick("product-network", "vpn"); pick("report", "yes"); pick("sbom", "no"); pick("updates", "unsure"); details();
+    type("ackDays", "3"); type("formUrl", ""); document.querySelector('[name="turkish"]').click(); type("supportFrom", "2027-12-15"); type("supportYears", "7");
+    const before = state(); keep("Save my answers"); return { before, saved, name, stored: [localStorage.length, sessionStorage.length, document.cookie] };`);
+  assert.equal(first.name, "resilkit-answers.json");
+  assert.deepEqual(first.stored, [0, 0, ""]);
+  const file = JSON.parse(first.saved);
+  assert.deepEqual([file.resilkit, /^\d{4}-\d\d-\d\d$/.test(file.saved)], [1, true]);
+  assert.deepEqual([file.answers.kind, file.answers.area, file.answers["product-network"], file.answers.sbom, file.answers.company, file.answers.ackDays, file.answers.turkish, file.answers.supportYears],
+    ["software", "network", "vpn", "no", "Acme", "3", true, "7"]);
+  // another browser, in Turkish, with other answers already on the page
+  const second = inPage(`${KEEP} pick("eu", "no"); type("company", "Other"); type("fixDays", "1"); const note = give(${JSON.stringify(first.saved)}); otherLang(); return { note, after: state() };`, undefined, { browser: "tr-TR" });
+  assert.match(second.note, /^\d{4}-\d\d-\d\d tarihinde kaydedilen cevaplar açıldı\.$/);
+  assert.deepEqual(second.after, first.before);
+});
+
+test("page: a file that cannot be used changes nothing and says why, in both languages", { skip }, () => {
+  const out = inPage(`${KEEP} maker(); details(); const before = JSON.stringify(state());
+    const notes = [give("not json"), give('{"name":"package"}'), give('{"resilkit":2,"answers":{}}'), give('{"resilkit":1,"answers":{}}', 2_000_000)]; const same = JSON.stringify(state()) === before;
+    otherLang(); const tr = [give("{"), give("[]"), give('{"resilkit":9,"answers":{}}')];
+    otherLang(); const some = give(JSON.stringify({ resilkit: 1, saved: "2026-12-26", answers: { eu: "yes", kind: "<b>", role: "own", company: "<b>Beta</b>", ackDays: "9", evil: "x", onclick: "alert(1)" } }));
+    return { notes, same, tr, some, role: document.querySelector('[name="role"]:checked').value, kind: document.querySelector('[name="kind"]:checked')?.value ?? "", company: $("company").value, email: $("email").value,
+      days: [$("ackDays").value, $("triageDays").value], html: document.querySelectorAll("b").length, marked: marked(), status: $("keepNote").getAttribute("role"), picker: [$("keepFile").hidden, $("keepFile").accept, $("keepFile").closest("form")] };`);
+  assert.deepEqual(out.notes, ["This file cannot be read. Your answers on the page are unchanged.", "This is not a file of saved answers from this page. Your answers on the page are unchanged.",
+    "This file comes from a newer version of the page. Reload the page and try again. Your answers on the page are unchanged.", "This is not a file of saved answers from this page. Your answers on the page are unchanged."]);
+  assert.equal(out.same, true);
+  assert.deepEqual(out.tr, ["Bu dosya okunamıyor. Sayfadaki cevaplarınız değişmedi.", "Bu, bu sayfadan kaydedilmiş bir cevap dosyası değil. Sayfadaki cevaplarınız değişmedi.",
+    "Bu dosya sayfanın daha yeni bir sürümünden geliyor. Sayfayı yenileyip yeniden deneyin. Sayfadaki cevaplarınız değişmedi."]);
+  // unknown fields and values are left out and counted; typed text stays text; a field that the file lacks gets its start value
+  assert.equal(out.some, "The saved answers of 2026-12-26 are open. 3 entries of the file did not fit this version of the page and were left out.");
+  assert.deepEqual([out.role, out.kind, out.company, out.email, out.days, out.html, out.marked], ["own", "", "<b>Beta</b>", "", ["9", "14"], 0, 0]);
+  assert.deepEqual([out.status, out.picker], ["status", [true, ".json,application/json", null]]);
+});
+
+test("page: the line about privacy says how the answers can be kept, in both languages", { skip }, () => {
+  const out = inPage(`const read = () => ({ privacy: $("privacy").textContent, keep: $("keep").textContent }); const en = read(); otherLang(); return { en, tr: read() };`);
+  assert.match(out.en.privacy, /They are not sent or stored, and they are gone when you close the page/);
+  assert.match(out.en.keep, /save your answers to a file on your own device and open it here again\. The file is read in your browser and is not sent anywhere\.Save my answersOpen saved answers/);
+  assert.match(out.tr.keep, /kendi cihazınızda bir dosyaya kaydedin ve o dosyayı burada yeniden açın\. Dosya tarayıcınızda okunur, hiçbir yere gönderilmez\.Cevaplarımı kaydetKayıtlı cevapları aç/);
+});
