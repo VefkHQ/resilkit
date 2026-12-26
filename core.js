@@ -913,5 +913,138 @@ ${points.map(([title, text], i) => `## ${i + 1}. ${title}\n\n${text}`).join("\n\
     return { answers, ignored, saved: /^\d{4}-\d{2}-\d{2}$/.test(file.saved) ? file.saved : "" };
   }
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  const R = (id, name, text, ask) => ({ id, ref: `Annex I Part I (2)(${id})`, name, text, ask });
+  /**
+   * The security requirements of Annex I, Part I, point (2), in plain words. The risk assessment says for each
+   * whether it applies and how it is met (Art. 13(3)). `ask` is our own hint about what to write, not the law.
+   */
+  const REQUIREMENTS = [
+    R("a", L("No known exploitable flaws at release", "Piyasaya çıkarken bilinen ve kullanılabilir açık yok"),
+      L("The product goes on the market without a flaw that is known and can be exploited.", "Ürün, bilinen ve kullanılabilir bir açıkla piyasaya sunulmaz."),
+      L("How do you check before a release? For example: the component list against known flaws, security reports that are still open, tests.", "Yayımlamadan önce nasıl kontrol ediyorsunuz? Örneğin: bileşen listesini bilinen açıklarla karşılaştırma, henüz kapanmamış güvenlik bildirimleri, testler.")),
+    R("b", L("Secure default settings and a reset", "Güvenli varsayılan ayarlar ve sıfırlama"),
+      L("It comes with secure default settings and can be reset to its original state. Other settings can be agreed only with a business, for a product made to order for it.", "Ürün güvenli varsayılan ayarlarla gelir ve ilk haline döndürülebilir. Farklı ayarlar yalnızca bir işletmeyle, ona özel yapılan ürün için kararlaştırılabilir."),
+      L("For example: no default password that all units share, services that are not needed are off, a reset that also removes the settings.", "Örneğin: bütün adetlerde aynı olan bir varsayılan parola yok, gerekmeyen hizmetler kapalı, ayarları da silen bir sıfırlama.")),
+    R("c", L("Security updates", "Güvenlik güncellemeleri"),
+      L("Flaws can be fixed through security updates. Where it fits the product, these are automatic and on by default, installed within an appropriate time and easy to turn off; users are told about an available update and can postpone it for a while.", "Açıklar güvenlik güncellemeleriyle kapatılabilir. Ürüne uygunsa bu güncellemeler otomatiktir ve varsayılan olarak açıktır, uygun bir süre içinde kurulur ve kolayca kapatılabilir; kullanıcıya hazır güncelleme bildirilir ve kullanıcı onu bir süre erteleyebilir."),
+      L("How does an update reach the product, and how does the product know that it comes from you?", "Güncelleme ürüne nasıl ulaşıyor ve ürün onun sizden geldiğini nasıl anlıyor?")),
+    R("d", L("Protection against unauthorised access", "Yetkisiz erişime karşı koruma"),
+      L("Appropriate controls, such as sign-in and the management of identities and access rights, protect it from unauthorised access, and possible unauthorised access is reported.", "Oturum açma, kimlik ve erişim yetkisi yönetimi gibi uygun denetimler ürünü yetkisiz erişime karşı korur; olası yetkisiz erişim bildirilir."),
+      L("Who may do what? Think of users, administrators, your own support and other devices.", "Kim ne yapabilir? Kullanıcıları, yöneticileri, kendi destek ekibinizi ve başka cihazları düşünün.")),
+    R("e", L("Confidentiality of data", "Verilerin gizliliği"),
+      L("Data that is stored, sent or otherwise processed, personal or not, stays confidential, for example by encrypting the relevant data at rest and in transit with state-of-the-art mechanisms.", "Saklanan, iletilen ya da başka biçimde işlenen veriler, kişisel olsun olmasın, gizli kalır; örneğin ilgili veriler saklanırken ve iletilirken güncel yöntemlerle şifrelenir."),
+      L("Which data is it, where is it stored and over which connections does it travel?", "Hangi veriler, nerede saklanıyor ve hangi bağlantılardan geçiyor?")),
+    R("f", L("Integrity of data, commands, programs and settings", "Verilerin, komutların, programların ve ayarların bütünlüğü"),
+      L("Data, commands, programs and configuration are protected against any change that the user has not authorised, and corruption is reported.", "Veriler, komutlar, programlar ve yapılandırma, kullanıcının izin vermediği her değişikliğe karşı korunur; bozulma bildirilir."),
+      L("For example: signed programs and updates, checks of everything that comes in from outside.", "Örneğin: imzalı programlar ve güncellemeler, dışarıdan gelen her şeyin kontrol edilmesi.")),
+    R("g", L("Only the data that is needed", "Yalnızca gereken veri"),
+      L("The product processes only data, personal or not, that is adequate, relevant and limited to what its intended purpose needs.", "Ürün, kişisel olsun olmasın, yalnızca kullanım amacı için yeterli, ilgili ve gerekli olanla sınırlı veriyi işler."),
+      L("Which data does it collect, and what is each kind needed for?", "Hangi verileri topluyor ve her biri ne için gerekli?")),
+    R("h", L("Essential functions stay available", "Temel işlevler kullanılabilir kalır"),
+      L("Essential and basic functions stay available, also after an incident. This includes resilience against denial-of-service attacks and measures that limit them.", "Asli ve temel işlevler bir olaydan sonra da kullanılabilir kalır. Hizmet engelleme saldırılarına karşı dayanıklılık ve bu saldırıların etkisini azaltan önlemler de buna dahildir."),
+      L("What has to keep working when the network is gone or the product is under attack?", "Ağ kesildiğinde ya da ürün saldırı altındayken neyin çalışmaya devam etmesi gerekiyor?")),
+    R("i", L("No harm to other devices and networks", "Başka cihaz ve ağlara zarar vermez"),
+      L("The product itself, and devices connected to it, harm the availability of the services of other devices or networks as little as possible.", "Ürünün kendisi ve ona bağlı cihazlar, başka cihazların ya da ağların sunduğu hizmetlerin kullanılabilirliğine olabildiğince az zarar verir."),
+      L("Could it flood a network or be used against others, for example after a fault or when someone takes it over?", "Örneğin bir arızadan sonra ya da biri ele geçirdiğinde, bir ağı boğabilir ya da başkalarına karşı kullanılabilir mi?")),
+    R("j", L("A small attack surface", "Dar saldırı yüzeyi"),
+      L("It is designed, developed and produced so that attackers find as little as possible to work on, external interfaces included.", "Ürün, saldırganın kullanabileceği alan (dış arayüzler dahil) olabildiğince dar olacak biçimde tasarlanır, geliştirilir ve üretilir."),
+      L("For example: open ports, debug interfaces, and services or accounts that nobody needs.", "Örneğin: açık portlar, hata ayıklama arayüzleri, kimsenin ihtiyaç duymadığı hizmetler ya da hesaplar.")),
+    R("k", L("An incident does little damage", "Bir olayın etkisi sınırlı kalır"),
+      L("It is designed, developed and produced so that an incident has less impact, with appropriate mechanisms and techniques that make a flaw harder to exploit.", "Ürün, bir açığın kullanılmasını zorlaştıran uygun mekanizma ve tekniklerle, bir olayın etkisini azaltacak biçimde tasarlanır, geliştirilir ve üretilir."),
+      L("For example: parts that run with few rights, a sandbox, memory protection.", "Örneğin: az yetkiyle çalışan parçalar, korumalı alan (sandbox), bellek koruması.")),
+    R("l", L("Records of what matters for security", "Güvenlikle ilgili kayıtlar"),
+      L("It gives security-related information by recording and monitoring relevant internal activity, such as access to data, services or functions and changes to them. The user can turn this off.", "Ürün, verilere, hizmetlere ya da işlevlere erişim ve bunlardaki değişiklikler gibi ilgili iç etkinlikleri kaydedip izleyerek güvenlikle ilgili bilgi sağlar. Kullanıcı bunu kapatabilir."),
+      L("What is recorded, where is it kept, and who can read it?", "Ne kaydediliyor, nerede tutuluyor ve kim okuyabiliyor?")),
+    R("m", L("Users can remove all data and settings", "Kullanıcı bütün veri ve ayarları silebilir"),
+      L("Users can remove all data and settings for good, securely and easily. Where such data can be moved to other products or systems, this is done securely.", "Kullanıcılar bütün veri ve ayarları güvenli ve kolay biçimde kalıcı olarak silebilir. Bu veriler başka ürün ya da sistemlere aktarılabiliyorsa aktarım güvenli biçimde yapılır."),
+      L("For example: a factory reset, deleting the account, a secure export.", "Örneğin: fabrika ayarlarına döndürme, hesabı silme, güvenli dışa aktarma.")),
+  ];
+
+  /** The eight points of Annex I, Part II, in plain words. They apply to every product; the assessment says how (Art. 13(3)). */
+  const HANDLING = [
+    L("The components and flaws of the product are identified and documented, with a machine-readable component list (SBOM) that covers at least the top-level dependencies", "Ürünün bileşenleri ve açıkları belirlenir ve belgelenir; en az doğrudan bağımlılıkları kapsayan, makinece okunan bir bileşen listesi (SBOM) tutulur"),
+    L("Flaws are dealt with and fixed without delay, in relation to the risk, also with security updates; where technically feasible, these come apart from updates with new functions", "Açıklar, riskle orantılı olarak gecikmeden ele alınır ve giderilir; bunun için güvenlik güncellemesi de verilir ve teknik olarak mümkünse bu güncellemeler yeni işlev getirenlerden ayrı yayımlanır"),
+    L("The security of the product is tested and reviewed effectively and regularly", "Ürünün güvenliği etkili ve düzenli biçimde test edilir ve gözden geçirilir"),
+    L("Once a security update is out, information about the fixed flaw is published: what it was, which product is affected, the impact, the severity and what users should do. Only in a duly justified case does this wait until users have had the chance to install the fix", "Güvenlik güncellemesi çıkınca kapatılan açıkla ilgili bilgi yayımlanır: açığın ne olduğu, hangi ürünü etkilediği, etkisi, ciddiyeti ve kullanıcının ne yapması gerektiği. Yayın yalnızca haklı gerekçesi olan durumlarda, kullanıcılar düzeltmeyi kurma fırsatı bulana kadar bekleyebilir"),
+    L("A policy on coordinated vulnerability disclosure is in place and is followed", "Eşgüdümlü açık bildirimi için bir politika vardır ve uygulanır"),
+    L("It is easy to share information about possible flaws in the product and in its third-party components; there is a contact address for reports", "Üründeki ve içindeki hazır bileşenlerdeki olası açıklarla ilgili bilgi kolayca paylaşılabilir; bildirimler için bir iletişim adresi vardır"),
+    L("Updates are distributed securely, so that flaws are fixed or mitigated in time; security updates automatically, where that applies", "Güncellemeler güvenli bir yoldan dağıtılır; böylece açıklar zamanında kapatılır ya da etkisi azaltılır. Uygun olduğunda güvenlik güncellemeleri otomatik dağıtılır"),
+    L("Security updates go out without delay and free of charge, with a message that tells users what they need to know and do. Only for a product made to order for a business can something else be agreed about the price", "Güvenlik güncellemeleri gecikmeden ve ücretsiz dağıtılır; yanında kullanıcıya bilmesi ve yapması gerekenleri anlatan bir mesaj bulunur. Ücret konusunda yalnızca bir işletmeye özel yapılan üründe farklı anlaşılabilir"),
+  ].map((text, i) => ({ id: String(i + 1), ref: `Annex I Part II (${i + 1})`, text }));
+
+  /**
+   * Where each requirement stands: "open" without an answer, "how" or "why" when the answer lacks its text,
+   * "applies" or "not" when both are there. Nothing is ever shown as met: only the manufacturer can know that.
+   */
+  const requirements = (a) => REQUIREMENTS.map((r) => {
+    const answer = a[`req-${r.id}`];
+    const note = line(a[`req-${r.id}-note`]);
+    return { ...r, note, status: answer === "yes" ? (note ? "applies" : "how") : answer === "no" ? (note ? "not" : "why") : "open" };
+  });
+
+  /**
+   * A draft of the cybersecurity risk assessment in Markdown (Art. 13(2)-(4), Annex VII (3)), with every part that Art. 13(3) names.
+   * What is not answered stays in it and is marked, and the top counts those points. It also works when nothing is filled in.
+   */
+  function riskAssessment(a, lang) {
+    const t = (en, tr) => (lang === "tr" ? tr : en);
+    let open = 0;
+    const missing = (text) => { open++; return `**${t("OPEN", "CEVAPSIZ")}:** ${text}`; };
+    const or = (value, text) => md(value) || missing(text);
+    const years = /^[1-9]\d?$/.test(line(a.riskYears)) ? line(a.riskYears) : /^[1-9]\d?$/.test(line(a.supportYears)) ? line(a.supportYears) : "";
+    const risks = String(a.risks ?? "").split(/\r?\n/).map(md).filter(Boolean);
+    const product = `## 1. ${t("The product and its use", "Ürün ve kullanımı")}
+
+- ${t("Intended purpose", "Kullanım amacı")}: ${or(a.riskPurpose, t("who uses the product, and for what", "ürünü kim, ne için kullanır"))}
+- ${t("Reasonably foreseeable use", "Makul olarak öngörülebilir kullanım")}: ${or(a.riskUse, t("how people will probably use it in practice, also in ways that you did not intend", "insanların ürünü pratikte, sizin amaçlamadığınız biçimler dahil, büyük olasılıkla nasıl kullanacağı"))}
+- ${t("Conditions of use, such as the environment it runs in", "Kullanım koşulları, örneğin çalıştığı ortam")}: ${or(a.riskWhere, t("for example at home, in an office network or on the open internet, and who can reach it there", "örneğin evde, ofis ağında ya da açık internette ve orada ürüne kimlerin ulaşabildiği"))}
+- ${t("What has to be protected", "Korunması gerekenler")}: ${or(a.riskAssets, t("the data and functions that matter, for example passwords, personal data, the control of a device", "önemli veriler ve işlevler, örneğin parolalar, kişisel veriler, bir cihazın kontrolü"))}
+- ${t("Expected time in use", "Beklenen kullanım süresi")}: ${years ? t(`${years} ${years === "1" ? "year" : "years"}`, `${years} yıl`) : missing(t("how many years people are expected to use it", "insanların ürünü kaç yıl kullanmasının beklendiği"))}`;
+    const list = `## 2. ${t("The risks", "Riskler")}
+
+${t("What could go wrong, how, and what it would mean for users and others, also for their health and safety.", "Ne ters gidebilir, nasıl olur ve bunun kullanıcılar ile başkaları için, sağlıkları ve güvenlikleri dahil, sonucu ne olur.")}
+
+${risks.length ? risks.map((risk, i) => `- R${i + 1}: ${risk}`).join("\n") : missing(t("no risk is written down yet", "henüz hiçbir risk yazılmadı"))}
+
+${t("According to the Commission's guidance (points 158 and 161, not binding), your own risk tolerance and the cost do not decide whether a risk has been dealt with, and a risk cannot be passed on to the users to make up for the design.", "Komisyon rehberine göre (158. ve 161. maddeler, bağlayıcı değil) bir riskin ele alınıp alınmadığını kendi risk toleransınız ya da maliyet belirlemez; tasarımdaki bir eksik de risk kullanıcıya devredilerek kapatılamaz.")}`;
+    const points = requirements(a).map((r) => `### (${r.id}) ${r.name[lang]}
+
+${r.text[lang]}
+
+- ${t("Applies to this product", "Bu ürün için geçerli mi")}: ${r.status === "open" ? missing(t("not answered", "cevaplanmadı")) : ["applies", "how"].includes(r.status) ? t("yes", "evet") : t("no", "hayır")}${
+  r.status === "open" ? "" : ["applies", "how"].includes(r.status)
+    ? `\n- ${t("How it is met, and which risks it answers", "Nasıl karşılanıyor ve hangi riskleri karşılıyor")}: ${r.note ? md(r.note) : missing(t("say how", "nasıl karşılandığını yazın"))}`
+    : `\n- ${t("Why not", "Neden geçerli değil")}: ${r.note ? md(r.note) : missing(t("a requirement that does not apply needs a clear justification (Art. 13(4))", "geçerli olmayan bir gereklilik için açık bir gerekçe yazılmalıdır (Madde 13(4))"))}`}`);
+    const level = `## 4. ${t("An appropriate level of cybersecurity (Annex I Part I (1))", "Uygun düzeyde siber güvenlik (Annex I Part I (1))")}
+
+${t("Risks of part 2 that no point of part 3 answers, and what is done about each of them", "2. bölümdeki risklerden 3. bölümdeki hiçbir maddenin karşılamadıkları ve her biri için ne yapıldığı")}: ${or(a.riskOther, t("name them, or write that there are none", "bunları yazın ya da böyle bir risk olmadığını belirtin"))}`;
+    const known = { 5: https(a.policyUrl) && `<${https(a.policyUrl)}>`, 6: [email(a.email), https(a.formUrl)].filter(Boolean).map((way) => `<${way}>`).join(t(" or ", " ya da ")) };
+    const handling = `## 5. ${t("How flaws are handled (Annex I Part II)", "Açıklar nasıl ele alınıyor (Annex I Part II)")}
+
+${t("These eight points apply to every product, for the whole support period.", "Bu sekiz madde her ürün için ve destek süresi boyunca geçerlidir.")}
+
+${HANDLING.map((h) => `${h.id}. ${h.text[lang]}.\n   ${t("How we do it", "Nasıl yapıyoruz")}: ${[md(a[`handle-${h.id}`]), known[h.id]].filter(Boolean).join(" ") || missing(t("say how", "nasıl yaptığınızı yazın"))}`).join("\n")}`;
+    const body = [product, list, `## 3. ${t("The security requirements (Annex I Part I (2))", "Güvenlik gereklilikleri (Annex I Part I (2))")}
+
+${t("For each of the 13 points: does it apply to this product? If it does, how is it met? If it does not, why not?", "13 maddenin her biri için: bu ürün için geçerli mi? Geçerliyse nasıl karşılanıyor? Değilse neden?")}`, ...points, level, handling,
+      `## 6. ${t("Keeping this assessment up to date", "Bu değerlendirmeyi güncel tutma")}
+
+${t("It is updated as appropriate during the support period (Art. 13(3)), for example when you learn of a flaw, when someone gives you relevant information (Art. 13(7)), or when the product or its use changes. It is part of the technical documentation (Art. 13(4), Annex VII (3)).", "Değerlendirme destek süresi boyunca gerektiğinde güncellenir (Madde 13(3)); örneğin bir açık öğrendiğinizde, biri size ilgili bir bilgi verdiğinde (Madde 13(7)) ya da ürün veya kullanımı değiştiğinde. Teknik dosyanın parçasıdır (Madde 13(4), Annex VII (3)).")}
+
+- ${t("Last review", "Son gözden geçirme")}: ${t("[date, name]", "[tarih, ad]")}
+- ${t("Next review", "Sonraki gözden geçirme")}: ${t("[date]", "[tarih]")}`].join("\n\n");
+    return `**${t(`DRAFT. Writing it does not show that the product complies with the Cyber Resilience Act. ${open ? `Still open: ${open} ${open === 1 ? "point" : "points"}, each marked OPEN.` : "No point is marked OPEN any more; read every answer again."} A guide, not legal advice.`, `TASLAK. Bunu yazmış olmak ürünün Siber Dayanıklılık Yasası'na uyduğunu göstermez. ${open ? `Eksik: ${open} nokta; her biri CEVAPSIZ diye işaretli.` : "CEVAPSIZ diye işaretli nokta kalmadı; her cevabı yeniden okuyun."} Rehberdir, hukuki danışmanlık değildir.`)}**
+
+# ${t("Cybersecurity risk assessment", "Siber güvenlik risk değerlendirmesi")}
+
+- ${t("Manufacturer", "Üretici")}: ${md(a.company) || t("[name of the manufacturer]", "[üreticinin adı]")}
+- ${t("Product, with the version or model", "Ürün, sürüm ya da modelle birlikte")}: ${md(a.riskProduct) || md(a.supportProduct) || t("[one product, or products that differ in nothing that matters for security]", "[tek bir ürün ya da güvenlik açısından farkı olmayan ürünler]")}
+
+${body}
+
+${t("Based on Regulation (EU) 2024/2847, Art. 13(2)-(4) and Annex I.", "Kaynak: (AB) 2024/2847 sayılı Tüzük, Madde 13(2)-(4) ve Annex I.")}
+`;
+  }
+
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, riskAssessment, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();
