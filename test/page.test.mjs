@@ -376,6 +376,37 @@ test("page: the information for users is closed below the CE mark, in both langu
   assert.equal(out.reseller, 0);
 });
 
+test("page: the support period works without the other fields, in both languages, and only for a manufacturer", { skip }, () => {
+  const out = inPage(`const read = () => ({ hidden: $("support").hidden, open: $("support").open, end: $("supportEnd").textContent, text: $("supportOut").textContent, files: files().length,
+      texts: [...$("supportOut").querySelectorAll("details")].map((d) => ({ open: d.open, text: d.querySelector("pre").textContent })), years: $("supportYears").value });
+    maker(); step(4); const empty = read(); $("support").open = true;
+    type("supportFrom", "2027-12-15"); type("supportYears", "5"); type("supportProduct", "<b>Acme</b>"); const five = read(); let saved = ""; HTMLAnchorElement.prototype.click = function () { saved = this.download; };
+    [...$("supportOut").querySelectorAll("button")].at(-1).click();
+    $("supportOut").querySelector("details").open = true; type("supportYears", "3"); const three = read(); type("supportYears", "8"); const eight = read();
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }); $("supportYears").dispatchEvent(enter);
+    otherLang(); const tr = read(); type("supportYears", "x"); const wrong = read(); pick("role", "reseller"); step(4);
+    return { saved, empty, five, three, eight, tr, wrong, reseller: read().hidden, html: $("supportOut").querySelectorAll("b").length, enter: enter.defaultPrevented, marked: marked() };`);
+  assert.deepEqual([out.empty.hidden, out.empty.open, out.empty.texts.length], [false, false, 0]);
+  assert.match(out.empty.end, /^Fill in the day and the years/);
+  assert.equal(out.five.end, "End of support: 31 December 2032");
+  assert.equal(out.five.files, 0);
+  assert.equal(out.five.texts.length, 4);
+  // the condition of Art. 13(10), the notice at the end, and the calendar without the other fields
+  assert.match(out.five.text, /by digital means\. When support ends, .*technically feasible[^]*substantially modified version of your software .*free of charge.*other duties .*stay/);
+  assert.match(out.tr.text, /dijital yolla.*Destek bittiğinde, teknik olarak mümkünse[^]*önemli ölçüde değiştirilmiş bir sürümünü .*ücretsiz.*diğer yükümlülükler/);
+  assert.equal(out.saved, "resilkit.ics");
+  assert.match(out.five.text, /Five years is the minimum, not the standard answer/);
+  assert.match(out.three.text, /Less than five years is allowed only if .*This page cannot decide that/);
+  assert.doesNotMatch(out.eight.text, /Five years is the minimum|Less than five years is allowed/);
+  assert.equal(out.eight.end, "End of support: 31 December 2035");
+  // an opened text stays open while the answers change
+  assert.deepEqual(out.three.texts.map((d) => d.open), [true, false, false, false]);
+  assert.ok(out.five.texts[2].text.startsWith("<b>Acme</b>: security updates until 31 December 2032."));
+  assert.deepEqual([out.tr.end, out.tr.open, out.tr.years], ["Destek bitişi: 31 Aralık 2035", true, "8"]);
+  for (const art of ["13(19)", "13(10)", "128-135"]) for (const { text } of [out.five, out.tr]) assert.ok(text.includes(art), art);
+  assert.deepEqual([out.wrong.texts.length, out.reseller, out.html, out.enter, out.marked], [0, true, 0, true, 0]);
+});
+
 test("page: the dates can be downloaded as a calendar file, and the component list names its tools", { skip }, () => {
   const out = inPage(`const saved = []; HTMLAnchorElement.prototype.click = function () { saved.push(this.download); };
     maker(); show(); [...results.querySelectorAll(".actions button")].find((b) => /calendar|takvim/i.test(b.textContent)).click();

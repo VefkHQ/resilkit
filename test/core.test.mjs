@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, userInformation, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -277,6 +277,60 @@ test("the information for users never looks finished, and typed text stays text"
     assert.equal(text.length, lines({}).length);
     assert.doesNotMatch(text.join("\n"), /(^|[^\\])<(b|script)|[^\\]\]\(|nope|javascript|http:/);
   }
+});
+
+const promise = { supportProduct: "Acme Desktop 3.0", supportFrom: "2027-12-15", supportYears: "5" };
+
+test("the support period follows the expected use: 3, 5 and 8 years, to the end of the month", () => {
+  for (const [years, en, tr] of [["3", "31 December 2030", "31 Aralık 2030"], ["5", "31 December 2032", "31 Aralık 2032"], ["8", "31 December 2035", "31 Aralık 2035"]]) {
+    const s = support({ ...promise, supportYears: years });
+    assert.deepEqual([s.years, s.until], [Number(years), { en, tr }]);
+  }
+  // month ends and leap years: never shorter than the years that were typed
+  for (const [from, years, end] of [["2028-02-29", "5", "2033-02-28"], ["2028-02-29", "4", "2032-02-29"], ["2027-02-28", "5", "2032-02-29"], ["2028-01-31", "1", "2029-01-31"], ["2028-04-01", "6", "2034-04-30"]])
+    assert.equal(support({ supportFrom: from, supportYears: years }).end.toISOString().slice(0, 10), end);
+});
+
+test("there is no end of support without a real day and whole years", () => {
+  for (const wrong of [{}, { supportFrom: "2027-12-15" }, { supportYears: "5" }, ...["2027-02-30", "0002-01-01", "15.12.2027", "2027-12"].map((supportFrom) => ({ ...promise, supportFrom })),
+    ...["0", "-5", "2.5", "100", "five", ""].map((supportYears) => ({ ...promise, supportYears }))]) {
+    assert.equal(support(wrong), null, JSON.stringify(wrong));
+    assert.deepEqual(supportTexts(wrong), []);
+  }
+});
+
+test("the record has every point of Art. 13(8), and the same date as the sentence for buyers", () => {
+  const points = {
+    en: ["users can reasonably expect", "Nature and intended purpose", "EU law that determines the lifetime", "similar products of other manufacturers", "Availability of the operating environment", "third-party components with core functions", "(ADCO) and the Commission", "in proportion", "Annex VII (4)"],
+    tr: ["Kullanıcıların makul beklentisi", "Ürünün yapısı ve kullanım amacı", "ömrünü belirleyen AB mevzuatı", "Başka üreticilerin benzer ürünlerinin", "Çalışma ortamının", "Temel işlevleri sağlayan hazır bileşenlerin", "(ADCO) ve Komisyon'un", "ölçülü biçimde", "Annex VII (4)"],
+  };
+  const typed = { supportWhy: "our support requests", supportSimilar: "Beta: 6 years", supportSystem: "Windows 11", supportParts: "OpenSSL 3.5" };
+  const texts = supportTexts({ ...details, ...promise, ...typed });
+  const find = (lang, kind) => texts.find((x) => x.lang === lang && x.kind === kind).text;
+  assert.equal(texts.length, 4);
+  for (const lang of ["en", "tr"]) {
+    const record = find(lang, "record");
+    for (const point of [...points[lang], "Acme\n", "Acme Desktop 3.0", support(promise).until[lang], ...Object.values(typed)]) assert.ok(record.includes(point), point);
+    assert.deepEqual([...record.matchAll(/^(\d)\. /gm)].map((m) => m[1]).join(""), "1234567");
+    assert.doesNotMatch(record, /less than five|beş yıldan kısa|undefined|null/);
+    // a short period asks for its reason
+    assert.match(supportTexts({ ...promise, supportYears: "3" }).find((x) => x.lang === lang).text, /Why less than five years: \[.*only 3 years\..*at least five|Neden beş yıldan kısa: \[.*yalnızca 3 yıl .*en az beş yıl/);
+    // typed text stays on its line
+    assert.equal(supportTexts({ ...promise, supportWhy: "a\n8. b", supportProduct: "A\nB" }).find((x) => x.lang === lang).text.split("\n").length, record.split("\n").length);
+  }
+  assert.equal(find("en", "notice"), "Acme Desktop 3.0: security updates until 31 December 2032.\n");
+  assert.equal(find("tr", "notice"), "Acme Desktop 3.0: 31 Aralık 2032 tarihine kadar güvenlik güncellemesi verilir.\n");
+});
+
+test("the end of support is also in the information for users and, six months before, in the calendar", () => {
+  assert.match(userInformation({ ...details, ...promise }, "en"), /security updates until: 31 December 2032 \(Acme Desktop 3\.0\)\n/);
+  assert.match(userInformation({ ...details, ...promise }, "tr"), /son tarih: 31 Aralık 2032 \(Acme Desktop 3\.0\)\n/);
+  assert.match(userInformation({ ...details, ...promise, supportProduct: "[x](https://evil.example)" }, "en"), /\(\\\[x\\\]\(https/);
+  const days = (a) => [...calendar(a, NOW, "en").matchAll(/DTSTART;VALUE=DATE:(\d+)/g)].map((m) => m[1]);
+  assert.deepEqual(days({ ...maker, ...promise }), ["20271211", "20320701"]);
+  assert.deepEqual(days({ ...maker, ...promise, supportFrom: "2028-02-29" }), ["20271211", "20320901"]);
+  assert.deepEqual(days({ ...maker, ...promise, role: "reseller" }), ["20271211"]);
+  assert.match(calendar({ ...maker, ...promise }, NOW, "tr").replaceAll("\r\n ", ""), /Acme Desktop 3\.0: destek 31 Aralık 2032 tarihinde bitiyor/);
 });
 
 test("every source the page links to is in SOURCES.md, with the dates that the page repeats", () => {
