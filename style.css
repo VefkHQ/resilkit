@@ -83,7 +83,9 @@ button.change { background: none; border: 0; padding: .25rem 0; color: var(--acc
 .field input { width: 100%; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--edge); border-radius: .5rem; padding: .55rem .7rem; }
 .field input[aria-invalid="true"] { border-color: var(--error); }
 .error { color: var(--error); font-size: .92rem; margin: .25rem 0 0; }
-.days { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+/* minmax(0, …): a long word in a label must not push the grid wider than a narrow screen */
+.days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+.days label { overflow-wrap: anywhere; }
 .days .field { display: flex; flex-direction: column; }
 .days input { margin-top: auto; }
 .check { display: flex; gap: .5rem; align-items: center; }

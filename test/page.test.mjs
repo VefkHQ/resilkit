@@ -67,6 +67,17 @@ test("page: a reseller does not get the list of the manufacturer", { skip }, () 
   assert.equal(inPage(`maker(); pick("role", "reseller"); show(); return results.querySelectorAll(".duties li").length;`), 0);
 });
 
+test("page: a text in another language than the page names its language, and \"Copied\" is announced", { skip }, () => {
+  const out = inPage(`const read = () => { const pres = [...document.querySelectorAll("#results pre, #files pre, #supportOut pre")]; const turkish = (p) => /[ğışİĞŞ]/.test(p.textContent);
+      return { page: document.documentElement.lang, wrong: pres.filter((p) => (p.lang || document.documentElement.lang) !== (turkish(p) ? "tr" : "en")).map((p) => p.lang + ": " + p.textContent.slice(0, 40)),
+        tr: pres.filter((p) => p.lang === "tr").length, en: pres.filter((p) => p.lang === "en").length, all: pres.length, live: [...document.querySelectorAll("#files .actions button.plain")].every((b) => b.ariaLive === "polite") }; };
+    maker(); details(); type("supportFrom", "2027-12-15"); type("supportYears", "7"); show(); step(4); const en = read(); otherLang(); show(); step(4); return { en, tr: read() };`);
+  // each draft exists once in English and once in Turkish, apart from the files, the reports and the declarations, which are English only
+  assert.deepEqual([out.en.page, out.en.wrong, out.en.live], ["en", [], true]);
+  assert.deepEqual([out.tr.page, out.tr.wrong, out.tr.live], ["tr", [], true]);
+  assert.ok(out.en.tr >= 3 && out.tr.en >= 5, JSON.stringify([out.en.tr, out.tr.en]));
+});
+
 test("page: the files follow every change of the fields", { skip }, () => {
   const out = inPage(`maker(); details(); step(4); type("company", "Other"); const changed = files()[0];
     type("email", "nope"); return { changed, gone: files().length };`);
