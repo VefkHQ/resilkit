@@ -11,6 +11,7 @@ law is worse than none. Last full check: **23 December 2026**.
 | [Correction of 2 July 2025](https://eur-lex.europa.eu/eli/reg/2024/2847/corrigendum/2025-07-02/oj) | the only correction that changes a text of the page | the sentence about fines for small companies (Art. 64(10)) | together with the law |
 | [Commission guidance C/2026/6013](https://eur-lex.europa.eu/eli/C/2026/6013/oj), not binding | 17 November 2026 | products already on sale, when the 24 hours start, what needs no report, when to tell the maker of a component, when a developer for a customer is covered (example 7), how widely to tell users (points 219-221) | every 3 months |
 | [Implementing Regulation (EU) 2025/2392](https://eur-lex.europa.eu/eli/reg_impl/2025/2392/oj) | 28 November 2025 | the product types of the class question | together with the law |
+| [Regulation (EC) No 765/2008](https://eur-lex.europa.eu/eli/reg/2008/765/oj), Annex II | Official Journal of 13 August 2008 | the normal height of the CE mark | once a year |
 | [Commission page on the CE mark](https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en) | checked 25 December 2026 | the link below the text about the CE mark in the last step | once a year |
 | [Commission page on standards](https://digital-strategy.ec.europa.eu/en/policies/cra-standardisation) | checked 24 December 2026 | no harmonised standard listed yet (class I result) and the date in that sentence | every month |
 

@@ -321,8 +321,8 @@ test("page: the CE mark comes after the declaration, first with the place that f
     pick("role", "reseller"); step(4); return { ...all, reseller: read().places.length };`);
   assert.match(out.enSoftware.places[0], /^Software needs it too\..*declaration of conformity or on the website.*Art\. 30\(1\)/);
   assert.match(out.trSoftware.places[0], /^Yazılım için de gerekir\..*uygunluk beyanına ya da ürünün web sitesine.*Madde 30\(1\)/);
-  assert.match(out.enDevice.places[0], /^On a device, .*packaging and on the EU declaration.*nature of the product calls for it, .*5 mm, as long as it stays visible/);
-  assert.match(out.trDevice.places[0], /^Cihazda işaret .*ambalaja ve AB uygunluk beyanına.*yapısı gerektiriyorsa .*görünür ve okunaklı kalmak şartıyla 5 mm/);
+  assert.match(out.enDevice.places[0], /^On a device, .*packaging and on the EU declaration.*normally at least 5 mm high \(Regulation \(EC\) No 765\/2008, Annex II\)\. Where the nature of the product calls for it, it may be lower, as long as it stays visible/);
+  assert.match(out.trDevice.places[0], /^Cihazda işaret .*ambalaja ve AB uygunluk beyanına.*normalde en az 5 mm'dir \(765\/2008 sayılı Tüzük, Ek II\)\. Ürünün yapısı gerektiriyorsa, görünür ve okunaklı kalmak şartıyla daha küçük/);
   for (const [lang, word] of [["en", "Art."], ["tr", "Madde"]]) {
     const { places, text, last } = out[`${lang}Software`];
     assert.equal(places.length, 2);
