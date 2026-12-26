@@ -102,6 +102,9 @@
       riskKnown: { 5: "The address of your policy from the fields above is added.", 6: "The contact address from the fields above is added." },
       riskOpen: (n) => (n ? `Still open: ${n} ${n === 1 ? "point" : "points"}. Each is marked OPEN in the draft.` : "No point is open any more. Read every answer again."),
       riskKeep: "Keep the assessment in the technical file and update it as appropriate during the support period (Art. 13(3) and (4)). The draft is a start: writing it does not show that the product complies.",
+      techFileLang: { en: "Outline in English", tr: "Outline in Turkish" },
+      techFile: "Later: the technical file", techFileHint: "From 11 December 2027 the technical documentation must be ready before a product is placed on the market (Art. 13(12), Art. 31). The outline has the eight points of Annex VII, with what you answered here already in place. The content is yours to write.",
+      techFileKeep: "The Commission is to specify a simplified form for micro and small enterprises (Art. 33(5)). On 27 December 2026 it was not published. Once it is, use that form if you choose the simplified way.",
       userInfo: "Later: information for users", userInfoHint: "From 11 December 2027 a product must come with this information, on paper or in electronic form (Art. 13(18)). The draft has the nine points of Annex II. Most of it only you can write.",
       userInfoLang: { en: "Draft in English", tr: "Draft in Turkish" },
       userInfoKeep: "Give it in a language that your users and the authorities understand easily (Art. 13(18)). A Turkish text alone will rarely be enough in the EU: use it to prepare the content, then have it translated. Users need one contact point where they can reach you quickly, also to report security problems. It must be easy to find, and it must let them choose how to reach you, not only through automated tools (Art. 13(17)). Keep the information available for at least 10 years after the product is placed on the market, or for the support period if that is longer (Art. 13(18)).",
@@ -221,6 +224,9 @@
       riskKnown: { 5: "Yukarıdaki alanlardan politikanızın adresi eklenir.", 6: "Yukarıdaki alanlardan iletişim adresi eklenir." },
       riskOpen: (n) => (n ? `Cevaplanmamış nokta: ${n}. Her biri taslakta CEVAPSIZ diye işaretli.` : "Cevaplanmamış nokta kalmadı. Her cevabı yeniden okuyun."),
       riskKeep: "Değerlendirmeyi teknik dosyada saklayın ve destek süresi boyunca gerektiğinde güncelleyin (Madde 13(3) ve (4)). Taslak bir başlangıçtır: onu yazmak ürünün yasaya uygun olduğunu göstermez.",
+      techFileLang: { en: "İngilizce iskelet", tr: "Türkçe iskelet" },
+      techFile: "Daha sonra: teknik dosya", techFileHint: "11 Aralık 2027'den itibaren teknik dosya, ürün piyasaya arz edilmeden önce hazır olmalıdır (Madde 13(12), Madde 31). İskelette Annex VII'nin sekiz maddesi var; burada verdiğiniz cevaplar yerine yazıldı. İçeriği siz yazarsınız.",
+      techFileKeep: "Komisyon, mikro ve küçük işletmeler için basitleştirilmiş bir form belirleyecek (Madde 33(5)). 27 Aralık 2026'da henüz yayımlanmamıştı. Yayımlandığında, basitleştirilmiş yolu seçerseniz o formu kullanın.",
       userInfo: "Daha sonra: kullanıcı bilgileri", userInfoHint: "11 Aralık 2027'den itibaren ürünle birlikte bu bilgiler de verilmelidir, kâğıtta ya da elektronik olarak (Madde 13(18)). Taslakta Annex II'nin dokuz maddesi var. Çoğunu yalnızca siz yazabilirsiniz.",
       userInfoLang: { en: "İngilizce taslak", tr: "Türkçe taslak" },
       userInfoKeep: "Bilgileri kullanıcılarınızın ve yetkililerin kolayca anlayacağı bir dilde verin (Madde 13(18)). AB'de yalnızca Türkçe metin çoğu zaman yetmez: onu içeriği hazırlamak için kullanın, sonra çevirtin. Kullanıcıların size hızlıca ulaşabileceği tek bir iletişim noktası olmalı; güvenlik sorunları da oraya bildirilebilmeli. Bu nokta kolay bulunmalı, kullanıcı size nasıl ulaşacağını seçebilmeli ve yalnızca otomatik araçlara bağlı kalmamalı (Madde 13(17)). Bilgileri, ürün piyasaya arz edildikten sonra en az 10 yıl, destek süresi daha uzunsa o süre boyunca erişilebilir tutun (Madde 13(18)).",
@@ -565,7 +571,7 @@
   }
 
   // the risk assessment: only this card uses these
-  const { riskAssessment, riskOpen, requirements, REQUIREMENTS, HANDLING } = globalThis.resilkit;
+  const { riskAssessment, riskOpen, technicalFile, requirements, REQUIREMENTS, HANDLING } = globalThis.resilkit;
 
   /** A field for more than one line, with its hint tied to it for a screen reader. */
   function area(id, label, hint, rows = 2) {
@@ -746,7 +752,11 @@
         el("p", { className: "note" }, t.ceBody, " ", link("https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en", t.ceLink)),
         el("h3", { className: "section" }, t.userInfo), el("p", {}, t.userInfoHint),
         ...["en", "tr"].map((l) => el("details", { className: "more userinfo" }, el("summary", {}, t.userInfoLang[l]), ...textBlock(`user-information-${l}.md`, userInformation(a, l), l))),
-        el("p", { className: "note" }, t.userInfoKeep)] : []));
+        el("p", { className: "note" }, t.userInfoKeep),
+        // the largest job comes last: it collects the drafts above
+        el("h3", { className: "section" }, t.techFile), el("p", {}, t.techFileHint),
+        ...["en", "tr"].map((l) => el("details", { className: "more outline" }, el("summary", {}, t.techFileLang[l]), ...textBlock(`technical-file-${l}.md`, technicalFile(a, l), l))),
+        el("p", { className: "note" }, t.techFileKeep)] : []));
   }
 
   function show() {
