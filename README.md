@@ -31,6 +31,7 @@ Answer a few questions and leave with a to-do list and files you can use. In Eng
 | Where does the CE mark go, and when? | a short answer for software and for devices |
 | Until when do we promise security updates? | the end date, a record of the reasons for your technical file and a sentence for buyers |
 | What do we have to tell users about the product? | a draft with the nine points of Annex II, in English and Turkish |
+| How do we write down the risks of our product? | questions that follow Art. 13(3) and a draft risk assessment in English and Turkish, with every open point marked |
 
 The duty to report already applies, since 11 September 2026. Most other duties start on
 11 December 2027.

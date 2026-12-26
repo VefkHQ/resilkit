@@ -974,5 +974,8 @@ ${t("Based on Regulation (EU) 2024/2847, Art. 13(2)-(4) and Annex I.", "Kaynak: 
 `;
   }
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, riskAssessment, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  /** How many points of the draft are still open. `md` escapes the asterisks of typed text, so an answer cannot add to the count or hide a point. */
+  const riskOpen = (a) => riskAssessment(a, "en").split("**OPEN:**").length - 1;
+
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, riskAssessment, riskOpen, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();

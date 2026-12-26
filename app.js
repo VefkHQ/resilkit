@@ -79,6 +79,23 @@
         device: "On a device, the mark has to be visible, legible and permanent. If that is not possible or not suitable because of the kind of product, put it on the packaging and on the EU declaration of conformity (Art. 30(1)). The mark is normally at least 5 mm high (Regulation (EC) No 765/2008, Annex II). Where the nature of the product calls for it, it may be lower, as long as it stays visible and legible (Art. 30(2)).",
       },
       ceBody: "If a notified body is involved in the assessment through full quality assurance (module H), its number follows the mark (Art. 30(4)).", ceLink: "The mark and its exact shape, from the Commission",
+      risk: "Risk assessment (optional)", riskHint: "From 11 December 2027 a manufacturer must assess the cybersecurity risks of the product, write the assessment down and keep it in the technical file (Art. 13(2)-(4)). The questions follow what the law wants in it. You get a draft in which every open point is marked. The page does not judge your answers: whether a requirement is met, only you can say.",
+      riskPart: ["The product and its use", "The risks", "The 13 security requirements (Annex I Part I (2))", "Risks that no point above answers", "How flaws are handled (Annex I Part II)"],
+      riskProduct: "Product, with the version or model", riskYears: "Expected time in use, in years", riskFromSupport: "Empty: the answer from the support period above is used.",
+      riskText: {
+        riskPurpose: ["Intended purpose", "Who uses the product, and for what?"],
+        riskUse: ["Reasonably foreseeable use", "How will people probably use it in practice, also in ways that you did not intend?"],
+        riskWhere: ["Conditions of use", "Where does it run? For example at home, in an office network, on the open internet."],
+        riskAssets: ["What has to be protected", "The data and functions that matter, for example passwords, personal data, the control of a device."],
+        risks: ["What could go wrong? One risk per line", "Say how it could happen and what it would mean for users and others, also for their health and safety. The draft numbers them R1, R2 and so on."],
+        riskOther: ["Which risks are left, and what do you do about each of them?", "The product must reach an appropriate level of cybersecurity based on the risks (Annex I Part I (1))."],
+      },
+      riskReqHint: "Each applies where it fits the product, on the basis of your risk assessment. For each: does it apply? If yes, how is it met? If not, why not? A requirement that does not apply needs a clear justification (Art. 13(4)).",
+      riskApplies: "Applies", riskNot: "Does not apply", riskHow: "How is it met, and which risks does it answer?", riskWhy: "Why does it not apply?",
+      riskHandleHint: "These eight points apply to every product, for the whole support period. Say for each how you do it.",
+      riskKnown: { 5: "The address of your policy from the fields above is added.", 6: "The contact address from the fields above is added." },
+      riskOpen: (n) => (n ? `Still open: ${n} ${n === 1 ? "point" : "points"}. Each is marked OPEN in the draft.` : "No point is open any more. Read every answer again."),
+      riskKeep: "Keep the assessment in the technical file and update it as appropriate during the support period (Art. 13(3) and (4)). The draft is a start: writing it does not show that the product complies.",
       userInfo: "Later: information for users", userInfoHint: "From 11 December 2027 a product must come with this information, on paper or in electronic form (Art. 13(18)). The draft has the nine points of Annex II. Most of it only you can write.",
       userInfoLang: { en: "Draft in English", tr: "Draft in Turkish" },
       userInfoKeep: "Give it in a language that your users and the authorities understand easily (Art. 13(18)). A Turkish text alone will rarely be enough in the EU: use it to prepare the content, then have it translated. Users need one contact point where they can reach you quickly, also to report security problems. It must be easy to find, and it must let them choose how to reach you, not only through automated tools (Art. 13(17)). Keep the information available for at least 10 years after the product is placed on the market, or for the support period if that is longer (Art. 13(18)).",
@@ -174,6 +191,23 @@
         device: "Cihazda işaret ürünün üzerinde görünür, okunaklı ve kalıcı olmalıdır. Ürünün türü nedeniyle bu mümkün ya da uygun değilse ambalaja ve AB uygunluk beyanına koyun (Madde 30(1)). İşaretin yüksekliği normalde en az 5 mm'dir (765/2008 sayılı Tüzük, Ek II). Ürünün yapısı gerektiriyorsa, görünür ve okunaklı kalmak şartıyla daha küçük olabilir (Madde 30(2)).",
       },
       ceBody: "Uygunluk değerlendirmesinde tam kalite güvencesi (modül H) yoluyla onaylanmış bir kuruluş yer alıyorsa işaretin ardından onun numarası gelir (Madde 30(4)).", ceLink: "İşaret ve tam biçimi, Komisyon'un sayfası (İngilizce)",
+      risk: "Risk değerlendirmesi (isteğe bağlı)", riskHint: "11 Aralık 2027'den itibaren üretici, ürünün siber güvenlik risklerini değerlendirmek, bu değerlendirmeyi yazıya dökmek ve teknik dosyada saklamak zorundadır (Madde 13(2)-(4)). Sorular, yasanın bu belgede istediklerini izler. Cevaplanmamış her noktanın işaretlendiği bir taslak alırsınız. Sayfa cevaplarınızı değerlendirmez: bir gerekliliğin karşılanıp karşılanmadığını yalnızca siz söyleyebilirsiniz.",
+      riskPart: ["Ürün ve kullanımı", "Riskler", "13 güvenlik gerekliliği (Annex I Part I (2))", "Yukarıdaki hiçbir maddenin karşılamadığı riskler", "Açıklar nasıl ele alınıyor (Annex I Part II)"],
+      riskProduct: "Ürün, sürüm ya da modelle birlikte", riskYears: "Beklenen kullanım süresi (yıl)", riskFromSupport: "Boş bırakırsanız yukarıdaki destek süresi bölümündeki cevap kullanılır.",
+      riskText: {
+        riskPurpose: ["Kullanım amacı", "Ürünü kim, ne için kullanır?"],
+        riskUse: ["Makul olarak öngörülebilir kullanım", "İnsanlar ürünü pratikte büyük olasılıkla nasıl kullanacak? Sizin amaçlamadığınız kullanımlar da dahil."],
+        riskWhere: ["Kullanım koşulları", "Nerede çalışır? Örneğin evde, ofis ağında, açık internette."],
+        riskAssets: ["Korunması gerekenler", "Önemli veriler ve işlevler; örneğin parolalar, kişisel veriler, bir cihazın kontrolü."],
+        risks: ["Ne ters gidebilir? Her satıra bir risk", "Nasıl olabileceğini ve kullanıcılar ile başkaları için, sağlıkları ve güvenlikleri dahil, ne anlama geleceğini yazın. Taslak bunları R1, R2 diye numaralar."],
+        riskOther: ["Hangi riskler kalıyor ve her biri için ne yapıyorsunuz?", "Ürün, risklere göre uygun düzeyde siber güvenlik sağlamalıdır (Annex I Part I (1))."],
+      },
+      riskReqHint: "Her biri, risk değerlendirmenize göre ürüne uyduğu yerde geçerlidir. Her biri için: geçerli mi? Geçerliyse nasıl karşılanıyor? Değilse neden? Geçerli olmayan bir gereklilik için açık bir gerekçe gerekir (Madde 13(4)).",
+      riskApplies: "Geçerli", riskNot: "Geçerli değil", riskHow: "Nasıl karşılanıyor ve hangi riskleri karşılıyor?", riskWhy: "Neden geçerli değil?",
+      riskHandleHint: "Bu sekiz madde her ürün için ve destek süresi boyunca geçerlidir. Her biri için nasıl yaptığınızı yazın.",
+      riskKnown: { 5: "Yukarıdaki alanlardan politikanızın adresi eklenir.", 6: "Yukarıdaki alanlardan iletişim adresi eklenir." },
+      riskOpen: (n) => (n ? `Cevaplanmamış nokta: ${n}. Her biri taslakta CEVAPSIZ diye işaretli.` : "Cevaplanmamış nokta kalmadı. Her cevabı yeniden okuyun."),
+      riskKeep: "Değerlendirmeyi teknik dosyada saklayın ve destek süresi boyunca gerektiğinde güncelleyin (Madde 13(3) ve (4)). Taslak bir başlangıçtır: onu yazmak ürünün yasaya uygun olduğunu göstermez.",
       userInfo: "Daha sonra: kullanıcı bilgileri", userInfoHint: "11 Aralık 2027'den itibaren ürünle birlikte bu bilgiler de verilmelidir, kâğıtta ya da elektronik olarak (Madde 13(18)). Taslakta Annex II'nin dokuz maddesi var. Çoğunu yalnızca siz yazabilirsiniz.",
       userInfoLang: { en: "İngilizce taslak", tr: "Türkçe taslak" },
       userInfoKeep: "Bilgileri kullanıcılarınızın ve yetkililerin kolayca anlayacağı bir dilde verin (Madde 13(18)). AB'de yalnızca Türkçe metin çoğu zaman yetmez: onu içeriği hazırlamak için kullanın, sonra çevirtin. Kullanıcıların size hızlıca ulaşabileceği tek bir iletişim noktası olmalı; güvenlik sorunları da oraya bildirilebilmeli. Bu nokta kolay bulunmalı, kullanıcı size nasıl ulaşacağını seçebilmeli ve yalnızca otomatik araçlara bağlı kalmamalı (Madde 13(17)). Bilgileri, ürün piyasaya arz edildikten sonra en az 10 yıl, destek süresi daha uzunsa o süre boyunca erişilebilir tutun (Madde 13(18)).",
@@ -353,6 +387,7 @@
     const t = T[lang];
     const old = $("form").childElementCount ? answers() : null;
     const wasOpen = Boolean($("support")?.open);
+    const riskWasOpen = Boolean($("risk")?.open);
     document.documentElement.lang = lang;
     document.title = t.pageTitle;
     for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
@@ -379,7 +414,8 @@
         navRow(el("button", { type: "submit" }, t.create), button(t.back, () => go(3), { className: "plain" })),
         el("details", { className: "more", id: "support", open: wasOpen }, el("summary", {}, t.support), el("p", {}, t.supportHint),
           field(SUPPORT[0]), el("p", { className: "hint" }, t.supportStart), el("div", { className: "days" }, ...SUPPORT.slice(1, 3).map(field)), ...SUPPORT.slice(3).map(field),
-          el("p", { id: "supportEnd", ariaLive: "polite" }), el("div", { id: "supportOut" }))));
+          el("p", { id: "supportEnd", ariaLive: "polite" }), el("div", { id: "supportOut" })),
+        riskCard(riskWasOpen)));
     if (old) {
       for (const input of $("form").elements) {
         if (input.type === "radio") input.checked = old[input.name] === input.value;
@@ -416,8 +452,10 @@
     $("unanswered").textContent = open ? t.unanswered(open) : "";
     drawErrors(a);
     $("support").hidden = !s.duties;
+    $("risk").hidden = !s.duties;
     if (step === 4) {
       drawSupport(a);
+      drawRisk(a);
       drawFiles(a);
     }
   }
@@ -450,6 +488,62 @@
       if (bad) $(f.id).setAttribute("aria-describedby", message.id);
       else $(f.id).removeAttribute("aria-describedby");
     }
+  }
+
+  // the risk assessment: only this card uses these
+  const { riskAssessment, riskOpen, requirements, REQUIREMENTS, HANDLING } = globalThis.resilkit;
+
+  /** A field for more than one line, with its hint tied to it for a screen reader. */
+  function area(id, label, hint, rows = 2) {
+    const box = el("textarea", { id, name: id, rows, autocomplete: "off" });
+    if (hint) box.setAttribute("aria-describedby", `${id}-hint`);
+    return el("div", { className: "field" }, el("label", { htmlFor: id }, label), ...(hint ? [el("p", { className: "hint", id: `${id}-hint` }, hint)] : []), box);
+  }
+
+  /** The questions of the risk assessment (Art. 13(2)-(4)), closed until someone wants them: they are many. */
+  function riskCard(open) {
+    const t = T[lang];
+    const text = (id, rows) => area(id, ...t.riskText[id], rows);
+    const short = (id, more) => {
+      const node = field({ id, label: both(id), ...more });
+      node.append(el("p", { className: "hint", id: `${id}-hint` }, t.riskFromSupport));
+      node.querySelector("input").setAttribute("aria-describedby", `${id}-hint`);
+      return node;
+    };
+    return el("details", { className: "more", id: "risk", open }, el("summary", {}, t.risk), el("p", {}, t.riskHint),
+      el("h3", {}, t.riskPart[0]), short("riskProduct"), text("riskPurpose"), text("riskUse"), text("riskWhere"), text("riskAssets"), short("riskYears", { days: true }),
+      el("h3", {}, t.riskPart[1]), text("risks", 5),
+      el("h3", {}, t.riskPart[2]), el("p", { className: "hint" }, t.riskReqHint),
+      ...REQUIREMENTS.map((r) => {
+        const set = choice(`req-${r.id}`, { [lang]: `(${r.id}) ${r.name[lang]}` }, [["yes", both("riskApplies")], ["no", both("riskNot")]], r.text[lang]);
+        // two short answers fit on one line; there are 13 of these
+        set.querySelector(".options").classList.remove("stacked");
+        set.append(area(`req-${r.id}-note`, t.riskHow, r.ask[lang]));
+        return set;
+      }),
+      el("h3", {}, t.riskPart[3]), text("riskOther", 3),
+      el("h3", {}, t.riskPart[4]), el("p", { className: "hint" }, t.riskHandleHint),
+      ...HANDLING.map((h) => area(`handle-${h.id}`, `${h.id}. ${h.text[lang]}`, t.riskKnown[h.id])),
+      el("p", { id: "riskCount", role: "status" }), el("div", { id: "riskOut" }));
+  }
+
+  /** The follow-up of each requirement and the two drafts. A requirement asks "how" or "why" only once it is answered. */
+  function drawRisk(a) {
+    const t = T[lang];
+    for (const r of requirements(a)) {
+      const note = $(`req-${r.id}-note`).closest(".field");
+      const no = r.status === "not" || r.status === "why";
+      note.hidden = r.status === "open";
+      note.querySelector("label").textContent = no ? t.riskWhy : t.riskHow;
+      // the hint says what to write about meeting it, so it goes when the answer is no
+      note.querySelector(".hint").hidden = no;
+    }
+    // changed only when it differs, so a screen reader does not repeat it
+    const count = t.riskOpen(riskOpen(a));
+    if ($("riskCount").textContent !== count) $("riskCount").textContent = count;
+    const open = [...$("riskOut").querySelectorAll("details")].map((d) => d.open);
+    $("riskOut").replaceChildren(...["en", "tr"].map((l, i) => el("details", { className: "more", open: Boolean(open[i]) }, el("summary", {}, t.userInfoLang[l]),
+      ...textBlock(`risk-assessment-${l}.md`, riskAssessment(a, l)))), el("p", { className: "note" }, t.riskKeep));
   }
 
   function download(name, text) {
@@ -615,7 +709,7 @@
   $("form").addEventListener("input", update);
   // Enter in a question about the support period must not check the fields of the two files
   $("form").addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && event.target.matches("#support input")) event.preventDefault();
+    if (event.key === "Enter" && event.target.matches(":is(#support, #risk) input")) event.preventDefault();
   });
   // detail is 0 for the keyboard: arrow keys choose while they move, so the list must stay open then
   $("form").addEventListener("click", (event) => {
