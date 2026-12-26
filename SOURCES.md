@@ -75,6 +75,22 @@ offer has to be official or paid for by the EU, and it has to exist already.
   first reference is published in the Official Journal.
 - **The classes** (`AREAS` in `core.js`): the Commission can change Annex III and IV.
 
+## What a workflow watches
+
+`law-watch.mjs` runs every Monday (workflow "Law watch"). It asks the EU's publications
+office for every act that corrects, changes or is based on the law, and opens an issue for
+one that is not in `law-watch.json`. A correction that is not for the English text is only
+named in the log of the run. When the service does not answer, the run fails.
+
+It only finds an act; someone has to read it. And it does not see:
+
+- the pages of ENISA and of the Commission, and the tools
+- harmonised standards: the decision that lists them can be based on another law,
+  Regulation (EU) No 1025/2012
+- proposals that are not adopted yet, such as the Digital Omnibus
+
+So every "Look again" in the tables above stays.
+
 ## How to check
 
 1. Open each link and compare its version or date with the table.
@@ -82,6 +98,8 @@ offer has to be official or paid for by the EU, and it has to exist already.
 3. Correct them, or open an issue. Then change the version here.
 4. After a full check, change the date at the top, and "Last checked" / "Son kontrol" in
    the footer (`app.js`).
+5. For an issue that the workflow opened: when the act is read and the texts are right, add
+   it to `law-watch.json` with one line about what it is.
 
 `test/core.test.mjs` fails when the page links to a source that is not listed here,
 or when a date that the page repeats differs. It does not open the links.

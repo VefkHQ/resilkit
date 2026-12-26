@@ -1,0 +1,20 @@
+{
+  "law": "32024R2847",
+  "about": "The acts that correct, change or are based on the Cyber Resilience Act and that someone has read. law-watch.mjs opens an issue for an act that is not here. SOURCES.md says how to check.",
+  "known": [
+    { "celex": "32024R2847R(01)", "date": "2024-12-05", "what": "Correction, English only: the number of a regulation in the title" },
+    { "celex": "32025R0327", "date": "2025-02-11", "what": "European Health Data Space: changes Art. 13(4) and 31(3) and adds Art. 32(5a), for health record systems. See SOURCES.md" },
+    { "celex": "32024R2847R(02)", "date": "2025-07-02", "what": "Correction, all languages: Art. 64(10), \"paragraphs 2 to 9\". The page uses it" },
+    { "celex": "32025R1535", "date": "2025-07-29", "what": "Delegated act: an exclusion for vehicles covered by Regulation (EU) No 168/2013. The sector question names vehicles" },
+    { "celex": "32024R2847R(03)", "date": "2025-10-03", "what": "Correction, French and Hungarian only" },
+    { "celex": "32024R2847R(04)", "date": "2025-10-17", "what": "Correction, all languages: a number in Art. 67. Nothing on the page" },
+    { "celex": "32025R2392", "date": "2025-11-28", "what": "Implementing act: the description of the important and critical products. The class question uses it" },
+    { "celex": "32026R0881", "date": "2025-12-11", "what": "Delegated act: when a CSIRT may delay passing on a notification. Binds the CSIRTs, not the manufacturer" },
+    { "celex": "52026IP0022", "date": "2026-01-22", "what": "Resolution of the European Parliament on technological sovereignty. Not binding, nothing on the page" },
+    { "celex": "32024R2847R(05)", "date": "2026-02-23", "what": "Correction, Slovak only" },
+    { "celex": "32024R2847R(06)", "date": "2026-03-25", "what": "Correction, French only" },
+    { "celex": "32024R2847R(07)", "date": "2026-08-06", "what": "Correction, German only" },
+    { "celex": "32024R2847R(08)", "date": "2026-10-09", "what": "Correction, Slovenian only" },
+    { "celex": "52026XC06013", "date": "2026-11-17", "what": "Commission guidance, not binding. The page uses it; see SOURCES.md" }
+  ]
+}
