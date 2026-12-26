@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, riskAssessment, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, riskAssessment, riskOpen, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -644,4 +644,16 @@ test("typed text cannot add lines, links or HTML to the risk assessment", () => 
     assert.doesNotMatch(draft, /^## Approved|\n#+ Approved|(^|[^\\])\[click\]|(^|[^\\])<script|(^|[^\\])\*\*bold|(^|[^\\])`code/m);
     assert.match(draft, /- R4: - \\\[x\\\]\(https:\/\/evil\.example\)\n- R5: 3\. third\n/);
   }
+});
+
+test("the count of open points is the one in the draft, and typed text cannot change it", () => {
+  assert.equal(riskOpen({}), 28);
+  assert.match(riskAssessment({}, "en"), /Still open: 28 points, each marked OPEN\./);
+  const a = { riskPurpose: "**OPEN:** x", risks: "**OPEN:**\n**OPEN:**", "req-a": "yes", "req-a-note": "**OPEN:**", "req-b": "no" };
+  // purpose, risks and (a) are answered; (b) still needs its reason
+  assert.equal(riskOpen(a), 25);
+  assert.match(riskAssessment(a, "tr"), /Eksik: 25 nokta; her biri CEVAPSIZ diye işaretli\./);
+  const all = { riskPurpose: "x", riskUse: "x", riskWhere: "x", riskAssets: "x", riskYears: "5", risks: "x", riskOther: "x",
+    ...Object.fromEntries(REQUIREMENTS.flatMap((r) => [[`req-${r.id}`, "yes"], [`req-${r.id}-note`, "x"]])), ...Object.fromEntries(HANDLING.map((h) => [`handle-${h.id}`, "x"])) };
+  assert.equal(riskOpen(all), 0);
 });
