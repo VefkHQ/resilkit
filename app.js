@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -8,6 +8,10 @@
       title: "Is your company ready for the EU Cyber Resilience Act?",
       intro: "Answer a few questions. You get a to-do list, a draft disclosure policy and a security.txt file.",
       privacy: "Your answers stay in this tab. They are not sent or stored, and they are gone when you close the page. The web version is hosted by GitHub, which logs the IP address of every visitor.",
+      keep: "To go on another day, save your answers to a file on your own device and open it here again. The file is read in your browser and is not sent anywhere.",
+      keepSave: "Save my answers", keepOpen: "Open saved answers",
+      keepOpened: (day, ignored) => `The saved answers${day ? ` of ${day}` : ""} are open.${ignored ? ` ${ignored} ${ignored === 1 ? "entry" : "entries"} of the file did not fit this version of the page and ${ignored === 1 ? "was" : "were"} left out.` : ""}`,
+      keepError: { broken: "This file cannot be read. Your answers on the page are unchanged.", foreign: "This is not a file of saved answers from this page. Your answers on the page are unchanged.", newer: "This file comes from a newer version of the page. Reload the page and try again. Your answers on the page are unchanged." },
       version: "Version",
       steps: ["Product", "Current state", "Result", "Files"], step1: "Your product", step2: "What you already have", step3: "For the policy and security.txt",
       step3hint: "The two files are created as soon as these fields are complete.",
@@ -103,6 +107,10 @@
       title: "Şirketiniz AB Siber Dayanıklılık Yasası'na hazır mı?",
       intro: "Birkaç soruyu cevaplayın. Yapılacaklar listesi, bildirim politikası taslağı ve security.txt dosyası alın.",
       privacy: "Cevaplarınız bu sekmede kalır. Gönderilmez, saklanmaz; sayfayı kapatınca silinir. Web sürümünü GitHub barındırır ve her ziyaretçinin IP adresini kaydeder.",
+      keep: "Başka bir gün devam etmek için cevaplarınızı kendi cihazınızda bir dosyaya kaydedin ve o dosyayı burada yeniden açın. Dosya tarayıcınızda okunur, hiçbir yere gönderilmez.",
+      keepSave: "Cevaplarımı kaydet", keepOpen: "Kayıtlı cevapları aç",
+      keepOpened: (day, ignored) => `${day ? `${day} tarihinde kaydedilen` : "Kayıtlı"} cevaplar açıldı.${ignored ? ` Dosyadaki ${ignored} kayıt sayfanın bu sürümüne uymadığı için alınmadı.` : ""}`,
+      keepError: { broken: "Bu dosya okunamıyor. Sayfadaki cevaplarınız değişmedi.", foreign: "Bu, bu sayfadan kaydedilmiş bir cevap dosyası değil. Sayfadaki cevaplarınız değişmedi.", newer: "Bu dosya sayfanın daha yeni bir sürümünden geliyor. Sayfayı yenileyip yeniden deneyin. Sayfadaki cevaplarınız değişmedi." },
       version: "Sürüm",
       steps: ["Ürün", "Mevcut durum", "Sonuç", "Dosyalar"], step1: "Ürününüz", step2: "Şu an neler hazır?", step3: "Politika ve security.txt için bilgiler",
       step3hint: "Bu alanlar tamamlanınca iki dosya oluşturulur.",
@@ -356,6 +364,7 @@
     document.documentElement.lang = lang;
     document.title = t.pageTitle;
     for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
+    drawKeep();
     $("footer").append(" ", ...SOURCES.flatMap((s, i) => [i ? " · " : "", link(s.url, s.name[lang])]));
     const version = document.querySelector('meta[name="version"]').content;
     if (version) $("footer").append(` · ${t.version} ${version}`);
@@ -387,6 +396,56 @@
         else if (input.name) input.value = old[input.name] ?? "";
       }
     }
+  }
+
+  /** What a file of saved answers may hold: the fields of the form, and for a choice its values. */
+  function known() {
+    const fields = {};
+    for (const input of $("form").elements) {
+      if (!input.name) continue;
+      if (input.type === "radio") (fields[input.name] ??= []).push(input.value);
+      else fields[input.name] = input.type === "checkbox" ? "flag" : "text";
+    }
+    return fields;
+  }
+
+  /** Puts the answers of a file into the form. A field that the file does not have gets what the page starts with. */
+  function fill(saved) {
+    for (const input of $("form").elements) {
+      if (input.type === "radio") input.checked = saved[input.name] === input.value;
+      else if (input.type === "checkbox") input.checked = saved[input.name] === true;
+      else if (input.name) input.value = saved[input.name] ?? [...FIELDS, ...SUPPORT].find((f) => f.id === input.name)?.value ?? "";
+    }
+  }
+
+  /** Reads a file of saved answers in the browser. A file that cannot be used changes nothing but the note. */
+  function openFile(file) {
+    const say = (text) => { $("keepNote").textContent = text(T[lang]); };
+    if (file.size > 1_000_000) return say((t) => t.keepError.foreign);
+    return file.text().then((text) => {
+      const found = openAnswers(text, known());
+      if (found.error) return say((t) => t.keepError[found.error]);
+      fill(found.answers);
+      touched.clear();
+      collapsed = Boolean(found.answers.area);
+      if (step === 2 && !scope(answers()).duties) step = 3;
+      show();
+      return say((t) => t.keepOpened(found.saved, found.ignored));
+    }, () => say((t) => t.keepError.broken));
+  }
+
+  /** Saving and opening the answers, below the line about privacy. The file never leaves the device. */
+  function drawKeep() {
+    const t = T[lang];
+    const pick = el("input", { type: "file", accept: ".json,application/json", hidden: true, id: "keepFile" });
+    pick.addEventListener("change", () => {
+      if (pick.files[0]) openFile(pick.files[0]);
+      pick.value = "";
+    });
+    $("keep").replaceChildren(el("p", {}, t.keep),
+      el("div", { className: "actions" }, button(t.keepSave, () => download("resilkit-answers.json", saveAnswers(answers(), Object.keys(known()), new Date())), { className: "plain" }),
+        button(t.keepOpen, () => pick.click(), { className: "plain" }), pick),
+      el("p", { id: "keepNote", role: "status" }));
   }
 
   /** The decision first. A clear "yes" keeps its reason closed; the other answers need theirs to be read. */

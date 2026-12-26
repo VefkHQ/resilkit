@@ -841,5 +841,41 @@ ${points.map(([title, text], i) => `## ${i + 1}. ${title}\n\n${text}`).join("\n\
 `;
   }
 
-  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
+  /** The version of the file with saved answers. Raise it when an answer changes its meaning, and say in `openAnswers` what happens to older files. */
+  const SAVED = 1;
+
+  /** The answers as the text of a file for the user's own disk. Only the fields of the form go in. */
+  function saveAnswers(a, fields, now) {
+    const kept = fields.filter((name) => typeof a[name] === "string" || typeof a[name] === "boolean").map((name) => [name, a[name]]);
+    return `${JSON.stringify({ resilkit: SAVED, saved: localDate(now), answers: Object.fromEntries(kept) }, null, 2)}\n`;
+  }
+
+  /**
+   * The answers of a saved file, or why it cannot be used: "broken", "foreign" (not a file of this page) or "newer".
+   * `known` gives for each field "text", "flag" or the list of its values. Nothing else is taken from the file,
+   * and what is left out is counted in `ignored`.
+   */
+  function openAnswers(text, known) {
+    let file;
+    try {
+      file = JSON.parse(text);
+    } catch {
+      return { error: "broken" };
+    }
+    const object = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+    if (!object(file) || !Number.isInteger(file.resilkit) || file.resilkit < 1 || !object(file.answers)) return { error: "foreign" };
+    if (file.resilkit > SAVED) return { error: "newer" };
+    const answers = {};
+    let ignored = 0;
+    for (const [name, value] of Object.entries(file.answers)) {
+      const allowed = Object.hasOwn(known, name) ? known[name] : null;
+      const fits = allowed === "text" ? typeof value === "string" && value.length <= 5000
+        : allowed === "flag" ? typeof value === "boolean" : Array.isArray(allowed) && allowed.includes(value);
+      if (fits) answers[name] = value;
+      else ignored++;
+    }
+    return { answers, ignored, saved: /^\d{4}-\d{2}-\d{2}$/.test(file.saved) ? file.saved : "" };
+  }
+
+  globalThis.resilkit = { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY };
 })();
