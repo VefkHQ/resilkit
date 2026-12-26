@@ -330,6 +330,11 @@ test("the end of support is also in the information for users and, six months be
   assert.deepEqual(days({ ...maker, ...promise }), ["20271211", "20320701"]);
   assert.deepEqual(days({ ...maker, ...promise, supportFrom: "2028-02-29" }), ["20271211", "20320901"]);
   assert.deepEqual(days({ ...maker, ...promise, role: "reseller" }), ["20271211"]);
+  // Art. 69(2): a day before 11 December 2027 is marked, and a reminder whose day has passed is left out
+  assert.deepEqual([support(promise).old, support({ ...promise, supportFrom: "2027-12-11" }).old, support({ ...promise, supportFrom: "2027-12-10" }).old], [false, false, true]);
+  assert.deepEqual(days({ ...maker, ...promise, supportFrom: "2020-01-15" }), ["20271211"]);
+  assert.deepEqual(days({ ...maker, ...promise, supportFrom: "2022-05-20" }), ["20271211"]);
+  assert.deepEqual(days({ ...maker, ...promise, supportFrom: "2022-06-01" }), ["20271211", "20270101"]);
   assert.match(calendar({ ...maker, ...promise }, NOW, "tr").replaceAll("\r\n ", ""), /Acme Desktop 3\.0: destek 31 Aralık 2032 tarihinde bitiyor/);
 });
 

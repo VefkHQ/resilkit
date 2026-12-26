@@ -21,8 +21,11 @@ const chrome = [
 ].find((path) => path && existsSync(path));
 const skip = !chrome && !process.env.CI && "Chrome was not found";
 
-/** Runs `steps` in the page, with the helpers below, and returns what it returns. `change` can edit the page before. */
-function inPage(steps, change = (page) => page, { browser = "en-US", hash = "" } = {}) {
+/**
+ * Runs `steps` in the page, with the helpers below, and returns what it returns. `change` can edit the page before.
+ * With `paper` the page is printed on that paper after the steps, and the number of pages is returned.
+ */
+function inPage(steps, change = (page) => page, { browser = "en-US", hash = "", paper = "" } = {}) {
   const helpers = `
     const $ = (id) => document.getElementById(id);
     const results = $("results");
@@ -42,9 +45,14 @@ function inPage(steps, change = (page) => page, { browser = "en-US", hash = "" }
   try {
     const page = change(readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8"));
     const file = join(folder, "page.html");
-    writeFileSync(file, page.replace("</body>", () => `${script}</body>`));
+    writeFileSync(file, page.replace("</body>", () => `${paper && `<style>@page { size: ${paper}; }</style>`}${script}</body>`));
+    const start = ["--headless", "--disable-gpu", "--no-first-run", `--accept-lang=${browser}`, `--user-data-dir=${join(folder, "profile")}`];
+    if (paper) {
+      execFileSync(chrome, [...start, "--no-pdf-header-footer", `--print-to-pdf=${join(folder, "page.pdf")}`, pathToFileURL(file).href + hash], { timeout: 30_000, stdio: "ignore" });
+      return readFileSync(join(folder, "page.pdf"), "latin1").match(/\/Type\s*\/Page\b/g).length;
+    }
     // the page starts in the language of the browser, so the tests fix it
-    const dom = execFileSync(chrome, ["--headless", "--disable-gpu", "--no-first-run", `--accept-lang=${browser}`, `--user-data-dir=${join(folder, "profile")}`, "--dump-dom", pathToFileURL(file).href + hash],
+    const dom = execFileSync(chrome, [...start, "--dump-dom", pathToFileURL(file).href + hash],
       { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "ignore"] });
     const out = JSON.parse(decodeURIComponent(dom.match(/data-out="([^"]*)"/)[1]));
     assert.equal(out.error, undefined);
@@ -374,6 +382,24 @@ test("page: the information for users is closed below the CE mark, in both langu
   assert.match(out.en.text, /From 11 December 2027 a product must come with[^]*language that your users and the authorities understand easily \(Art\. 13\(18\)\)[^]*one contact point [^]*\(Art\. 13\(17\)\)[^]*at least 10 years/);
   assert.match(out.tr.text, /11 Aralık 2027'den itibaren ürünle birlikte[^]*yetkililerin kolayca anlayacağı bir dilde verin \(Madde 13\(18\)\)[^]*tek bir iletişim noktası [^]*\(Madde 13\(17\)\)[^]*en az 10 yıl/);
   assert.equal(out.reseller, 0);
+});
+
+test("page: the plan fits on one page of A4 and Letter paper, also with long names, in both languages", { skip }, () => {
+  const long = `maker(); step(4); type("company", "Acme Industrial Automation and Embedded Systems Trading Limited Company");
+    type("products", "Acme Gateway 3000 Pro (all firmware versions), Acme Sensor Hub Mini, Acme Cloud Connector for Windows and Linux, Acme Mobile Companion for Android and iOS, Acme Field Service Toolkit, Acme Remote Diagnostics Agent");
+    type("email", "product-security-response-team@acme-industrial-automation.example.com");
+    type("formUrl", "https://www.acme-industrial-automation.example.com/en/company/product-security/report-a-vulnerability-or-incident/form");
+    show(); document.body.classList.add("only-plan");`;
+  for (const browser of ["en-US", "tr-TR"]) for (const paper of ["A4", "letter"]) assert.equal(inPage(long, undefined, { browser, paper }), 1, `${browser} ${paper}`);
+});
+
+test("page: a day before 11 December 2027 gets the note about earlier products, in both languages", { skip }, () => {
+  const out = inPage(`const text = () => $("supportOut").textContent; maker(); step(4); type("supportFrom", "2020-01-15"); type("supportYears", "5"); const en = text();
+    otherLang(); const tr = text(); otherLang(); type("supportFrom", "2027-12-11"); return { en, tr, later: text(), end: $("supportEnd").textContent };`);
+  assert.match(out.en, /This day is before 11 December 2027: .*does not need this period, unless it is substantially modified from that day on \(Art\. 69\(2\)\)/);
+  assert.match(out.tr, /Bu gün 11 Aralık 2027'den önce: .*bu süre gerekmez; ürün o günden itibaren önemli ölçüde değiştirilirse gerekir \(Madde 69\(2\)\)/);
+  assert.doesNotMatch(out.later, /before 11 December 2027/);
+  assert.equal(out.end, "End of support: 31 December 2032");
 });
 
 test("page: the support period works without the other fields, in both languages, and only for a manufacturer", { skip }, () => {
