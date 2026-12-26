@@ -28,6 +28,7 @@ installed, but CI always runs them. Set `CHROME` when it is in an unusual place.
 | `SOURCES.md` | the outside texts behind the page, and when to check them |
 | `test/core.test.mjs` | tests of the rules and the files |
 | `test/page.test.mjs` | tests of the page in a real browser |
+| `law-watch.mjs`, `law-watch.json` | a weekly workflow that opens an issue when the law is corrected or changed |
 
 ## Rules
 
