@@ -23,6 +23,30 @@ test("the manufacturer list is not shown to a reseller, a non-commercial project
   for (const change of [{}, { sector: "yes" }, { eu: "unsure" }]) assert.equal(scope({ ...maker, ...change }).duties, true);
 });
 
+test("an open-source software steward gets the short list of Art. 24, a hobby project does not, and nobody gets the list of the manufacturer", () => {
+  const oss = (steward, more = {}) => scope({ ...maker, kind: "oss", steward, ...more });
+  for (const steward of ["yes", "unsure"]) {
+    assert.deepEqual(oss(steward).stewards.map((item) => item.ref), ["Art. 24(1)", "Art. 24(1)", "Art. 24(2)", "Art. 24(3), 14(1)", "Art. 24(3), 14(3)", "Art. 24(3), 14(8)", "Art. 52(3)"]);
+    assert.match(oss(steward).reason.en, /not a private person.*Art\. 3\(14\).*11 December 2027 and is not fined \(Art\. 64\(10\)\)/);
+    assert.match(oss(steward).reason.tr, /gerçek kişi olamaz.*Madde 3\(14\).*11 Aralık 2027.*para cezası kesilmez \(Madde 64\(10\)\)/);
+  }
+  for (const steward of ["no", undefined, "other"]) assert.deepEqual(oss(steward).stewards, [], String(steward));
+  assert.match(oss("no").reason.en, /A private person, or someone who only contributes code to a project of others, is not a steward\.$/);
+  assert.match(oss(undefined).reason.en, /answer the question about long-term support in the first step\.$/);
+  assert.match(oss(undefined).reason.tr, /ilk adımdaki uzun süreli destek sorusunu cevaplayın\.$/);
+  for (const steward of ["yes", "no", "unsure", undefined]) assert.deepEqual([oss(steward).duties, oss(steward).result], [false, "unclear"]);
+  // the limits of Art. 24(3) stand at the start of the lines about reports
+  const [vulnerability, incident, users] = oss("yes").stewards.slice(3, 6).map((item) => item.text);
+  assert.match(vulnerability.en, /^As far as you are involved in the development:/);
+  assert.match(vulnerability.tr, /^Geliştirmede yer aldığınız ölçüde:/);
+  assert.match(incident.en, /^As far as a severe incident .* affects systems that you provide for its development/);
+  assert.match(incident.tr, /geliştirme için sağladığınız sistemleri .* etkilediği ölçüde:/);
+  assert.match(users.en, /^In the case of such an incident/);
+  assert.match(users.tr, /^Böyle bir olayda/);
+  // the answer changes nothing for anyone else
+  for (const change of [{ kind: "software" }, { role: "reseller" }, { role: "customer" }, { eu: "no" }]) assert.equal(oss("yes", change).stewards, undefined, JSON.stringify(change));
+});
+
 test("scope: the reason fits the answers", () => {
   assert.match(scope({ ...maker, eu: "unsure" }).reason.en, /find out whether your product is offered in the EU/);
   assert.match(scope({ ...maker, sector: undefined }).reason.en, /Answer all questions/);

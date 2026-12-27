@@ -104,6 +104,8 @@ button.plain { background: transparent; color: var(--accent); }
 .offer button { background: transparent; color: var(--accent); }
 
 details { display: flow-root; }
+.stewards { padding-left: 1.2rem; }
+.stewards li { margin-bottom: .6rem; }
 .duties ul { padding-left: 1.2rem; margin-top: 0; }
 .duties ul li { border: 0; }
 .duties { list-style: none; padding: 0; margin: 0; }

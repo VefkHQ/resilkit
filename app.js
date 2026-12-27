@@ -24,6 +24,8 @@
       areaQ: "Is the core function of your product in one of these areas?", areaHelp: "Count the core function only. An accounting app with a built-in VPN feature is not a VPN product.",
       productQ: "Which one?", productHelp: "Choose the one closest to the core function of your product.", noArea: "None of these areas", noProduct: "None of these", change: "Change",
       assessTitle: "Who can assess the product?", chosen: "Your choice:",
+      stewards: "Your duties as a steward", stewardsWhen: "They apply from 11 December 2027, the reports too (Art. 71(2)), and only when you are a steward of this software. The law text decides.", stewardsSource: "The Commission about the date",
+      stewardsNote: "With only non-technical support, such as money, you do not have to report (Commission guidance, point 80, not binding). For the reports ENISA names the same deadlines as for a manufacturer: 24 hours, 72 hours and a final report. If you also sell a paid edition, you are its manufacturer and can be the steward of the free one (point 53): answer again as software for the paid edition. A not-for-profit organisation that uses all earnings after costs for its not-for-profit goals stays a steward, also when the software earns money (point 77).",
       yes: "Yes", no: "No", unsure: "Not sure", show: "Show the result", scopeTitle: "Does the law apply to you?",
       in: "Probably yes", out: "Probably no", unclear: "It depends",
       now: "Required now (since 11 September 2026)", 2027: "Required from 11 December 2027", good: "Recommended",
@@ -124,6 +126,8 @@
       areaQ: "Ürününüzün asıl işlevi şu alanlardan birinde mi?", areaHelp: "Yalnızca asıl işlevi sayın. İçinde VPN özelliği olan bir muhasebe uygulaması VPN ürünü değildir.",
       productQ: "Hangisi?", productHelp: "Ürününüzün asıl işlevine en yakın olanı seçin.", noArea: "Hiçbiri", noProduct: "Bunların hiçbiri", change: "Değiştir",
       assessTitle: "Kim değerlendirebilir?", chosen: "Seçiminiz:",
+      stewards: "Açık kaynak yazılım sorumlusu olarak yükümlülükleriniz", stewardsWhen: "Bildirimler dahil 11 Aralık 2027'den itibaren (Madde 71(2)) ve yalnızca bu yazılımın sorumlusuysanız geçerlidir. Belirleyici olan yasa metnidir.", stewardsSource: "Komisyonun tarihle ilgili sayfası",
+      stewardsNote: "Yalnızca para gibi teknik olmayan destek veriyorsanız bildirim yapmanız gerekmez (Komisyon rehberi, 80. nokta, bağlayıcı değil). ENISA, bildirimler için üreticilerle aynı süreleri veriyor: 24 saat, 72 saat ve son rapor. Ücretli bir sürüm de satıyorsanız onun üreticisi, ücretsiz sürümün ise sorumlusu olabilirsiniz (53. nokta): ücretli sürüm için soruları yazılım olarak yeniden cevaplayın. Masraflardan sonra kalan bütün gelirini kâr amacı gütmeyen hedefleri için kullanan bir kuruluş, yazılımdan para kazansa da sorumlu olarak kalır (77. nokta).",
       yes: "Evet", no: "Hayır", unsure: "Emin değilim", show: "Sonucu göster", scopeTitle: "Yasa sizi kapsıyor mu?",
       in: "Büyük olasılıkla evet", out: "Büyük olasılıkla hayır", unclear: "Duruma bağlı",
       now: "Şimdi zorunlu (11 Eylül 2026'dan beri)", 2027: "11 Aralık 2027'den itibaren zorunlu", good: "Önerilir",
@@ -206,6 +210,7 @@
   };
 
   const YNU = ["yes", "no", "unsure"];
+  const REPORTING = "https://digital-strategy.ec.europa.eu/en/policies/cra-reporting";
   const STEP1 = [
     { id: "eu", q: { en: "Do you offer the product in the EU, paid or free?", tr: "Ürünü AB'de ücretli ya da ücretsiz sunuyor musunuz?" }, options: YNU },
     { id: "kind", q: { en: "What is it?", tr: "Ürün ne?" }, options: [
@@ -218,6 +223,11 @@
       ["customer", { en: "Our customer's; we develop it for them", tr: "Müşterimizin; onun için geliştiriyoruz" }]] },
     { id: "sector", q: { en: "Is it a medical, vehicle, aviation, marine or defence product?", tr: "Tıbbi cihaz, araç, havacılık, denizcilik ya da savunma ürünü mü?" }, options: ["yes", "no"] },
   ];
+  // asked only after "Open source, not commercial": an organisation behind such a project can have duties of its own (Art. 24)
+  const STEWARD = { id: "steward", q: { en: "Does your organisation support the project for the long term, for commercial use?", tr: "Kuruluşunuz projeyi ticari kullanım için uzun süreli destekliyor mu?" }, options: [
+    ["yes", { en: "Yes", tr: "Evet" }, { en: "For example a foundation or company that steers the project, or gives it developers, hosting or money, while businesses build on it.", tr: "Örneğin projeyi yöneten ya da ona geliştirici, barındırma veya para sağlayan bir vakıf ya da şirket; işletmeler de projeyi kendi ürünlerinde kullanıyor." }],
+    ["no", { en: "No", tr: "Hayır" }, { en: "Also when you publish it as a private person.", tr: "Projeyi kişisel olarak yayımlıyorsanız da bunu seçin." }],
+    ["unsure", { en: "Not sure", tr: "Emin değilim" }]] };
   const FIELDS = [
     { id: "company", label: { en: "Company name", tr: "Şirket adı" } },
     { id: "products", label: { en: "Products and versions the policy covers", tr: "Politikanın kapsadığı ürünler ve sürümler" }, hint: "Acme Desktop 3.x, Acme Mobile" },
@@ -377,7 +387,7 @@
     t.steps.forEach((name, i) => $("steps").querySelectorAll("button")[i].replaceChildren(
       el("span", { className: "label" }, name), ...(i === 3 ? [el("span", { className: "optional" }, t.optional)] : [])));
     $("form").replaceChildren(
-      panel(1, heading(t.step1), ...STEP1.map((q) => choice(q.id, q.q, q.options)),
+      panel(1, heading(t.step1), ...STEP1.flatMap((q) => [choice(q.id, q.q, q.options), ...(q.id === "kind" ? [Object.assign(choice(STEWARD.id, STEWARD.q, STEWARD.options), { id: "stewardQ" })] : [])]),
         el("div", { id: "interim", ariaLive: "polite" }), classQuestion(), navRow(el("button", { type: "submit", id: "next" }))),
       panel(2, heading(t.step2), ...DUTIES.map((d) => choice(d.id, d.question, YNU)),
         el("p", { className: "hint", id: "unanswered" }),
@@ -471,6 +481,8 @@
       $("interim").replaceChildren(...(early ? [verdict(s)] : []));
     }
     drawClass(a, s);
+    // hidden also when another answer decides first, such as "we resell it"
+    $("stewardQ").hidden = !s.stewards;
     $("next").textContent = s.duties ? t.next : t.toResult;
     $("step2").disabled = !s.duties;
     const open = DUTIES.filter((d) => !a[d.id]).length;
@@ -608,6 +620,12 @@
         el("h3", { className: "section" }, t.advisories), el("p", {}, t.advisoriesHint),
         ...advisories(a).map((n) => el("details", { className: "more advisory" }, el("summary", {}, t.advisoryLang[n.lang]), ...textBlock(n.name, n.text, n.lang))),
         el("p", { className: "note" }, t.advisoriesWait, " ", link("https://github.com/secvisogram/secvisogram", "Secvisogram")));
+    }
+    // an organisation behind an open source project: its own short list, never the list of the manufacturer
+    if (s.stewards?.length) {
+      out.push(el("h3", { className: "section" }, t.stewards), el("p", { className: "note" }, t.stewardsWhen, " ", link(REPORTING, t.stewardsSource)),
+        el("ul", { className: "stewards" }, ...s.stewards.map((item) => el("li", {}, item.text[lang], " ", refLink(item.ref)))),
+        el("p", { className: "note" }, t.stewardsNote));
     }
     if (!s.duties) out.push(filesOffer());
     out.push(navRow(...(s.duties ? [button(t.print, () => window.print(), { className: "plain" })] : []),

@@ -13,6 +13,27 @@
   ];
 
   /**
+   * The duties of an open-source software steward, in plain words and in the order of Art. 24. They apply from 11 December 2027, the reports too:
+   * the Commission and ENISA say so, with Art. 71(2). Art. 24(3) makes each report a duty only to a certain extent, so each line starts with that limit.
+   */
+  const STEWARD = [
+    { ref: "Art. 24(1)", text: L("Put a cybersecurity policy in place and document it so that it can be checked. It helps the developers to build a secure product and to handle vulnerabilities effectively. It takes into account what kind of organisation you are.",
+      "Bir siber güvenlik politikası oluşturun ve doğrulanabilecek şekilde belgeleyin. Politika, geliştiricilerin güvenli bir ürün geliştirmesine ve açıkları etkili biçimde ele almasına yardımcı olur. Kuruluşunuzun yapısını ve özelliklerini dikkate alır.") },
+    { ref: "Art. 24(1)", text: L("Cover in that policy how vulnerabilities are documented, addressed and fixed. Promote sharing what is known about them within the open source community, and encourage the developers to report vulnerabilities voluntarily (Art. 15).",
+      "Bu politikada açıkların nasıl belgeleneceğini, ele alınacağını ve giderileceğini yazın. Bulunan açıklarla ilgili bilgilerin açık kaynak topluluğunda paylaşılmasını ve geliştiricilerin açıkları gönüllü olarak bildirmesini (Madde 15) teşvik edin.") },
+    { ref: "Art. 24(2)", text: L("Work with the market surveillance authorities when they ask, to reduce the risks of the software. When one asks with reasons, give it the documented policy in a language it easily understands, on paper or electronically.",
+      "Piyasa gözetimi makamları istediğinde, yazılımın risklerini azaltmak için onlarla iş birliği yapın. Bir makam gerekçeli olarak istediğinde belgelenmiş politikayı onun kolayca anlayacağı bir dilde, kâğıt üzerinde ya da elektronik olarak verin.") },
+    { ref: "Art. 24(3), 14(1)", text: L("As far as you are involved in the development: report an actively exploited vulnerability that you learn of on the EU's single reporting platform, to the CSIRT and ENISA.",
+      "Geliştirmede yer aldığınız ölçüde: öğrendiğiniz, aktif olarak kötüye kullanılan bir açığı AB'nin tek bildirim platformu üzerinden CSIRT'e ve ENISA'ya bildirin.") },
+    { ref: "Art. 24(3), 14(3)", text: L("As far as a severe incident with an impact on the security of the software affects systems that you provide for its development, such as code hosting or build servers: report it in the same way.",
+      "Yazılımın güvenliğini etkileyen ciddi bir olay, geliştirme için sağladığınız sistemleri (örneğin kod barındırma ya da derleme sunucuları) etkilediği ölçüde: olayı aynı yoldan bildirin.") },
+    { ref: "Art. 24(3), 14(8)", text: L("In the case of such an incident, also tell the affected users, and all users where appropriate, and say what they can do where necessary. The Commission guidance (point 82, not binding) expects this for an actively exploited vulnerability too, when you give engineering resources.",
+      "Böyle bir olayda etkilenen kullanıcılara, uygun olduğunda bütün kullanıcılara da haber verin ve gerekiyorsa ne yapabileceklerini yazın. Komisyon rehberi (82. nokta, bağlayıcı değil), projeye mühendislik desteği veriyorsanız bunu aktif olarak kötüye kullanılan açıklar için de bekler.") },
+    { ref: "Art. 52(3)", text: L("When a market surveillance authority finds that you do not meet these duties, correct it.",
+      "Bir piyasa gözetimi makamı bu yükümlülükleri yerine getirmediğinizi tespit ederse eksikleri giderin.") },
+  ];
+
+  /**
    * Whether the Cyber Resilience Act (CRA) seems to apply, and why. A hint, not legal advice.
    * `duties` is false when the list of manufacturer duties would mislead.
    */
@@ -38,9 +59,21 @@
         "Başkası geliştirmiş olsa bile, bir ürünü kendi adıyla piyasaya sunan üreticidir. Burada bu genelde müşterinizdir; bu yüzden liste gösterilmiyor. Ürünü kendiniz de sunuyorsanız ya da kendi kodunuzu müşteriye lisanslıyorsanız siz de kapsamdasınız (Komisyon rehberi, 7. örnek, bağlayıcı değil): bu durumda soruyu \"Bizim\" diye cevaplayın. Müşteriniz büyük olasılıkla sizden bileşen listesi, açıkları size bildirebileceği bir yol ve destek süresi boyunca düzeltme isteyecektir. Bunları sözleşmede netleştirin."), ref: "Art. 3(13), 13(5)" };
     }
     if (a.kind === "oss") {
-      return { result: "unclear", duties: false, reason: L(
-        "Free and open source software that is not part of a commercial activity is generally not covered, so the to-do list is not shown. If you charge for it, sell a paid edition or make money through it, answer again as software. Donations or optional paid support alone usually do not count. A company or foundation that keeps up such a project for commercial use (a steward) has a few lighter duties from 11 December 2027 and is not fined.",
-        "Ticari faaliyetin parçası olmayan özgür ve açık kaynak yazılım genelde kapsam dışıdır; bu yüzden liste gösterilmiyor. Yazılımı ücretli veriyor, ücretli sürüm satıyor ya da onun üzerinden para kazanıyorsanız soruyu yazılım olarak yeniden cevaplayın. Yalnızca bağış ya da isteğe bağlı ücretli destek genelde sayılmaz. Böyle bir projeyi ticari kullanım için sürekli destekleyen şirket ya da vakfın 11 Aralık 2027'den itibaren birkaç hafif yükümlülüğü vardır ve ona para cezası kesilmez."), ref: "Art. 3(14), 3(22), 3(48), 24, 64(10)" };
+      const free = L(
+        "Free and open source software that is not part of a commercial activity is generally not covered, so the to-do list is not shown. If you charge for it, sell a paid edition or make money through it, answer again as software. Donations or optional paid support alone usually do not count.",
+        "Ticari faaliyetin parçası olmayan özgür ve açık kaynak yazılım genelde kapsam dışıdır; bu yüzden liste gösterilmiyor. Yazılımı ücretli veriyor, ücretli sürüm satıyor ya da onun üzerinden para kazanıyorsanız soruyu yazılım olarak yeniden cevaplayın. Yalnızca bağış ya da isteğe bağlı ücretli destek genelde sayılmaz.");
+      const who = L("A steward is an organisation, not a private person, that systematically supports the development of open source software meant for commercial use over the long term and keeps it viable, without being its manufacturer (Art. 3(14)).",
+        "Açık kaynak yazılım sorumlusu (steward), ticari kullanıma yönelik açık kaynak yazılımın geliştirilmesini uzun süreli ve düzenli olarak destekleyen, yazılımın yaşamasını sağlayan ve onun üreticisi olmayan bir kuruluştur; gerçek kişi olamaz (Madde 3(14)).");
+      const lighter = L("It has a few lighter duties from 11 December 2027 and is not fined (Art. 64(10)). They are in the result.",
+        "11 Aralık 2027'den itibaren birkaç hafif yükümlülüğü vardır ve ona para cezası kesilmez (Madde 64(10)). Bunlar sonuçta yer alır.");
+      const more = {
+        yes: L(`You may be a steward. ${who.en} ${lighter.en}`, `Açık kaynak yazılım sorumlusu olabilirsiniz. ${who.tr} ${lighter.tr}`),
+        no: L("A private person, or someone who only contributes code to a project of others, is not a steward.", "Gerçek kişiler ve başkalarının projesine yalnızca kod katkısı yapanlar açık kaynak yazılım sorumlusu sayılmaz."),
+        unsure: L(`${who.en} ${lighter.en}`, `${who.tr} ${lighter.tr}`),
+      }[a.steward] ?? L("An organisation that keeps up such a project for commercial use can have a few lighter duties. To see them, answer the question about long-term support in the first step.",
+        "Böyle bir projeyi ticari kullanım için sürekli destekleyen bir kuruluşun birkaç hafif yükümlülüğü olabilir. Bunları görmek için ilk adımdaki uzun süreli destek sorusunu cevaplayın.");
+      return { result: "unclear", duties: false, stewards: a.steward === "yes" || a.steward === "unsure" ? STEWARD : [],
+        reason: L(`${free.en} ${more.en}`, `${free.tr} ${more.tr}`), ref: "Art. 3(14), 3(22), 3(48), 24, 64(10)" };
     }
     if (a.sector === "yes") {
       return { result: "unclear", duties: true, reason: L(
