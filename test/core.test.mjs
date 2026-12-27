@@ -30,6 +30,8 @@ test("an open-source software steward gets the short list of Art. 24, a hobby pr
     assert.match(oss(steward).reason.en, /not a private person.*Art\. 3\(14\).*11 December 2027 and is not fined \(Art\. 64\(10\)\)/);
     assert.match(oss(steward).reason.tr, /gerçek kişi olamaz.*Madde 3\(14\).*11 Aralık 2027.*para cezası kesilmez \(Madde 64\(10\)\)/);
   }
+  assert.match(oss("no").reason.en, /unless you are a not-for-profit organisation/);
+  assert.match(oss("no").reason.tr, /kâr amacı gütmeyen/);
   for (const steward of ["no", undefined, "other"]) assert.deepEqual(oss(steward).stewards, [], String(steward));
   assert.match(oss("no").reason.en, /A private person, or someone who only contributes code to a project of others, is not a steward\.$/);
   assert.match(oss(undefined).reason.en, /answer the question about long-term support in the first step\.$/);

@@ -27,8 +27,8 @@
       "Geliştirmede yer aldığınız ölçüde: öğrendiğiniz, aktif olarak kötüye kullanılan bir açığı AB'nin tek bildirim platformu üzerinden CSIRT'e ve ENISA'ya bildirin.") },
     { ref: "Art. 24(3), 14(3)", text: L("As far as a severe incident with an impact on the security of the software affects systems that you provide for its development, such as code hosting or build servers: report it in the same way.",
       "Yazılımın güvenliğini etkileyen ciddi bir olay, geliştirme için sağladığınız sistemleri (örneğin kod barındırma ya da derleme sunucuları) etkilediği ölçüde: olayı aynı yoldan bildirin.") },
-    { ref: "Art. 24(3), 14(8)", text: L("In the case of such an incident, also tell the affected users, and all users where appropriate, and say what they can do where necessary. The Commission guidance (point 82, not binding) expects this for an actively exploited vulnerability too, when you give engineering resources.",
-      "Böyle bir olayda etkilenen kullanıcılara, uygun olduğunda bütün kullanıcılara da haber verin ve gerekiyorsa ne yapabileceklerini yazın. Komisyon rehberi (82. nokta, bağlayıcı değil), projeye mühendislik desteği veriyorsanız bunu aktif olarak kötüye kullanılan açıklar için de bekler.") },
+    { ref: "Art. 24(3), 14(8)", text: L("In the case of such an incident, also tell the affected users, and all users where appropriate, and say what they can do where necessary. The Commission guidance (point 82, not binding) expects this for an actively exploited vulnerability too, when you give engineering resources: tell all users where appropriate, and the affected users directly as far as you have a direct relationship with them.",
+      "Böyle bir olayda etkilenen kullanıcılara, uygun olduğunda bütün kullanıcılara da haber verin ve gerekiyorsa ne yapabileceklerini yazın. Komisyon rehberi (82. nokta, bağlayıcı değil), projeye mühendislik desteği veriyorsanız bunu aktif olarak kötüye kullanılan açıklar için de bekler: uygun olduğunda bütün kullanıcılara, doğrudan ilişkiniz olduğu ölçüde etkilenen kullanıcılara da doğrudan haber verin.") },
     { ref: "Art. 52(3)", text: L("When a market surveillance authority finds that you do not meet these duties, correct it.",
       "Bir piyasa gözetimi makamı bu yükümlülükleri yerine getirmediğinizi tespit ederse eksikleri giderin.") },
   ];
@@ -60,12 +60,12 @@
     }
     if (a.kind === "oss") {
       const free = L(
-        "Free and open source software that is not part of a commercial activity is generally not covered, so the to-do list is not shown. If you charge for it, sell a paid edition or make money through it, answer again as software. Donations or optional paid support alone usually do not count.",
-        "Ticari faaliyetin parçası olmayan özgür ve açık kaynak yazılım genelde kapsam dışıdır; bu yüzden liste gösterilmiyor. Yazılımı ücretli veriyor, ücretli sürüm satıyor ya da onun üzerinden para kazanıyorsanız soruyu yazılım olarak yeniden cevaplayın. Yalnızca bağış ya da isteğe bağlı ücretli destek genelde sayılmaz.");
+        "Free and open source software that is not part of a commercial activity is generally not covered, so the to-do list is not shown. If you charge for it, sell a paid edition or make money through it, answer again as software, unless you are a not-for-profit organisation that uses all earnings after costs for its not-for-profit goals. Donations or optional paid support alone usually do not count.",
+        "Ticari faaliyetin parçası olmayan özgür ve açık kaynak yazılım genelde kapsam dışıdır; bu yüzden liste gösterilmiyor. Yazılımı ücretli veriyor, ücretli sürüm satıyor ya da onun üzerinden para kazanıyorsanız soruyu yazılım olarak yeniden cevaplayın; masraflardan sonra kalan bütün gelirini kâr amacı gütmeyen hedefleri için kullanan bir kuruluşsanız buna gerek yoktur. Yalnızca bağış ya da isteğe bağlı ücretli destek genelde sayılmaz.");
       const who = L("A steward is an organisation, not a private person, that systematically supports the development of open source software meant for commercial use over the long term and keeps it viable, without being its manufacturer (Art. 3(14)).",
         "Açık kaynak yazılım sorumlusu (steward), ticari kullanıma yönelik açık kaynak yazılımın geliştirilmesini uzun süreli ve düzenli olarak destekleyen, yazılımın yaşamasını sağlayan ve onun üreticisi olmayan bir kuruluştur; gerçek kişi olamaz (Madde 3(14)).");
-      const lighter = L("It has a few lighter duties from 11 December 2027 and is not fined (Art. 64(10)). They are in the result.",
-        "11 Aralık 2027'den itibaren birkaç hafif yükümlülüğü vardır ve ona para cezası kesilmez (Madde 64(10)). Bunlar sonuçta yer alır.");
+      const lighter = L("It has a few lighter duties from 11 December 2027 and is not fined (Art. 64(10)).",
+        "11 Aralık 2027'den itibaren birkaç hafif yükümlülüğü vardır ve ona para cezası kesilmez (Madde 64(10)).");
       const more = {
         yes: L(`You may be a steward. ${who.en} ${lighter.en}`, `Açık kaynak yazılım sorumlusu olabilirsiniz. ${who.tr} ${lighter.tr}`),
         no: L("A private person, or someone who only contributes code to a project of others, is not a steward.", "Gerçek kişiler ve başkalarının projesine yalnızca kod katkısı yapanlar açık kaynak yazılım sorumlusu sayılmaz."),

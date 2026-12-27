@@ -25,7 +25,7 @@
       productQ: "Which one?", productHelp: "Choose the one closest to the core function of your product.", noArea: "None of these areas", noProduct: "None of these", change: "Change",
       assessTitle: "Who can assess the product?", chosen: "Your choice:",
       stewards: "Your duties as a steward", stewardsWhen: "They apply from 11 December 2027, the reports too (Art. 71(2)), and only when you are a steward of this software. The law text decides.", stewardsSource: "The Commission about the date",
-      stewardsNote: "With only non-technical support, such as money, you do not have to report (Commission guidance, point 80, not binding). For the reports ENISA names the same deadlines as for a manufacturer: 24 hours, 72 hours and a final report. If you also sell a paid edition, you are its manufacturer and can be the steward of the free one (point 53): answer again as software for the paid edition. A not-for-profit organisation that uses all earnings after costs for its not-for-profit goals stays a steward, also when the software earns money (point 77).",
+      stewardsNote: "With only non-technical support, such as money, you do not have to report (Commission guidance, point 80). For the reports ENISA names the same deadlines as for a manufacturer: 24 hours, 72 hours and a final report. If you also sell a paid edition, you are its manufacturer and can be the steward of the free one (point 53): answer again as software for the paid edition. A not-for-profit organisation that uses all earnings after costs for its not-for-profit goals can still be a steward when the software earns money (points 66 and 77). The guidance is not binding.",
       yes: "Yes", no: "No", unsure: "Not sure", show: "Show the result", scopeTitle: "Does the law apply to you?",
       in: "Probably yes", out: "Probably no", unclear: "It depends",
       now: "Required now (since 11 September 2026)", 2027: "Required from 11 December 2027", good: "Recommended",
@@ -127,7 +127,7 @@
       productQ: "Hangisi?", productHelp: "Ürününüzün asıl işlevine en yakın olanı seçin.", noArea: "Hiçbiri", noProduct: "Bunların hiçbiri", change: "Değiştir",
       assessTitle: "Kim değerlendirebilir?", chosen: "Seçiminiz:",
       stewards: "Açık kaynak yazılım sorumlusu olarak yükümlülükleriniz", stewardsWhen: "Bildirimler dahil 11 Aralık 2027'den itibaren (Madde 71(2)) ve yalnızca bu yazılımın sorumlusuysanız geçerlidir. Belirleyici olan yasa metnidir.", stewardsSource: "Komisyonun tarihle ilgili sayfası",
-      stewardsNote: "Yalnızca para gibi teknik olmayan destek veriyorsanız bildirim yapmanız gerekmez (Komisyon rehberi, 80. nokta, bağlayıcı değil). ENISA, bildirimler için üreticilerle aynı süreleri veriyor: 24 saat, 72 saat ve son rapor. Ücretli bir sürüm de satıyorsanız onun üreticisi, ücretsiz sürümün ise sorumlusu olabilirsiniz (53. nokta): ücretli sürüm için soruları yazılım olarak yeniden cevaplayın. Masraflardan sonra kalan bütün gelirini kâr amacı gütmeyen hedefleri için kullanan bir kuruluş, yazılımdan para kazansa da sorumlu olarak kalır (77. nokta).",
+      stewardsNote: "Yalnızca para gibi teknik olmayan destek veriyorsanız bildirim yapmanız gerekmez (Komisyon rehberi, 80. nokta). ENISA, bildirimler için üreticilerle aynı süreleri veriyor: 24 saat, 72 saat ve son rapor. Ücretli bir sürüm de satıyorsanız onun üreticisi, ücretsiz sürümün ise sorumlusu olabilirsiniz (53. nokta): ücretli sürüm için soruları yazılım olarak yeniden cevaplayın. Masraflardan sonra kalan bütün gelirini kâr amacı gütmeyen hedefleri için kullanan bir kuruluş, yazılımdan para kazansa da yazılımın sorumlusu olabilir (66. ve 77. nokta). Rehber bağlayıcı değildir.",
       yes: "Evet", no: "Hayır", unsure: "Emin değilim", show: "Sonucu göster", scopeTitle: "Yasa sizi kapsıyor mu?",
       in: "Büyük olasılıkla evet", out: "Büyük olasılıkla hayır", unclear: "Duruma bağlı",
       now: "Şimdi zorunlu (11 Eylül 2026'dan beri)", 2027: "11 Aralık 2027'den itibaren zorunlu", good: "Önerilir",
@@ -225,8 +225,8 @@
   ];
   // asked only after "Open source, not commercial": an organisation behind such a project can have duties of its own (Art. 24)
   const STEWARD = { id: "steward", q: { en: "Does your organisation support the project for the long term, for commercial use?", tr: "Kuruluşunuz projeyi ticari kullanım için uzun süreli destekliyor mu?" }, options: [
-    ["yes", { en: "Yes", tr: "Evet" }, { en: "For example a foundation or company that steers the project, or gives it developers, hosting or money, while businesses build on it.", tr: "Örneğin projeyi yöneten ya da ona geliştirici, barındırma veya para sağlayan bir vakıf ya da şirket; işletmeler de projeyi kendi ürünlerinde kullanıyor." }],
-    ["no", { en: "No", tr: "Hayır" }, { en: "Also when you publish it as a private person.", tr: "Projeyi kişisel olarak yayımlıyorsanız da bunu seçin." }],
+    ["yes", { en: "Yes", tr: "Evet" }, { en: "For example a foundation or company that publishes, hosts or steers the project and plays a main role in keeping it alive, while businesses build on it.", tr: "Örneğin projeyi yayımlayan, barındıran ya da yöneten ve yaşamasında ana rolü olan bir vakıf ya da şirket; işletmeler de projeyi kendi ürünlerinde kullanıyor." }],
+    ["no", { en: "No", tr: "Hayır" }, { en: "Also when you publish it as a private person, or only give code or money to a project of others.", tr: "Projeyi kişisel olarak yayımlıyorsanız ya da başkalarının projesine yalnızca kod veya para veriyorsanız da bunu seçin." }],
     ["unsure", { en: "Not sure", tr: "Emin değilim" }]] };
   const FIELDS = [
     { id: "company", label: { en: "Company name", tr: "Şirket adı" } },
@@ -628,7 +628,7 @@
         el("p", { className: "note" }, t.stewardsNote));
     }
     if (!s.duties) out.push(filesOffer());
-    out.push(navRow(...(s.duties ? [button(t.print, () => window.print(), { className: "plain" })] : []),
+    out.push(navRow(...(s.duties || s.stewards?.length ? [button(t.print, () => window.print(), { className: "plain" })] : []),
       button(t.back, () => go(s.duties ? 2 : 1), { className: "plain" })));
     $("results").replaceChildren(...out);
   }
