@@ -5,6 +5,50 @@
 
   const L = (en, tr) => ({ en, tr });
   const LAW = "https://eur-lex.europa.eu/eli/reg/2024/2847/oj";
+
+  const S = (ref, en, tr) => ({ ref, text: L(en, tr) });
+  /**
+   * The duties of someone who sells another company's product, in plain words and in the order of the law: Art. 19 for an importer,
+   * Art. 20 for a distributor. Both apply from 11 December 2027 (Art. 71(2)). The numbers of Art. 13 are spelled out, because nobody knows them by heart.
+   */
+  const SELLERS = {
+    importer: [
+      S("Art. 19(1)", "Place on the market only products that meet the security requirements of Annex I Part I, from a manufacturer whose handling of flaws meets Annex I Part II.",
+        "Yalnızca Annex I Part I'deki güvenlik gerekliliklerini karşılayan ve üreticisinin açıkları ele alma süreçleri Annex I Part II'ye uyan ürünleri piyasaya arz edin."),
+      S("Art. 19(2)", "Before you place a product on the market, make sure that the manufacturer has carried out the conformity assessment and drawn up the technical documentation; that the product has the CE mark and comes with the EU declaration of conformity and the information for users, in a language that users and authorities easily understand; and that it carries a type, batch or serial number, the manufacturer's name and contact details, and the end date of the support period. Be able to show the documents that prove this.",
+        "Ürünü piyasaya arz etmeden önce şunlardan emin olun: üretici uygunluk değerlendirmesini yapmış ve teknik dosyayı hazırlamıştır; üründe CE işareti vardır ve ürünle birlikte AB uygunluk beyanı ile kullanıcı bilgileri, kullanıcıların ve yetkililerin kolayca anlayacağı bir dilde verilmektedir; üründe tip, parti ya da seri numarası, üreticinin adı ve iletişim bilgileri ile destek süresinin bitiş tarihi yer almaktadır. Bunu kanıtlayan belgeleri gösterebilecek durumda olun."),
+      S("Art. 19(3)", "Do not place a product on the market when you consider or have reason to believe that it, or the manufacturer's processes, do not conform, until they do. If the product presents a significant cybersecurity risk, tell the manufacturer and the market surveillance authorities. Tell the authorities also when you have reason to believe that it may present such a risk because of non-technical risk factors.",
+        "Ürünün ya da üreticinin süreçlerinin uygun olmadığını düşünüyorsanız ya da buna inanmak için nedeniniz varsa, uygun hale gelene kadar ürünü piyasaya arz etmeyin. Ürün önemli bir siber güvenlik riski taşıyorsa üreticiye ve piyasa gözetimi makamlarına bildirin. Teknik olmayan risk etkenleri yüzünden böyle bir risk taşıyabileceğine inanmak için nedeniniz varsa bunu da makamlara bildirin."),
+      S("Art. 19(4)", "Put your own name, registered trade name or trademark, your postal address and an email address or other digital contact, and your website if you have one, on the product, on its packaging or in a document that comes with it, in a language that users and authorities easily understand.",
+        "Kendi adınızı, tescilli ticaret unvanınızı ya da markanızı, posta adresinizi ve e-posta adresinizi ya da başka bir dijital iletişim yolunu, varsa web sitenizi ürünün, ambalajının ya da ürünle verilen bir belgenin üzerine, kullanıcıların ve yetkililerin kolayca anlayacağı bir dilde yazın."),
+      S("Art. 19(5)", "When you know or have reason to believe that a product you placed on the market does not conform, take the corrective measures at once, or withdraw or recall it if appropriate.",
+        "Piyasaya arz ettiğiniz bir ürünün uygun olmadığını biliyorsanız ya da buna inanmak için nedeniniz varsa düzeltici önlemleri derhal alın; gerekiyorsa ürünü piyasadan çekin ya da geri çağırın."),
+      S("Art. 19(5)", "When you learn of a vulnerability in the product, tell the manufacturer without undue delay. If the product presents a significant cybersecurity risk, tell at once the market surveillance authorities of the Member States where you made it available, with the details of what does not conform and of the corrective measures taken.",
+        "Üründe bir açık öğrendiğinizde bunu gecikmeden üreticiye bildirin. Ürün önemli bir siber güvenlik riski taşıyorsa, ürünü sunduğunuz üye devletlerin piyasa gözetimi makamlarına derhal bildirin; neyin uygun olmadığını ve alınan düzeltici önlemleri de yazın."),
+      S("Art. 19(6)", "Keep a copy of the EU declaration of conformity for the authorities for at least 10 years after the product was placed on the market, or for the support period if that is longer, and make sure that the technical documentation can be given to them when they ask.",
+        "AB uygunluk beyanının bir kopyasını, ürün piyasaya arz edildikten sonra en az 10 yıl ya da daha uzunsa destek süresi boyunca makamlar için saklayın ve istediklerinde teknik dosyanın onlara verilebilmesini sağlayın."),
+      S("Art. 19(7)", "When a market surveillance authority asks with reasons, give it the information and documents that show that the product and the manufacturer's processes conform, in a language it easily understands, and work with it on measures against the risks of the product.",
+        "Bir piyasa gözetimi makamı gerekçeli olarak istediğinde, ürünün ve üreticinin süreçlerinin uygun olduğunu gösteren bilgi ve belgeleri onun kolayca anlayacağı bir dilde verin ve ürünün risklerine karşı alınan önlemlerde onunla iş birliği yapın."),
+      S("Art. 19(8)", "When you learn that the manufacturer has ceased its operations and can no longer meet its duties, tell the market surveillance authorities and, as far as you can, the users.",
+        "Üreticinin faaliyetini sonlandırdığını ve bu yüzden yükümlülüklerini yerine getiremediğini öğrendiğinizde piyasa gözetimi makamlarına ve elinizden geldiğince kullanıcılara bildirin."),
+    ],
+    distributor: [
+      S("Art. 20(1)", "Act with due care in relation to the requirements of the law when you make a product available.",
+        "Bir ürünü sunarken yasanın gerekliliklerine gereken özeni gösterin."),
+      S("Art. 20(2)", "Before you make a product available, verify that it has the CE mark, and that the manufacturer and the importer have done their part and given you the documents: a type, batch or serial number, the manufacturer's name and contact details, the information for users, the end date of the support period, the EU declaration of conformity (in full or simplified), and the importer's name and contact details.",
+        "Bir ürünü sunmadan önce şunları doğrulayın: üründe CE işareti vardır; üretici ve ithalatçı kendilerine düşeni yapmış ve belgeleri size vermiştir: tip, parti ya da seri numarası, üreticinin adı ve iletişim bilgileri, kullanıcı bilgileri, destek süresinin bitiş tarihi, AB uygunluk beyanı (tam ya da basitleştirilmiş) ve ithalatçının adı ile iletişim bilgileri."),
+      S("Art. 20(3)", "Do not make a product available when, from what you know, you consider or have reason to believe that it, or the manufacturer's processes, do not meet the requirements of Annex I, until they do. If the product poses a significant cybersecurity risk, tell the manufacturer and the market surveillance authorities without undue delay.",
+        "Elinizdeki bilgilere göre ürünün ya da üreticinin süreçlerinin Annex I gerekliliklerine uymadığını düşünüyorsanız ya da buna inanmak için nedeniniz varsa, uygun hale gelene kadar ürünü sunmayın. Ürün önemli bir siber güvenlik riski taşıyorsa üreticiye ve piyasa gözetimi makamlarına gecikmeden bildirin."),
+      S("Art. 20(4)", "When, from what you know, you know or have reason to believe that a product you made available, or the manufacturer's processes, do not conform, make sure that the corrective measures are taken, or that the product is withdrawn or recalled if appropriate.",
+        "Elinizdeki bilgilere göre sunduğunuz bir ürünün ya da üreticinin süreçlerinin uygun olmadığını biliyorsanız ya da buna inanmak için nedeniniz varsa düzeltici önlemlerin alınmasını, gerekiyorsa ürünün piyasadan çekilmesini ya da geri çağrılmasını sağlayın."),
+      S("Art. 20(4)", "When you learn of a vulnerability in the product, tell the manufacturer without undue delay. If the product presents a significant cybersecurity risk, tell at once the market surveillance authorities of the Member States where you made it available, with the details of what does not conform and of the corrective measures taken.",
+        "Üründe bir açık öğrendiğinizde bunu gecikmeden üreticiye bildirin. Ürün önemli bir siber güvenlik riski taşıyorsa, ürünü sunduğunuz üye devletlerin piyasa gözetimi makamlarına derhal bildirin; neyin uygun olmadığını ve alınan düzeltici önlemleri de yazın."),
+      S("Art. 20(5)", "When a market surveillance authority asks with reasons, give it the information and documents that show that the product and the manufacturer's processes conform, in a language it easily understands, and work with it on measures against the risks of the product.",
+        "Bir piyasa gözetimi makamı gerekçeli olarak istediğinde, ürünün ve üreticinin süreçlerinin uygun olduğunu gösteren bilgi ve belgeleri onun kolayca anlayacağı bir dilde verin ve ürünün risklerine karşı alınan önlemlerde onunla iş birliği yapın."),
+      S("Art. 20(6)", "When, from what you know, you learn that the manufacturer has ceased its operations and can no longer meet its duties, tell the market surveillance authorities without undue delay and, as far as you can, the users.",
+        "Elinizdeki bilgilere göre üreticinin faaliyetini sonlandırdığını ve bu yüzden yükümlülüklerini yerine getiremediğini öğrendiğinizde piyasa gözetimi makamlarına gecikmeden ve elinizden geldiğince kullanıcılara bildirin."),
+    ],
+  };
   /** The official texts behind the page. The correction matters: it extends the exception of Art. 64(10) to late reports. */
   const SOURCES = [
     { name: L("Law text", "Yasa metni"), url: LAW },
@@ -49,9 +93,20 @@
         "Yalnızca tarayıcıdan kullanılan bir hizmet genelde bu yasadaki \"ürün\" sayılmaz; bu yüzden liste gösterilmiyor. Sunduğunuz bir uygulama ya da cihazın tek bir işlevi bile bu hizmete bağlıysa ve hizmeti siz geliştirdiyseniz ya da geliştirttiyseniz kapsama girer. Bu durumda soruları o uygulama ya da cihaz için yeniden cevaplayın. NIS2 gibi başka kurallar geçerli olabilir."), ref: "Art. 3(1)-(2)" };
     }
     if (a.role === "reseller") {
-      return { result: "unclear", duties: false, reason: L(
-        "You sell a product under someone else's brand. The to-do list of this page is for manufacturers, so it is not shown. Importers and distributors have their own duties from 11 December 2027, for example to check the CE mark and to tell the manufacturer about a vulnerability they learn of. If you put your own name on the product or change it substantially, you count as the manufacturer.",
-        "Başkasının markasını taşıyan bir ürünü satıyorsunuz. Bu sayfadaki liste üreticiler için olduğundan gösterilmiyor. İthalatçı ve dağıtıcıların 11 Aralık 2027'den itibaren ayrı yükümlülükleri var; örneğin CE işaretini kontrol etmek ve öğrendikleri bir açığı üreticiye bildirmek. Ürüne kendi adınızı koyar ya da onu önemli ölçüde değiştirirseniz üretici sayılırsınız."), ref: "Art. 19-21, 71(2)" };
+      const kinds = a.chain === "importer" || a.chain === "distributor" ? [a.chain] : a.chain === "unsure" ? ["importer", "distributor"] : [];
+      const own = L("If you put your own name on the product or change it substantially, you count as the manufacturer (Art. 21).",
+        "Ürüne kendi adınızı koyar ya da onu önemli ölçüde değiştirirseniz üretici sayılırsınız (Madde 21).");
+      const not = L("The to-do list of this page is for manufacturers, so it is not shown.", "Bu sayfadaki liste üreticiler için olduğundan gösterilmiyor.");
+      const reason = {
+        importer: L(`You are an importer: established in the EU, and the first to offer there a product that carries the name of a company outside the EU (Art. 3(16)). ${not.en} Your own duties from 11 December 2027 are in the result (Art. 19). ${own.en}`,
+          `İthalatçısınız: AB'de kuruluysunuz ve AB dışındaki bir şirketin adını taşıyan ürünü AB'de ilk sunan sizsiniz (Madde 3(16)). ${not.tr} 11 Aralık 2027'den itibaren geçerli kendi yükümlülükleriniz sonuçta (Madde 19). ${own.tr}`),
+        distributor: L(`You are a distributor: you offer in the EU a product that someone else placed on the market there, without changing its properties (Art. 3(17)). ${not.en} Your own duties from 11 December 2027 are in the result (Art. 20). ${own.en}`,
+          `Dağıtıcısınız: başkasının AB'de piyasaya arz ettiği bir ürünü, özelliklerini değiştirmeden AB'de sunuyorsunuz (Madde 3(17)). ${not.tr} 11 Aralık 2027'den itibaren geçerli kendi yükümlülükleriniz sonuçta (Madde 20). ${own.tr}`),
+        unsure: L(`An importer is established in the EU and is the first to offer there a product that carries the name of a company outside the EU (Art. 3(16)). A distributor is anyone else in the supply chain who offers the product in the EU without changing its properties (Art. 3(17)). A company outside the EU is not an importer; its business customer in the EU can be one, if it sells the product on. ${not.en} Both short lists are in the result. ${own.en}`,
+          `İthalatçı AB'de kuruludur ve AB dışındaki bir şirketin adını taşıyan ürünü AB'de ilk sunan odur (Madde 3(16)). Dağıtıcı, tedarik zincirinde ürünü özelliklerini değiştirmeden AB'de sunan diğer herkestir (Madde 3(17)). AB dışındaki bir şirket ithalatçı değildir; ürünü satmaya devam ediyorsa AB'deki ticari müşterisi ithalatçı olabilir. ${not.tr} İki kısa liste de sonuçta. ${own.tr}`),
+      }[a.chain] ?? L(`You sell a product under someone else's brand. ${not.en} Importers and distributors have their own, shorter duties from 11 December 2027. To see yours, answer the question "How does it reach your customers in the EU?" in the first step. ${own.en}`,
+        `Başkasının markasını taşıyan bir ürünü satıyorsunuz. ${not.tr} İthalatçı ve dağıtıcıların 11 Aralık 2027'den itibaren ayrı ve daha kısa yükümlülükleri var. Sizinkileri görmek için ilk adımdaki "Ürün AB'deki müşterilerinize nasıl ulaşıyor?" sorusunu cevaplayın. ${own.tr}`);
+      return { result: "unclear", duties: false, sellers: kinds.map((kind) => ({ kind, items: SELLERS[kind] })), reason, ref: "Art. 19-21, 71(2)" };
     }
     if (a.role === "customer") {
       return { result: "unclear", duties: false, reason: L(

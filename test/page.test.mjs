@@ -97,6 +97,33 @@ test("page: a reseller does not get the list of the manufacturer", { skip }, () 
   assert.equal(inPage(`maker(); pick("role", "reseller"); show(); return results.querySelectorAll(".duties li").length;`), 0);
 });
 
+test("page: a reseller is asked whether it is an importer or a distributor and gets that list, in both languages", { skip }, () => {
+  const out = inPage(`const read = () => ({ lang: document.documentElement.lang, titles: [...results.querySelectorAll("h3.section")].map((h) => h.textContent).filter((text) => /importer|distributor|İthalatçı|Dağıtıcı/.test(text)), items: [...results.querySelectorAll(".sellers")].map((list) => list.children.length),
+      linked: results.querySelectorAll(".sellers li small a").length, maker: results.querySelectorAll(".duties li, .assessment, .draft, .plan").length, note: results.querySelector(".sellers")?.previousElementSibling.textContent ?? "",
+      first: results.querySelector(".sellers li")?.textContent ?? "", verdict: results.querySelector(".verdict").textContent });
+    const hidden = () => $("chainQ").hidden; const empty = hidden(); maker(); const own = hidden(); pick("role", "reseller"); const asked = [hidden(), $("chainQ").querySelector("legend").textContent, $("chainQ").querySelectorAll("input").length];
+    const early = $("interim").textContent; show(); const open = read(); step(1); pick("chain", "importer"); const step2 = $("step2").disabled; show(); const importer = read(); otherLang(); const tr = read(); otherLang();
+    step(1); pick("chain", "distributor"); show(); const distributor = read(); step(1); pick("chain", "unsure"); show(); const unsure = read();
+    step(1); pick("role", "own"); const back = hidden(); show(); return { empty, own, asked, early, open, step2, importer, tr, distributor, unsure, back, after: read() };`);
+  assert.deepEqual([out.empty, out.own, out.asked, out.back], [true, true, [false, "How does it reach your customers in the EU?", 3], true]);
+  // the text names the question with the words that stand on the page
+  assert.ok(out.early.includes(`answer the question "${out.asked[1]}" in the first step.`), out.early);
+  assert.deepEqual([out.open.titles, out.open.items, out.open.maker], [[], [], 0]);
+  assert.equal(out.step2, true);
+  assert.deepEqual([out.importer.titles, out.importer.items, out.importer.linked, out.importer.maker], [["Your duties as an importer"], [9], 9, 0]);
+  assert.match(out.importer.note, /^They apply from 11 December 2027 \(Art\. 71\(2\)\), and only when the product is covered by the law\./);
+  assert.match(out.importer.first, /^Place on the market only products that meet the security requirements of Annex I Part I, .* Art\. 19\(1\)$/);
+  assert.match(out.importer.verdict, /You are an importer: .*\(Art\. 21\)\./);
+  assert.deepEqual([out.tr.lang, out.tr.titles, out.tr.items, out.tr.linked], ["tr", ["İthalatçı olarak yükümlülükleriniz"], [9], 9]);
+  assert.match(out.tr.note, /^11 Aralık 2027'den itibaren \(Madde 71\(2\)\)/);
+  assert.match(out.tr.verdict, /İthalatçısınız: .*\(Madde 21\)\./);
+  assert.deepEqual([out.distributor.titles, out.distributor.items, out.distributor.maker], [["Your duties as a distributor"], [7], 0]);
+  assert.match(out.distributor.first, /^Act with due care .* Art\. 20\(1\)$/);
+  assert.deepEqual([out.unsure.titles, out.unsure.items, out.unsure.linked], [["Your duties as an importer", "Your duties as a distributor"], [9, 7], 16]);
+  // back to "Ours": the answer to the hidden question changes nothing
+  assert.deepEqual([out.after.items, out.after.maker > 0], [[], true]);
+});
+
 test("page: a text in another language than the page names its language, and \"Copied\" is announced", { skip }, () => {
   const out = inPage(`const read = () => { const pres = [...document.querySelectorAll("#results pre, #files pre, #supportOut pre")]; const turkish = (p) => /[ğışİĞŞ]/.test(p.textContent);
       return { page: document.documentElement.lang, wrong: pres.filter((p) => (p.lang || document.documentElement.lang) !== (turkish(p) ? "tr" : "en")).map((p) => p.lang + ": " + p.textContent.slice(0, 40)),
