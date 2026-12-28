@@ -106,7 +106,8 @@ test("page: a reseller is asked whether it is an importer or a distributor and g
     step(1); pick("chain", "distributor"); show(); const distributor = read(); step(1); pick("chain", "unsure"); show(); const unsure = read();
     step(1); pick("role", "own"); const back = hidden(); show(); return { empty, own, asked, early, open, step2, importer, tr, distributor, unsure, back, after: read() };`);
   assert.deepEqual([out.empty, out.own, out.asked, out.back], [true, true, [false, "How does it reach your customers in the EU?", 3], true]);
-  assert.match(out.early, /Say below which of the two you are, and the result has that list\./);
+  // the text names the question with the words that stand on the page
+  assert.ok(out.early.includes(`answer the question "${out.asked[1]}" in the first step.`), out.early);
   assert.deepEqual([out.open.titles, out.open.items, out.open.maker], [[], [], 0]);
   assert.equal(out.step2, true);
   assert.deepEqual([out.importer.titles, out.importer.items, out.importer.linked, out.importer.maker], [["Your duties as an importer"], [9], 9, 0]);

@@ -44,7 +44,9 @@ test("an importer and a distributor get their own short list, each line with its
   assert.match(seller("importer").reason.en, /^You are an importer: established in the EU, and the first to offer there a product that carries the name of a company outside the EU \(Art\. 3\(16\)\)\./);
   assert.match(seller("distributor").reason.en, /^You are a distributor: .* without changing its properties \(Art\. 3\(17\)\)\./);
   assert.match(seller("unsure").reason.en, /A company outside the EU is not an importer; its business customer in the EU can be one, if it sells the product on\./);
-  assert.match(seller(undefined).reason.en, /Say below which of the two you are/);
+  // the text names the question, since it stands below it in the first step and without it in the result
+  assert.match(seller(undefined).reason.en, /To see yours, answer the question "How does it reach your customers in the EU\?" in the first step\./);
+  assert.match(seller(undefined).reason.tr, /ilk adımdaki "Ürün AB'deki müşterilerinize nasıl ulaşıyor\?" sorusunu cevaplayın\./);
   // the question is only asked after "we resell it": its answer changes nothing for anyone else
   for (const change of [{}, { role: "customer" }, { kind: "oss" }, { eu: "no" }]) assert.equal(scope({ ...maker, ...change, chain: "importer" }).sellers, undefined);
   assert.equal(scope({ ...maker, kind: "saas", role: "reseller", chain: "importer" }).sellers, undefined);
