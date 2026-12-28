@@ -83,7 +83,9 @@ button.change { background: none; border: 0; padding: .25rem 0; color: var(--acc
 .field input { width: 100%; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--edge); border-radius: .5rem; padding: .55rem .7rem; }
 .field input[aria-invalid="true"] { border-color: var(--error); }
 .error { color: var(--error); font-size: .92rem; margin: .25rem 0 0; }
-.days { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+/* minmax(0, …): a long word in a label must not push the grid wider than a narrow screen */
+.days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+.days label { overflow-wrap: anywhere; }
 .days .field { display: flex; flex-direction: column; }
 .days input { margin-top: auto; }
 .check { display: flex; gap: .5rem; align-items: center; }
@@ -104,6 +106,8 @@ button.plain { background: transparent; color: var(--accent); }
 details { display: flow-root; }
 .sellers { padding-left: 1.2rem; }
 .sellers li { margin-bottom: .6rem; }
+.stewards { padding-left: 1.2rem; }
+.stewards li { margin-bottom: .6rem; }
 .duties ul { padding-left: 1.2rem; margin-top: 0; }
 .duties ul li { border: 0; }
 .duties { list-style: none; padding: 0; margin: 0; }
@@ -182,6 +186,7 @@ input { scroll-margin-bottom: 6rem; }
   .duties li, .timeline li, .verdict { break-inside: avoid; }
   pre { max-height: none; }
   .only-plan :is(aside, footer), .only-plan #results > :not(.plan), .only-plan .plan summary { display: none; }
-  .only-plan .plan pre { border: 0; padding: 0; margin: 0; font-size: 8.5pt; line-height: 1.45; }
+  /* 1.3 keeps the plan on one page of Letter paper too, also with long names and addresses */
+  .only-plan .plan pre { border: 0; padding: 0; margin: 0; font-size: 8.5pt; line-height: 1.3; }
   .only-plan .plan { border: 0; padding: 0; margin: 0; }
 }

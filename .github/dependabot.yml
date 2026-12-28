@@ -1,0 +1,12 @@
+# One pull request a month for the actions that the workflows use. They stay pinned to a full
+# commit SHA; Dependabot changes the SHA and the version in the comment together.
+# The page itself has no packages, so there is nothing else to update.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]

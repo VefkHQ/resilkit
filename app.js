@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
+  const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, DUTIES, LATER, DEADLINES, LAW, SOURCES, GLOSSARY } = globalThis.resilkit;
 
   const T = {
     en: {
@@ -8,6 +8,10 @@
       title: "Is your company ready for the EU Cyber Resilience Act?",
       intro: "Answer a few questions. You get a to-do list, a draft disclosure policy and a security.txt file.",
       privacy: "Your answers stay in this tab. They are not sent or stored, and they are gone when you close the page. The web version is hosted by GitHub, which logs the IP address of every visitor.",
+      keep: "To go on another day, save your answers to a file on your own device and open it here again. The file is read in your browser and is not sent anywhere.",
+      keepSave: "Save my answers", keepOpen: "Open saved answers",
+      keepOpened: (day, ignored) => `The saved answers${day ? ` of ${day}` : ""} are open.${ignored ? ` ${ignored} ${ignored === 1 ? "entry" : "entries"} of the file did not fit this version of the page and ${ignored === 1 ? "was" : "were"} left out.` : ""}`,
+      keepError: { broken: "This file cannot be read. Your answers on the page are unchanged.", foreign: "This is not a file of saved answers from this page. Your answers on the page are unchanged.", newer: "This file comes from a newer version of the page. Reload the page and try again. Your answers on the page are unchanged." },
       version: "Version",
       steps: ["Product", "Current state", "Result", "Files"], step1: "Your product", step2: "What you already have", step3: "For the policy and security.txt",
       step3hint: "The two files are created as soon as these fields are complete.",
@@ -21,6 +25,8 @@
       areaQ: "Is the core function of your product in one of these areas?", areaHelp: "Count the core function only. An accounting app with a built-in VPN feature is not a VPN product.",
       productQ: "Which one?", productHelp: "Choose the one closest to the core function of your product.", noArea: "None of these areas", noProduct: "None of these", change: "Change",
       assessTitle: "Who can assess the product?", chosen: "Your choice:",
+      stewards: "Your duties as a steward", stewardsWhen: "They apply from 11 December 2027, the reports too (Art. 71(2)), and only when you are a steward of this software. The law text decides.", stewardsSource: "The Commission about the date",
+      stewardsNote: "With only non-technical support, such as money, you do not have to report (Commission guidance, point 80). For the reports ENISA names the same deadlines as for a manufacturer: 24 hours, 72 hours and a final report. If you also sell a paid edition, you are its manufacturer and can be the steward of the free one (point 53): answer again as software for the paid edition. A not-for-profit organisation that uses all earnings after costs for its not-for-profit goals can still be a steward when the software earns money (points 66 and 77). The guidance is not binding.",
       yes: "Yes", no: "No", unsure: "Not sure", show: "Show the result", scopeTitle: "Does the law apply to you?",
       in: "Probably yes", out: "Probably no", unclear: "It depends",
       now: "Required now (since 11 September 2026)", 2027: "Required from 11 December 2027", good: "Recommended",
@@ -44,7 +50,7 @@
         fi: "Finland: a form for questions about this law, also in English",
         nl: "Netherlands: phone number and form for questions, at the end of the page",
         es: "Spain: email address for technical questions about this law and the platform",
-        secure: "a grant that micro, small and medium-sized companies can apply for: it pays half of the costs of a project to meet this law, up to 30,000 euros. Only for companies established in the EU or the EEA, with more conditions. Apply by 29 January 2027",
+        secure: "a grant that micro, small and medium-sized companies can apply for: it pays half of the costs of a project to meet this law, up to 30,000 euros. Only for companies established in the EU or the EEA whose beneficial owner is a citizen of one of these countries, with more conditions. Apply by 29 January 2027",
       },
       later: "If something changes later (from 11 December 2027)",
       card: "Reporting card", cardIntro: "For a vulnerability that attackers are using, or a severe incident that affects or could affect the security of your product (for example malicious code in an update). The clock starts when you become aware of it.",
@@ -87,6 +93,7 @@
       supportStart: "Software: the day this version was first offered in the EU. Small updates keep that day; a substantial modification starts a new one. Device: every unit counts from its own day, so to be safe take the day the last unit of the model goes on the EU market. This follows the Commission's guidance (points 11-15), which is not binding.",
       supportMissing: "Fill in the day and the years (whole years, 1 to 99) to get the date.", supportEnd: (d) => `End of support: ${d}`,
       supportRound: "Counted from that day and taken to the end of the month.",
+      supportBefore: "This day is before 11 December 2027: a product placed on the market before that day does not need this period, unless it is substantially modified from that day on (Art. 69(2)).",
       supportShort: "Less than five years is allowed only if the nature of the product means that people use it for less than five years (Art. 13(8), recital 60). This page cannot decide that. Write the reason in the record; without one it must be at least five years.",
       supportFive: "Five years is the minimum, not the standard answer. If people are likely to use the product longer, the period has to be longer (Art. 13(8), recital 60).",
       supportKind: { record: { en: "Record for your file, in English", tr: "Record for your file, in Turkish" }, notice: { en: "Sentence for buyers, in English", tr: "Sentence for buyers, in Turkish" } },
@@ -94,7 +101,7 @@
       supportOld: "Once you have placed a substantially modified version of your software on the market, you may fix flaws only in that latest version, if users of the earlier ones can move to it free of charge and without extra costs for their hardware or software (Art. 13(10)). The other duties for handling flaws, and the duty to report, stay.",
       policy: "Disclosure policy (draft)", policyHint: "In English, because reports come from everywhere. Read every line and have a lawyer check it before you publish it, above all section 6 (legal notice). The number of days are your own targets, not legal limits.",
       txtHint: "Upload it to /.well-known/security.txt. It expires in 11 months; put the renewal in your calendar.",
-      calendar: "Calendar file", calendarHint: "Adds the renewal of security.txt, two weeks before it expires, and 11 December 2027 to your calendar. If you filled in the support period, also a reminder six months before it ends.",
+      calendar: "Calendar file", calendarHint: "Adds the renewal of security.txt, two weeks before it expires, and 11 December 2027 to your calendar. If you filled in the support period, also a reminder six months before it ends, unless that day has passed.",
       addDates: "Add the dates to your calendar",
       print: "Print or save as PDF", copy: "Copy", copied: "Copied", download: "Download", law: "Law text",
       footer: "This is a guide, not legal advice. Based on Regulation (EU) 2024/2847, the Commission's guidance C/2026/6013, RFC 9116 and ENISA's draft advisory of October 2026. Last checked on 23 December 2026.",
@@ -104,6 +111,10 @@
       title: "Şirketiniz AB Siber Dayanıklılık Yasası'na hazır mı?",
       intro: "Birkaç soruyu cevaplayın. Yapılacaklar listesi, bildirim politikası taslağı ve security.txt dosyası alın.",
       privacy: "Cevaplarınız bu sekmede kalır. Gönderilmez, saklanmaz; sayfayı kapatınca silinir. Web sürümünü GitHub barındırır ve her ziyaretçinin IP adresini kaydeder.",
+      keep: "Başka bir gün devam etmek için cevaplarınızı kendi cihazınızda bir dosyaya kaydedin ve o dosyayı burada yeniden açın. Dosya tarayıcınızda okunur, hiçbir yere gönderilmez.",
+      keepSave: "Cevaplarımı kaydet", keepOpen: "Kayıtlı cevapları aç",
+      keepOpened: (day, ignored) => `${day ? `${day} tarihinde kaydedilen` : "Kayıtlı"} cevaplar açıldı.${ignored ? ` Dosyadaki ${ignored} kayıt sayfanın bu sürümüne uymadığı için alınmadı.` : ""}`,
+      keepError: { broken: "Bu dosya okunamıyor. Sayfadaki cevaplarınız değişmedi.", foreign: "Bu, bu sayfadan kaydedilmiş bir cevap dosyası değil. Sayfadaki cevaplarınız değişmedi.", newer: "Bu dosya sayfanın daha yeni bir sürümünden geliyor. Sayfayı yenileyip yeniden deneyin. Sayfadaki cevaplarınız değişmedi." },
       version: "Sürüm",
       steps: ["Ürün", "Mevcut durum", "Sonuç", "Dosyalar"], step1: "Ürününüz", step2: "Şu an neler hazır?", step3: "Politika ve security.txt için bilgiler",
       step3hint: "Bu alanlar tamamlanınca iki dosya oluşturulur.",
@@ -117,6 +128,8 @@
       areaQ: "Ürününüzün asıl işlevi şu alanlardan birinde mi?", areaHelp: "Yalnızca asıl işlevi sayın. İçinde VPN özelliği olan bir muhasebe uygulaması VPN ürünü değildir.",
       productQ: "Hangisi?", productHelp: "Ürününüzün asıl işlevine en yakın olanı seçin.", noArea: "Hiçbiri", noProduct: "Bunların hiçbiri", change: "Değiştir",
       assessTitle: "Kim değerlendirebilir?", chosen: "Seçiminiz:",
+      stewards: "Açık kaynak yazılım sorumlusu olarak yükümlülükleriniz", stewardsWhen: "Bildirimler dahil 11 Aralık 2027'den itibaren (Madde 71(2)) ve yalnızca bu yazılımın sorumlusuysanız geçerlidir. Belirleyici olan yasa metnidir.", stewardsSource: "Komisyonun tarihle ilgili sayfası",
+      stewardsNote: "Yalnızca para gibi teknik olmayan destek veriyorsanız bildirim yapmanız gerekmez (Komisyon rehberi, 80. nokta). ENISA, bildirimler için üreticilerle aynı süreleri veriyor: 24 saat, 72 saat ve son rapor. Ücretli bir sürüm de satıyorsanız onun üreticisi, ücretsiz sürümün ise sorumlusu olabilirsiniz (53. nokta): ücretli sürüm için soruları yazılım olarak yeniden cevaplayın. Masraflardan sonra kalan bütün gelirini kâr amacı gütmeyen hedefleri için kullanan bir kuruluş, yazılımdan para kazansa da yazılımın sorumlusu olabilir (66. ve 77. nokta). Rehber bağlayıcı değildir.",
       yes: "Evet", no: "Hayır", unsure: "Emin değilim", show: "Sonucu göster", scopeTitle: "Yasa sizi kapsıyor mu?",
       in: "Büyük olasılıkla evet", out: "Büyük olasılıkla hayır", unclear: "Duruma bağlı",
       now: "Şimdi zorunlu (11 Eylül 2026'dan beri)", 2027: "11 Aralık 2027'den itibaren zorunlu", good: "Önerilir",
@@ -140,7 +153,7 @@
         fi: "Finlandiya: bu yasayla ilgili sorular için form, İngilizcesi de var",
         nl: "Hollanda: sorular için telefon ve form, sayfanın sonunda (İngilizce)",
         es: "İspanya: bu yasa ve platformla ilgili teknik sorular için e-posta adresi (İngilizce)",
-        secure: "mikro, küçük ve orta ölçekli şirketlerin başvurabileceği bir hibe: bu yasaya uymak için yapılan bir projenin masrafının yarısını karşılıyor, en fazla 30.000 avro. Yalnızca AB ya da AEA'da kurulu şirketler için, başka koşulları da var. Son başvuru 29 Ocak 2027 (İngilizce)",
+        secure: "mikro, küçük ve orta ölçekli şirketlerin başvurabileceği bir hibe: bu yasaya uymak için yapılan bir projenin masrafının yarısını karşılıyor, en fazla 30.000 avro. Yalnızca AB ya da AEA'da kurulu ve gerçek faydalanıcısı (nihai sahibi) bu ülkelerden birinin vatandaşı olan şirketler için; başka koşulları da var. Son başvuru 29 Ocak 2027 (İngilizce)",
       },
       later: "Sonradan bir şey değişirse (11 Aralık 2027'den itibaren)",
       card: "Bildirim kartı", cardIntro: "Saldırganların kullandığı bir açık ya da ürününüzün güvenliğini etkileyen veya etkileyebilecek ciddi bir olay (örneğin güncellemeye zararlı kod karışması) için. Süre, öğrendiğiniz anda başlar.",
@@ -183,6 +196,7 @@
       supportStart: "Yazılım: bu sürümün AB'de ilk sunulduğu gün. Küçük güncellemeler bu günü değiştirmez; önemli bir değişiklik yeni bir gün başlatır. Cihaz: her adet kendi gününden sayılır; bu yüzden güvenli tarafta kalmak için modelin son adedinin AB pazarına arz edildiği günü alın. Bu açıklama Komisyon'un bağlayıcı olmayan rehberine dayanır (11-15. maddeler).",
       supportMissing: "Tarihi görmek için günü ve yılı doldurun (tam yıl, 1 ile 99 arası).", supportEnd: (d) => `Destek bitişi: ${d}`,
       supportRound: "O günden sayılır ve ayın sonuna tamamlanır.",
+      supportBefore: "Bu gün 11 Aralık 2027'den önce: o günden önce piyasaya arz edilen ürün için bu süre gerekmez; ürün o günden itibaren önemli ölçüde değiştirilirse gerekir (Madde 69(2)).",
       supportShort: "Beş yıldan kısa süreye yalnızca ürünün yapısı gereği insanlar onu beş yıldan az kullanıyorsa izin var (Madde 13(8), gerekçe 60). Buna bu sayfa karar veremez. Nedenini kayda yazın; neden yoksa süre en az beş yıl olmalıdır.",
       supportFive: "Beş yıl alt sınırdır, standart cevap değildir. İnsanlar ürünü büyük olasılıkla daha uzun kullanacaksa süre de daha uzun olmalıdır (Madde 13(8), gerekçe 60).",
       supportKind: { record: { en: "Dosyanız için kayıt, İngilizce", tr: "Dosyanız için kayıt, Türkçe" }, notice: { en: "Alıcılar için cümle, İngilizce", tr: "Alıcılar için cümle, Türkçe" } },
@@ -190,7 +204,7 @@
       supportOld: "Yazılımınızın önemli ölçüde değiştirilmiş bir sürümünü piyasaya arz ettikten sonra açıkları yalnızca bu son sürümde kapatabilirsiniz; bunun için önceki sürümlerin kullanıcıları ona ücretsiz ve donanım ya da yazılımları için ek masraf olmadan geçebilmelidir (Madde 13(10)). Açıklarla ilgili diğer yükümlülükler ve bildirim yükümlülüğü sürer.",
       policy: "Bildirim politikası (taslak)", policyHint: "Bildirimler her ülkeden gelebileceği için İngilizce. Yayımlamadan önce her satırı okuyun ve özellikle 6. bölümü (legal notice) bir hukukçuya kontrol ettirin. Gün sayıları sizin hedefinizdir, yasal süre değildir.",
       txtHint: "/.well-known/security.txt adresine yükleyin. 11 ay sonra süresi dolar; yenilemeyi takviminize yazın.",
-      calendar: "Takvim dosyası", calendarHint: "security.txt yenileme gününü (süresi dolmadan iki hafta önce) ve 11 Aralık 2027'yi takviminize ekler. Destek süresini doldurduysanız bitişinden altı ay önceye bir hatırlatma da ekler.",
+      calendar: "Takvim dosyası", calendarHint: "security.txt yenileme gününü (süresi dolmadan iki hafta önce) ve 11 Aralık 2027'yi takviminize ekler. Destek süresini doldurduysanız bitişinden altı ay önceye bir hatırlatma da ekler; o gün geçtiyse eklemez.",
       addDates: "Tarihleri takvime ekle",
       print: "Yazdır ya da PDF olarak kaydet", copy: "Kopyala", copied: "Kopyalandı", download: "İndir", law: "Yasa metni",
       footer: "Bu bir rehberdir, hukuki danışmanlık değildir. Kaynak: (AB) 2024/2847 sayılı Tüzük, Komisyon'un C/2026/6013 sayılı rehberi, RFC 9116 ve ENISA'nın Ekim 2026 taslak rehberi. Son kontrol: 23 Aralık 2026.",
@@ -198,6 +212,7 @@
   };
 
   const YNU = ["yes", "no", "unsure"];
+  const REPORTING = "https://digital-strategy.ec.europa.eu/en/policies/cra-reporting";
   const STEP1 = [
     { id: "eu", q: { en: "Do you offer the product in the EU, paid or free?", tr: "Ürünü AB'de ücretli ya da ücretsiz sunuyor musunuz?" }, options: YNU },
     { id: "kind", q: { en: "What is it?", tr: "Ürün ne?" }, options: [
@@ -210,6 +225,11 @@
       ["customer", { en: "Our customer's; we develop it for them", tr: "Müşterimizin; onun için geliştiriyoruz" }]] },
     { id: "sector", q: { en: "Is it a medical, vehicle, aviation, marine or defence product?", tr: "Tıbbi cihaz, araç, havacılık, denizcilik ya da savunma ürünü mü?" }, options: ["yes", "no"] },
   ];
+  // asked only after "Open source, not commercial": an organisation behind such a project can have duties of its own (Art. 24)
+  const STEWARD = { id: "steward", q: { en: "Does your organisation support the project for the long term, for commercial use?", tr: "Kuruluşunuz projeyi ticari kullanım için uzun süreli destekliyor mu?" }, options: [
+    ["yes", { en: "Yes", tr: "Evet" }, { en: "For example a foundation or company that publishes, hosts or steers the project and plays a main role in keeping it alive, while businesses build on it.", tr: "Örneğin projeyi yayımlayan, barındıran ya da yöneten ve yaşamasında ana rolü olan bir vakıf ya da şirket; işletmeler de projeyi kendi ürünlerinde kullanıyor." }],
+    ["no", { en: "No", tr: "Hayır" }, { en: "Also when you publish it as a private person, or only give code or money to a project of others.", tr: "Projeyi kişisel olarak yayımlıyorsanız ya da başkalarının projesine yalnızca kod veya para veriyorsanız da bunu seçin." }],
+    ["unsure", { en: "Not sure", tr: "Emin değilim" }]] };
   const FIELDS = [
     { id: "company", label: { en: "Company name", tr: "Şirket adı" } },
     { id: "products", label: { en: "Products and versions the policy covers", tr: "Politikanın kapsadığı ürünler ve sürümler" }, hint: "Acme Desktop 3.x, Acme Mobile" },
@@ -237,6 +257,8 @@
     ["importer", { en: "We are in the EU and are the first to offer it there", tr: "AB'deyiz ve ürünü AB'de ilk sunan biziz" }, { en: "The name on it is of a company outside the EU. You are an importer.", tr: "Üzerindeki ad AB dışındaki bir şirketin. İthalatçısınız." }],
     ["distributor", { en: "It is already on the EU market, and we sell it on unchanged", tr: "Ürün zaten AB pazarında; değiştirmeden satıyoruz" }, { en: "Also when the company named on it is in the EU. You are a distributor.", tr: "Üzerinde adı olan şirket AB'deyse de böyle. Dağıtıcısınız." }],
     ["unsure", { en: "Not sure, or our company is outside the EU", tr: "Emin değilim ya da şirketimiz AB dışında" }]] };
+  // asked right after the question of step 1 that makes it matter
+  const FOLLOW_UP = { kind: STEWARD, role: CHAIN };
 
   const $ = (id) => document.getElementById(id);
   // a link can name the language, as in #tr; nothing else is read from the address or written to it
@@ -363,6 +385,7 @@
     document.documentElement.lang = lang;
     document.title = t.pageTitle;
     for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
+    drawKeep();
     $("footer").append(" ", ...SOURCES.flatMap((s, i) => [i ? " · " : "", link(s.url, s.name[lang])]));
     const version = document.querySelector('meta[name="version"]').content;
     if (version) $("footer").append(` · ${t.version} ${version}`);
@@ -373,7 +396,7 @@
     t.steps.forEach((name, i) => $("steps").querySelectorAll("button")[i].replaceChildren(
       el("span", { className: "label" }, name), ...(i === 3 ? [el("span", { className: "optional" }, t.optional)] : [])));
     $("form").replaceChildren(
-      panel(1, heading(t.step1), ...STEP1.flatMap((q) => [choice(q.id, q.q, q.options), ...(q.id === "role" ? [Object.assign(choice(CHAIN.id, CHAIN.q, CHAIN.options), { id: "chainQ" })] : [])]),
+      panel(1, heading(t.step1), ...STEP1.flatMap((q) => [choice(q.id, q.q, q.options), ...[FOLLOW_UP[q.id]].filter(Boolean).map((f) => Object.assign(choice(f.id, f.q, f.options), { id: `${f.id}Q` }))]),
         el("div", { id: "interim", ariaLive: "polite" }), classQuestion(), navRow(el("button", { type: "submit", id: "next" }))),
       panel(2, heading(t.step2), ...DUTIES.map((d) => choice(d.id, d.question, YNU)),
         el("p", { className: "hint", id: "unanswered" }),
@@ -394,6 +417,56 @@
         else if (input.name) input.value = old[input.name] ?? "";
       }
     }
+  }
+
+  /** What a file of saved answers may hold: the fields of the form, and for a choice its values. */
+  function known() {
+    const fields = {};
+    for (const input of $("form").elements) {
+      if (!input.name) continue;
+      if (input.type === "radio") (fields[input.name] ??= []).push(input.value);
+      else fields[input.name] = input.type === "checkbox" ? "flag" : "text";
+    }
+    return fields;
+  }
+
+  /** Puts the answers of a file into the form. A field that the file does not have gets what the page starts with. */
+  function fill(saved) {
+    for (const input of $("form").elements) {
+      if (input.type === "radio") input.checked = saved[input.name] === input.value;
+      else if (input.type === "checkbox") input.checked = saved[input.name] === true;
+      else if (input.name) input.value = saved[input.name] ?? [...FIELDS, ...SUPPORT].find((f) => f.id === input.name)?.value ?? "";
+    }
+  }
+
+  /** Reads a file of saved answers in the browser. A file that cannot be used changes nothing but the note. */
+  function openFile(file) {
+    const say = (text) => { $("keepNote").textContent = text(T[lang]); };
+    if (file.size > 1_000_000) return say((t) => t.keepError.foreign);
+    return file.text().then((text) => {
+      const found = openAnswers(text, known());
+      if (found.error) return say((t) => t.keepError[found.error]);
+      fill(found.answers);
+      touched.clear();
+      collapsed = Boolean(found.answers.area);
+      if (step === 2 && !scope(answers()).duties) step = 3;
+      show();
+      return say((t) => t.keepOpened(found.saved, found.ignored));
+    }, () => say((t) => t.keepError.broken));
+  }
+
+  /** Saving and opening the answers, below the line about privacy. The file never leaves the device. */
+  function drawKeep() {
+    const t = T[lang];
+    const pick = el("input", { type: "file", accept: ".json,application/json", hidden: true, id: "keepFile" });
+    pick.addEventListener("change", () => {
+      if (pick.files[0]) openFile(pick.files[0]);
+      pick.value = "";
+    });
+    $("keep").replaceChildren(el("p", {}, t.keep),
+      el("div", { className: "actions" }, button(t.keepSave, () => download("resilkit-answers.json", saveAnswers(answers(), Object.keys(known()), new Date())), { className: "plain" }),
+        button(t.keepOpen, () => pick.click(), { className: "plain" }), pick),
+      el("p", { id: "keepNote", role: "status" }));
   }
 
   /** The decision first. A clear "yes" keeps its reason closed; the other answers need theirs to be read. */
@@ -418,6 +491,8 @@
     }
     drawClass(a, s);
     $("chainQ").hidden = a.role !== "reseller";
+    // hidden also when another answer decides first, such as "we resell it"
+    $("stewardQ").hidden = !s.stewards;
     $("next").textContent = s.duties ? t.next : t.toResult;
     $("step2").disabled = !s.duties;
     const open = DUTIES.filter((d) => !a[d.id]).length;
@@ -439,8 +514,9 @@
     if ($("supportEnd").textContent !== end) $("supportEnd").replaceChildren(period ? el("strong", {}, end) : end);
     const open = [...$("supportOut").querySelectorAll("details")].map((d) => d.open);
     $("supportOut").replaceChildren(...(period ? [el("p", { className: "note" }, t.supportRound),
+      ...(period.old ? [el("p", {}, t.supportBefore)] : []),
       ...(period.years < 5 ? [el("p", {}, t.supportShort)] : period.years === 5 ? [el("p", {}, t.supportFive)] : []),
-      ...supportTexts(a).map((x, i) => el("details", { className: "more", open: Boolean(open[i]) }, el("summary", {}, t.supportKind[x.kind][x.lang]), ...textBlock(x.name, x.text))),
+      ...supportTexts(a).map((x, i) => el("details", { className: "more", open: Boolean(open[i]) }, el("summary", {}, t.supportKind[x.kind][x.lang]), ...textBlock(x.name, x.text, x.lang))),
       el("div", { className: "actions" }, button(t.addDates, () => download("resilkit.ics", calendar(a, new Date(), lang)), { className: "plain" })),
       el("p", { className: "note" }, t.supportKeep, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance)), el("p", { className: "note" }, t.supportOld)] : []));
   }
@@ -467,10 +543,13 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  function textBlock(name, text) {
+  /** A text to copy or download. `textLang` names its language when that can differ from the page, so a screen reader changes its voice. */
+  function textBlock(name, text, textLang) {
     const t = T[lang];
-    const copy = el("button", { type: "button", className: "plain" }, t.copy);
+    // polite: "Copied" is read out without moving the focus
+    const copy = el("button", { type: "button", className: "plain", ariaLive: "polite" }, t.copy);
     const pre = el("pre", { tabIndex: 0 }, text);
+    if (textLang) pre.lang = textLang;
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(text);
@@ -482,7 +561,8 @@
     const save = button(t.download, () => download(name, text));
     return [el("div", { className: "actions" }, save, copy), pre];
   }
-  const fileBlock = (name, title, hint, text) => [el("h3", {}, title), el("p", { className: "hint" }, hint), ...textBlock(name, text)];
+  // the two files are in English in both languages of the page
+  const fileBlock = (name, title, hint, text) => [el("h3", {}, title), el("p", { className: "hint" }, hint), ...textBlock(name, text, "en")];
 
   // only the plan goes on paper, not the whole result
   function printPlan() {
@@ -545,19 +625,25 @@
         el("div", { className: "actions" }, button(t.planPrint, printPlan)),
         el("details", { className: "more plan" }, el("summary", {}, t.planOpen), ...textBlock(`incident-plan-${lang}.txt`, plan(a, lang))),
         el("h3", { className: "section" }, t.drafts), el("p", {}, t.draftsHint),
-        ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text))),
+        ...reports(a).map((r) => el("details", { className: "more draft" }, el("summary", {}, `${t.draftKind[r.kind]}: ${t.draftStage[r.stage]}`), ...textBlock(r.name, r.text, "en"))),
         el("p", { className: "note" }, t.draftsSource, " ", link(GLOSSARY, t.draftsLink)),
         el("details", { className: "more platform" }, el("summary", {}, t.platformTitle), el("p", {}, t.overdue), el("p", {}, t.unavailable),
           el("p", { className: "note" }, link(FAQ, t.platformLink))),
         el("h3", { className: "section" }, t.notices), el("p", {}, t.noticesHint),
-        ...userNotices(a).map((n) => el("details", { className: "more notice" }, el("summary", {}, t.noticeLang[n.lang]), ...textBlock(n.name, n.text))),
+        ...userNotices(a).map((n) => el("details", { className: "more notice" }, el("summary", {}, t.noticeLang[n.lang]), ...textBlock(n.name, n.text, n.lang))),
         el("p", { className: "note" }, t.noticesSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.noticesLink)),
         el("h3", { className: "section" }, t.advisories), el("p", {}, t.advisoriesHint),
-        ...advisories(a).map((n) => el("details", { className: "more advisory" }, el("summary", {}, t.advisoryLang[n.lang]), ...textBlock(n.name, n.text))),
+        ...advisories(a).map((n) => el("details", { className: "more advisory" }, el("summary", {}, t.advisoryLang[n.lang]), ...textBlock(n.name, n.text, n.lang))),
         el("p", { className: "note" }, t.advisoriesWait, " ", link("https://github.com/secvisogram/secvisogram", "Secvisogram")));
     }
+    // an organisation behind an open source project: its own short list, never the list of the manufacturer
+    if (s.stewards?.length) {
+      out.push(el("h3", { className: "section" }, t.stewards), el("p", { className: "note" }, t.stewardsWhen, " ", link(REPORTING, t.stewardsSource)),
+        el("ul", { className: "stewards" }, ...s.stewards.map((item) => el("li", {}, item.text[lang], " ", refLink(item.ref)))),
+        el("p", { className: "note" }, t.stewardsNote));
+    }
     if (!s.duties) out.push(filesOffer());
-    out.push(navRow(...(s.duties ? [button(t.print, () => window.print(), { className: "plain" })] : []),
+    out.push(navRow(...(s.duties || s.stewards?.length ? [button(t.print, () => window.print(), { className: "plain" })] : []),
       button(t.back, () => go(s.duties ? 2 : 1), { className: "plain" })));
     $("results").replaceChildren(...out);
   }
@@ -573,14 +659,14 @@
       el("div", { className: "actions" }, button(t.download, () => download("resilkit.ics", calendar(a, now, lang)))),
       // only the manufacturer draws it up
       ...(scope(a).duties ? [el("h3", { className: "section" }, t.declarations), el("p", {}, t.declarationsHint),
-        ...declarations(a).map((d) => el("details", { className: "more draft" }, el("summary", {}, t.declarationKind[d.kind]), ...textBlock(d.name, d.text))),
+        ...declarations(a).map((d) => el("details", { className: "more draft" }, el("summary", {}, t.declarationKind[d.kind]), ...textBlock(d.name, d.text, "en"))),
         el("p", { className: "note" }, t.declarationsKeep),
         // the place that fits the answer comes first; a device often comes with software
         el("h3", { className: "section" }, t.ce), el("p", {}, t.ceWhen),
         ...(a.kind === "device" ? ["device", "software"] : ["software", "device"]).map((kind) => el("p", { className: "ce" }, t.cePlace[kind])),
         el("p", { className: "note" }, t.ceBody, " ", link("https://single-market-economy.ec.europa.eu/single-market/goods/ce-marking_en", t.ceLink)),
         el("h3", { className: "section" }, t.userInfo), el("p", {}, t.userInfoHint),
-        ...["en", "tr"].map((l) => el("details", { className: "more userinfo" }, el("summary", {}, t.userInfoLang[l]), ...textBlock(`user-information-${l}.md`, userInformation(a, l)))),
+        ...["en", "tr"].map((l) => el("details", { className: "more userinfo" }, el("summary", {}, t.userInfoLang[l]), ...textBlock(`user-information-${l}.md`, userInformation(a, l), l))),
         el("p", { className: "note" }, t.userInfoKeep)] : []));
   }
 

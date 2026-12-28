@@ -21,8 +21,11 @@ const chrome = [
 ].find((path) => path && existsSync(path));
 const skip = !chrome && !process.env.CI && "Chrome was not found";
 
-/** Runs `steps` in the page, with the helpers below, and returns what it returns. `change` can edit the page before. */
-function inPage(steps, change = (page) => page, { browser = "en-US", hash = "" } = {}) {
+/**
+ * Runs `steps` in the page, with the helpers below, and returns what it returns. `change` can edit the page before.
+ * With `paper` the page is printed on that paper after the steps, and the number of pages is returned.
+ */
+function inPage(steps, change = (page) => page, { browser = "en-US", hash = "", paper = "" } = {}) {
   const helpers = `
     const $ = (id) => document.getElementById(id);
     const results = $("results");
@@ -42,9 +45,14 @@ function inPage(steps, change = (page) => page, { browser = "en-US", hash = "" }
   try {
     const page = change(readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8"));
     const file = join(folder, "page.html");
-    writeFileSync(file, page.replace("</body>", () => `${script}</body>`));
+    writeFileSync(file, page.replace("</body>", () => `${paper && `<style>@page { size: ${paper}; }</style>`}${script}</body>`));
+    const start = ["--headless", "--disable-gpu", "--no-first-run", `--accept-lang=${browser}`, `--user-data-dir=${join(folder, "profile")}`];
+    if (paper) {
+      execFileSync(chrome, [...start, "--no-pdf-header-footer", `--print-to-pdf=${join(folder, "page.pdf")}`, pathToFileURL(file).href + hash], { timeout: 30_000, stdio: "ignore" });
+      return readFileSync(join(folder, "page.pdf"), "latin1").match(/\/Type\s*\/Page\b/g).length;
+    }
     // the page starts in the language of the browser, so the tests fix it
-    const dom = execFileSync(chrome, ["--headless", "--disable-gpu", "--no-first-run", `--accept-lang=${browser}`, `--user-data-dir=${join(folder, "profile")}`, "--dump-dom", pathToFileURL(file).href + hash],
+    const dom = execFileSync(chrome, [...start, "--dump-dom", pathToFileURL(file).href + hash],
       { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "ignore"] });
     const out = JSON.parse(decodeURIComponent(dom.match(/data-out="([^"]*)"/)[1]));
     assert.equal(out.error, undefined);
@@ -61,6 +69,28 @@ test("page: a maker gets the list and both files", { skip }, () => {
   assert.equal(out.files.length, 2);
   assert.match(out.files[0], /Organisation: Acme/);
   assert.match(out.files[1], /^Contact: mailto:security@example\.com/);
+});
+
+test("page: only an open source project is asked about long-term support, and a steward gets its own list in both languages", { skip }, () => {
+  const out = inPage(`const hidden = () => $("stewardQ").hidden; const text = (selector) => results.querySelector(selector)?.textContent ?? "";
+    const read = () => ({ items: results.querySelectorAll(".stewards li").length, linked: results.querySelectorAll(".stewards li small a").length, maker: results.querySelectorAll(".duties li, .assessment, .draft, .plan").length,
+      title: text("h3.section"), print: [...results.querySelectorAll(".nav-row button")].length, when: results.querySelector(".stewards")?.previousElementSibling.textContent ?? "", note: results.querySelector(".stewards")?.nextElementSibling.textContent ?? "" });
+    const empty = hidden(); maker(); const software = hidden(); pick("kind", "oss"); const asked = [hidden(), $("stewardQ").querySelectorAll("input").length]; show(); const open = read();
+    step(1); pick("steward", "no"); show(); const no = read(); step(1); pick("steward", "yes"); const step2 = $("step2").disabled; show(); const en = read(); otherLang(); const tr = read(); otherLang();
+    step(1); pick("role", "reseller"); const reseller = hidden(); show(); const sold = read(); step(1); pick("role", "own"); pick("kind", "software"); const back = hidden(); show();
+    return { empty, software, asked, open, no, step2, en, tr, reseller, sold, back, after: read() };`);
+  assert.deepEqual([out.empty, out.software, out.asked, out.reseller, out.back], [true, true, [false, 3], true, true]);
+  for (const none of [out.open, out.no, out.sold]) assert.deepEqual([none.items, none.maker], [0, 0]);
+  // the list can be printed, next to the button back
+  assert.deepEqual([out.no.print, out.en.print], [1, 2]);
+  assert.equal(out.step2, true);
+  assert.deepEqual([out.en.items, out.en.linked, out.en.maker, out.en.title], [7, 7, 0, "Your duties as a steward"]);
+  assert.match(out.en.when, /^They apply from 11 December 2027, the reports too \(Art\. 71\(2\)\)/);
+  assert.match(out.en.note, /^With only non-technical support, such as money, you do not have to report/);
+  assert.deepEqual([out.tr.items, out.tr.linked, out.tr.maker, out.tr.title], [7, 7, 0, "Açık kaynak yazılım sorumlusu olarak yükümlülükleriniz"]);
+  assert.match(out.tr.when, /^Bildirimler dahil 11 Aralık 2027'den itibaren \(Madde 71\(2\)\)/);
+  // back to a product that is sold: the hidden answer changes nothing
+  assert.deepEqual([out.after.items, out.after.maker > 0], [0, true]);
 });
 
 test("page: a reseller does not get the list of the manufacturer", { skip }, () => {
@@ -91,6 +121,17 @@ test("page: a reseller is asked whether it is an importer or a distributor and g
   assert.deepEqual([out.unsure.titles, out.unsure.items, out.unsure.linked], [["Your duties as an importer", "Your duties as a distributor"], [9, 7], 16]);
   // back to "Ours": the answer to the hidden question changes nothing
   assert.deepEqual([out.after.items, out.after.maker > 0], [[], true]);
+});
+
+test("page: a text in another language than the page names its language, and \"Copied\" is announced", { skip }, () => {
+  const out = inPage(`const read = () => { const pres = [...document.querySelectorAll("#results pre, #files pre, #supportOut pre")]; const turkish = (p) => /[ğışİĞŞ]/.test(p.textContent);
+      return { page: document.documentElement.lang, wrong: pres.filter((p) => (p.lang || document.documentElement.lang) !== (turkish(p) ? "tr" : "en")).map((p) => p.lang + ": " + p.textContent.slice(0, 40)),
+        tr: pres.filter((p) => p.lang === "tr").length, en: pres.filter((p) => p.lang === "en").length, all: pres.length, live: [...document.querySelectorAll("#files .actions button.plain")].every((b) => b.ariaLive === "polite") }; };
+    maker(); details(); type("supportFrom", "2027-12-15"); type("supportYears", "7"); show(); step(4); const en = read(); otherLang(); show(); step(4); return { en, tr: read() };`);
+  // each draft exists once in English and once in Turkish, apart from the files, the reports and the declarations, which are English only
+  assert.deepEqual([out.en.page, out.en.wrong, out.en.live], ["en", [], true]);
+  assert.deepEqual([out.tr.page, out.tr.wrong, out.tr.live], ["tr", [], true]);
+  assert.ok(out.en.tr >= 3 && out.tr.en >= 5, JSON.stringify([out.en.tr, out.tr.en]));
 });
 
 test("page: the files follow every change of the fields", { skip }, () => {
@@ -212,8 +253,8 @@ test("page: small companies find where to get help, closed, in both languages, a
   }
   assert.deepEqual(out.en[0].links, out.tr[0].links);
   // where appropriate, different in each country, no promise outside the EU, and how long the money is there
-  assert.match(out.en[0].text, /where appropriate.*\(Art\. 33\(1\)\).*different in each country.*outside the EU, ask first.*can apply for: it pays half of the costs of a project.*Only for companies established in the EU or the EEA.*by 29 January 2027/s);
-  assert.match(out.tr[0].text, /uygun olduğunda.*\(Madde 33\(1\)\).*her ülkede farklı.*AB dışındaysa.*önce sorun.*başvurabileceği bir hibe: .*projenin masrafının yarısını.*Yalnızca AB ya da AEA'da kurulu.*29 Ocak 2027/s);
+  assert.match(out.en[0].text, /where appropriate.*\(Art\. 33\(1\)\).*different in each country.*outside the EU, ask first.*can apply for: it pays half of the costs of a project.*Only for companies established in the EU or the EEA whose beneficial owner is a citizen of one of these countries.*by 29 January 2027/s);
+  assert.match(out.tr[0].text, /uygun olduğunda.*\(Madde 33\(1\)\).*her ülkede farklı.*AB dışındaysa.*önce sorun.*başvurabileceği bir hibe: .*projenin masrafının yarısını.*Yalnızca AB ya da AEA'da kurulu ve gerçek faydalanıcısı \(nihai sahibi\) bu ülkelerden birinin vatandaşı olan şirketler.*29 Ocak 2027/s);
   assert.equal(out.reseller, 0);
 });
 
@@ -402,6 +443,24 @@ test("page: the information for users is closed below the CE mark, in both langu
   assert.equal(out.reseller, 0);
 });
 
+test("page: the plan fits on one page of A4 and Letter paper, also with long names, in both languages", { skip }, () => {
+  const long = `maker(); step(4); type("company", "Acme Industrial Automation and Embedded Systems Trading Limited Company");
+    type("products", "Acme Gateway 3000 Pro (all firmware versions), Acme Sensor Hub Mini, Acme Cloud Connector for Windows and Linux, Acme Mobile Companion for Android and iOS, Acme Field Service Toolkit, Acme Remote Diagnostics Agent");
+    type("email", "product-security-response-team@acme-industrial-automation.example.com");
+    type("formUrl", "https://www.acme-industrial-automation.example.com/en/company/product-security/report-a-vulnerability-or-incident/form");
+    show(); document.body.classList.add("only-plan");`;
+  for (const browser of ["en-US", "tr-TR"]) for (const paper of ["A4", "letter"]) assert.equal(inPage(long, undefined, { browser, paper }), 1, `${browser} ${paper}`);
+});
+
+test("page: a day before 11 December 2027 gets the note about earlier products, in both languages", { skip }, () => {
+  const out = inPage(`const text = () => $("supportOut").textContent; maker(); step(4); type("supportFrom", "2020-01-15"); type("supportYears", "5"); const en = text();
+    otherLang(); const tr = text(); otherLang(); type("supportFrom", "2027-12-11"); return { en, tr, later: text(), end: $("supportEnd").textContent };`);
+  assert.match(out.en, /This day is before 11 December 2027: .*does not need this period, unless it is substantially modified from that day on \(Art\. 69\(2\)\)/);
+  assert.match(out.tr, /Bu gün 11 Aralık 2027'den önce: .*bu süre gerekmez; ürün o günden itibaren önemli ölçüde değiştirilirse gerekir \(Madde 69\(2\)\)/);
+  assert.doesNotMatch(out.later, /before 11 December 2027/);
+  assert.equal(out.end, "End of support: 31 December 2032");
+});
+
 test("page: the support period works without the other fields, in both languages, and only for a manufacturer", { skip }, () => {
   const out = inPage(`const read = () => ({ hidden: $("support").hidden, open: $("support").open, end: $("supportEnd").textContent, text: $("supportOut").textContent, files: files().length,
       texts: [...$("supportOut").querySelectorAll("details")].map((d) => ({ open: d.open, text: d.querySelector("pre").textContent })), years: $("supportYears").value });
@@ -439,4 +498,53 @@ test("page: the dates can be downloaded as a calendar file, and the component li
     return { saved, tools: [...results.querySelectorAll(".duties li li a")].map((a) => a.textContent) };`);
   assert.deepEqual(out.saved, ["resilkit.ics"]);
   assert.deepEqual(out.tools, ["Syft", "cdxgen"]);
+});
+
+// a file picker cannot be clicked here, so the tests hand the page a file whose text is there at once
+const KEEP = `let saved = ""; const B = Blob; window.Blob = function (parts, options) { saved = parts[0]; return new B(parts, options); };
+    let name = ""; HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    const keep = (text) => [...$("keep").querySelectorAll("button")].find((b) => b.textContent === text).click();
+    const give = (text, size) => { const input = $("keepFile"); Object.defineProperty(input, "files", { configurable: true, value: [{ size: size ?? text.length, text: () => ({ then: (ok) => { ok(text); } }) }] });
+      input.dispatchEvent(new Event("change")); return $("keepNote").textContent; };
+    const state = () => { step(4); const made = files(); show(); return { result: results.textContent, files: made, company: $("company").value, days: $("ackDays").value, turkish: document.querySelector('[name="turkish"]').checked, years: $("supportYears").value }; };`;
+
+test("page: answers saved to a file and opened in another browser give the same result and the same files", { skip }, () => {
+  const first = inPage(`${KEEP} maker(); pick("area", "network"); pick("product-network", "vpn"); pick("report", "yes"); pick("sbom", "no"); pick("updates", "unsure"); details();
+    type("ackDays", "3"); type("formUrl", ""); document.querySelector('[name="turkish"]').click(); type("supportFrom", "2027-12-15"); type("supportYears", "7");
+    const before = state(); keep("Save my answers"); return { before, saved, name, stored: [localStorage.length, sessionStorage.length, document.cookie] };`);
+  assert.equal(first.name, "resilkit-answers.json");
+  assert.deepEqual(first.stored, [0, 0, ""]);
+  const file = JSON.parse(first.saved);
+  assert.deepEqual([file.resilkit, /^\d{4}-\d\d-\d\d$/.test(file.saved)], [1, true]);
+  assert.deepEqual([file.answers.kind, file.answers.area, file.answers["product-network"], file.answers.sbom, file.answers.company, file.answers.ackDays, file.answers.turkish, file.answers.supportYears],
+    ["software", "network", "vpn", "no", "Acme", "3", true, "7"]);
+  // another browser, in Turkish, with other answers already on the page
+  const second = inPage(`${KEEP} pick("eu", "no"); type("company", "Other"); type("fixDays", "1"); const note = give(${JSON.stringify(first.saved)}); otherLang(); return { note, after: state() };`, undefined, { browser: "tr-TR" });
+  assert.match(second.note, /^\d{4}-\d\d-\d\d tarihinde kaydedilen cevaplar açıldı\.$/);
+  assert.deepEqual(second.after, first.before);
+});
+
+test("page: a file that cannot be used changes nothing and says why, in both languages", { skip }, () => {
+  const out = inPage(`${KEEP} maker(); details(); const before = JSON.stringify(state());
+    const notes = [give("not json"), give('{"name":"package"}'), give('{"resilkit":2,"answers":{}}'), give('{"resilkit":1,"answers":{}}', 2_000_000)]; const same = JSON.stringify(state()) === before;
+    otherLang(); const tr = [give("{"), give("[]"), give('{"resilkit":9,"answers":{}}')];
+    otherLang(); const some = give(JSON.stringify({ resilkit: 1, saved: "2026-12-26", answers: { eu: "yes", kind: "<b>", role: "own", company: "<b>Beta</b>", ackDays: "9", evil: "x", onclick: "alert(1)" } }));
+    return { notes, same, tr, some, role: document.querySelector('[name="role"]:checked').value, kind: document.querySelector('[name="kind"]:checked')?.value ?? "", company: $("company").value, email: $("email").value,
+      days: [$("ackDays").value, $("triageDays").value], html: document.querySelectorAll("b").length, marked: marked(), status: $("keepNote").getAttribute("role"), picker: [$("keepFile").hidden, $("keepFile").accept, $("keepFile").closest("form")] };`);
+  assert.deepEqual(out.notes, ["This file cannot be read. Your answers on the page are unchanged.", "This is not a file of saved answers from this page. Your answers on the page are unchanged.",
+    "This file comes from a newer version of the page. Reload the page and try again. Your answers on the page are unchanged.", "This is not a file of saved answers from this page. Your answers on the page are unchanged."]);
+  assert.equal(out.same, true);
+  assert.deepEqual(out.tr, ["Bu dosya okunamıyor. Sayfadaki cevaplarınız değişmedi.", "Bu, bu sayfadan kaydedilmiş bir cevap dosyası değil. Sayfadaki cevaplarınız değişmedi.",
+    "Bu dosya sayfanın daha yeni bir sürümünden geliyor. Sayfayı yenileyip yeniden deneyin. Sayfadaki cevaplarınız değişmedi."]);
+  // unknown fields and values are left out and counted; typed text stays text; a field that the file lacks gets its start value
+  assert.equal(out.some, "The saved answers of 2026-12-26 are open. 3 entries of the file did not fit this version of the page and were left out.");
+  assert.deepEqual([out.role, out.kind, out.company, out.email, out.days, out.html, out.marked], ["own", "", "<b>Beta</b>", "", ["9", "14"], 0, 0]);
+  assert.deepEqual([out.status, out.picker], ["status", [true, ".json,application/json", null]]);
+});
+
+test("page: the line about privacy says how the answers can be kept, in both languages", { skip }, () => {
+  const out = inPage(`const read = () => ({ privacy: $("privacy").textContent, keep: $("keep").textContent }); const en = read(); otherLang(); return { en, tr: read() };`);
+  assert.match(out.en.privacy, /They are not sent or stored, and they are gone when you close the page/);
+  assert.match(out.en.keep, /save your answers to a file on your own device and open it here again\. The file is read in your browser and is not sent anywhere\.Save my answersOpen saved answers/);
+  assert.match(out.tr.keep, /kendi cihazınızda bir dosyaya kaydedin ve o dosyayı burada yeniden açın\. Dosya tarayıcınızda okunur, hiçbir yere gönderilmez\.Cevaplarımı kaydetKayıtlı cevapları aç/);
 });
