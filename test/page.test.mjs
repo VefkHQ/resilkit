@@ -71,6 +71,28 @@ test("page: a maker gets the list and both files", { skip }, () => {
   assert.match(out.files[1], /^Contact: mailto:security@example\.com/);
 });
 
+test("page: only an open source project is asked about long-term support, and a steward gets its own list in both languages", { skip }, () => {
+  const out = inPage(`const hidden = () => $("stewardQ").hidden; const text = (selector) => results.querySelector(selector)?.textContent ?? "";
+    const read = () => ({ items: results.querySelectorAll(".stewards li").length, linked: results.querySelectorAll(".stewards li small a").length, maker: results.querySelectorAll(".duties li, .assessment, .draft, .plan").length,
+      title: text("h3.section"), print: [...results.querySelectorAll(".nav-row button")].length, when: results.querySelector(".stewards")?.previousElementSibling.textContent ?? "", note: results.querySelector(".stewards")?.nextElementSibling.textContent ?? "" });
+    const empty = hidden(); maker(); const software = hidden(); pick("kind", "oss"); const asked = [hidden(), $("stewardQ").querySelectorAll("input").length]; show(); const open = read();
+    step(1); pick("steward", "no"); show(); const no = read(); step(1); pick("steward", "yes"); const step2 = $("step2").disabled; show(); const en = read(); otherLang(); const tr = read(); otherLang();
+    step(1); pick("role", "reseller"); const reseller = hidden(); show(); const sold = read(); step(1); pick("role", "own"); pick("kind", "software"); const back = hidden(); show();
+    return { empty, software, asked, open, no, step2, en, tr, reseller, sold, back, after: read() };`);
+  assert.deepEqual([out.empty, out.software, out.asked, out.reseller, out.back], [true, true, [false, 3], true, true]);
+  for (const none of [out.open, out.no, out.sold]) assert.deepEqual([none.items, none.maker], [0, 0]);
+  // the list can be printed, next to the button back
+  assert.deepEqual([out.no.print, out.en.print], [1, 2]);
+  assert.equal(out.step2, true);
+  assert.deepEqual([out.en.items, out.en.linked, out.en.maker, out.en.title], [7, 7, 0, "Your duties as a steward"]);
+  assert.match(out.en.when, /^They apply from 11 December 2027, the reports too \(Art\. 71\(2\)\)/);
+  assert.match(out.en.note, /^With only non-technical support, such as money, you do not have to report/);
+  assert.deepEqual([out.tr.items, out.tr.linked, out.tr.maker, out.tr.title], [7, 7, 0, "Açık kaynak yazılım sorumlusu olarak yükümlülükleriniz"]);
+  assert.match(out.tr.when, /^Bildirimler dahil 11 Aralık 2027'den itibaren \(Madde 71\(2\)\)/);
+  // back to a product that is sold: the hidden answer changes nothing
+  assert.deepEqual([out.after.items, out.after.maker > 0], [0, true]);
+});
+
 test("page: a reseller does not get the list of the manufacturer", { skip }, () => {
   assert.equal(inPage(`maker(); pick("role", "reseller"); show(); return results.querySelectorAll(".duties li").length;`), 0);
 });
