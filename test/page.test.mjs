@@ -364,6 +364,69 @@ test("page: the area closes after a click, stays open for the keyboard, and Chan
   assert.deepEqual(out, { keyboard: 7, mouse: 1, other: 1, changed: 7, focus: "identity" });
 });
 
+test("page: the risk assessment is a closed card of the last step, in both languages, and only for a manufacturer", { skip }, () => {
+  const out = inPage(`const read = () => ({ lang: document.documentElement.lang, hidden: $("risk").hidden, open: $("risk").open, title: $("risk").querySelector("summary").textContent,
+      parts: $("risk").querySelectorAll(":scope > h3").length, sets: $("risk").querySelectorAll("fieldset").length, areas: $("risk").querySelectorAll("textarea").length,
+      count: $("riskCount").textContent, role: $("riskCount").getAttribute("role"), drafts: [...$("riskOut").querySelectorAll("summary")].map((s) => s.textContent),
+      first: [...$("riskOut").querySelectorAll("pre")].map((pre) => pre.textContent.split("\\n")[0]), keep: $("riskOut").querySelector(".note").textContent,
+      unlabelled: [...$("risk").querySelectorAll("input, textarea")].filter((f) => f.type === "radio" ? !f.closest("fieldset").querySelector("legend") : f.labels.length !== 1).length,
+      undescribed: [...$("risk").querySelectorAll("[aria-describedby]")].filter((f) => !$(f.getAttribute("aria-describedby"))).length });
+    pick("eu", "yes"); pick("kind", "software"); pick("role", "reseller"); pick("sector", "no"); step(4); const reseller = $("risk").hidden;
+    maker(); step(4); const en = read(); otherLang(); return { reseller, en, tr: read() };`);
+  assert.equal(out.reseller, true);
+  assert.deepEqual([out.en.lang, out.en.hidden, out.en.open, out.en.title], ["en", false, false, "Risk assessment (optional)"]);
+  // five parts; 13 requirements, each with its note; six longer answers and the eight points about flaws
+  assert.deepEqual([out.en.parts, out.en.sets, out.en.areas, out.en.unlabelled, out.en.undescribed], [5, 13, 27, 0, 0]);
+  assert.deepEqual([out.en.count, out.en.role], ["Still open: 28 points. Each is marked OPEN in the draft.", "status"]);
+  assert.deepEqual(out.en.drafts, ["Draft in English", "Draft in Turkish"]);
+  assert.match(out.en.first[0], /^\*\*DRAFT\. Writing it does not show that the product complies with the Cyber Resilience Act\. Still open: 28 points, each marked OPEN\. A guide, not legal advice\./);
+  assert.match(out.en.first[1], /^\*\*TASLAK\./);
+  assert.match(out.en.keep, /update it as appropriate during the support period \(Art\. 13\(3\) and \(4\)\)\. The draft is a start: writing it does not show that the product complies\./);
+  assert.deepEqual([out.tr.lang, out.tr.title, out.tr.count, out.tr.drafts], ["tr", "Risk değerlendirmesi (isteğe bağlı)", "Cevaplanmamış nokta: 28. Her biri taslakta CEVAPSIZ diye işaretli.", ["İngilizce taslak", "Türkçe taslak"]]);
+  assert.deepEqual([out.tr.parts, out.tr.sets, out.tr.areas, out.tr.unlabelled], [5, 13, 27, 0]);
+  assert.match(out.tr.keep, /Madde 13\(3\) ve \(4\)/);
+});
+
+test("page: the risk assessment asks how or why only after an answer, and the answers go into both drafts", { skip }, () => {
+  const out = inPage(`maker(); details(); step(4); $("risk").open = true;
+    const note = (id) => { const f = $("req-" + id + "-note").closest(".field"); return [f.hidden, f.querySelector("label").textContent, f.querySelector(".hint").hidden]; };
+    const before = note("a"); const start = $("riskCount").textContent;
+    type("riskProduct", "Acme 1, version 2"); type("riskPurpose", "Shops take payments with it"); type("riskYears", "6"); type("risks", "Someone guesses the password\\n\\n<b>An update is replaced</b>");
+    pick("req-a", "yes"); const how = note("a"); pick("req-b", "no"); const why = note("b"); const unexplained = $("riskCount").textContent; type("req-b-note", "It has no settings");
+    type("handle-3", "A test before each release");
+    const texts = [...$("riskOut").querySelectorAll("pre")].map((pre) => pre.textContent);
+    otherLang(); const kept = [$("risk").open, $("risks").value.split("\\n").length, $("riskYears").value, document.querySelector('[name="req-b"]:checked').value, note("b")[1], $("riskCount").textContent];
+    return { before, start, how, why, unexplained, texts, kept, html: $("risk").querySelectorAll("b").length, marked: marked() };`);
+  assert.deepEqual(out.before, [true, "How is it met, and which risks does it answer?", false]);
+  assert.deepEqual(out.how, [false, "How is it met, and which risks does it answer?", false]);
+  assert.deepEqual(out.why, [false, "Why does it not apply?", true]);
+  // the contact address of the files answers point 6 of the handling, so 27 are open at the start
+  assert.equal(out.start, "Still open: 27 points. Each is marked OPEN in the draft.");
+  // purpose, years and risks are answered; (a) lacks its "how" and (b) its "why", so both still count
+  assert.equal(out.unexplained, "Still open: 24 points. Each is marked OPEN in the draft.");
+  const [en, tr] = out.texts;
+  for (const part of ["Product, with the version or model: Acme 1, version 2", "Manufacturer: Acme", "Intended purpose: Shops take payments with it", "Expected time in use: 6 years", "- R1: Someone guesses the password\n- R2: ",
+    "Applies to this product: no\n- Why not: It has no settings", "say how", "How we do it: A test before each release", "<security@example.com>", "Still open: 22 points"]) assert.ok(en.includes(part), part);
+  for (const part of ["Acme 1, version 2", "6 yıl", "It has no settings", "A test before each release", "CEVAPSIZ"]) assert.ok(tr.includes(part), part);
+  assert.ok(!en.includes("<b>") && !tr.includes("<b>"));
+  assert.deepEqual([out.html, out.marked], [0, 0]);
+  assert.deepEqual(out.kept, [true, 3, "6", "no", "Neden geçerli değil?", "Cevaplanmamış nokta: 22. Her biri taslakta CEVAPSIZ diye işaretli."]);
+});
+
+test("page: Enter in a one-line field of the risk assessment does not check the other fields, and a full assessment has no open point", { skip }, () => {
+  const out = inPage(`maker(); step(4); $("risk").open = true;
+    const enter = (id) => !$(id).dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    const stopped = [enter("riskProduct"), enter("riskYears"), enter("risks"), enter("req-a-note")];
+    for (const id of ["riskPurpose", "riskUse", "riskWhere", "riskAssets", "risks", "riskOther"]) type(id, "x");
+    type("riskYears", "5"); for (const set of $("risk").querySelectorAll("fieldset")) { set.querySelector('[value="yes"]').click(); type(set.querySelector("textarea").id, "x"); }
+    for (let n = 1; n <= 8; n++) type("handle-" + n, "x");
+    return { stopped, count: $("riskCount").textContent, first: $("riskOut").querySelector("pre").textContent.split("\\n")[0], marked: marked() };`);
+  assert.deepEqual(out.stopped, [true, true, false, false]);
+  assert.equal(out.count, "No point is open any more. Read every answer again.");
+  assert.match(out.first, /No point is marked OPEN any more; read every answer again\./);
+  assert.equal(out.marked, 0);
+});
+
 test("page: the drafts of the declaration are closed below the files, and only for a manufacturer", { skip }, () => {
   const out = inPage(`const read = () => [...$("files").querySelectorAll(".draft")].map((d) => ({ open: d.open, text: d.querySelector("pre").textContent }));
     const notes = {}, note = () => { notes[document.documentElement.lang] = $("files").textContent; };
@@ -496,6 +559,23 @@ test("page: answers saved to a file and opened in another browser give the same 
   const second = inPage(`${KEEP} pick("eu", "no"); type("company", "Other"); type("fixDays", "1"); const note = give(${JSON.stringify(first.saved)}); otherLang(); return { note, after: state() };`, undefined, { browser: "tr-TR" });
   assert.match(second.note, /^\d{4}-\d\d-\d\d tarihinde kaydedilen cevaplar açıldı\.$/);
   assert.deepEqual(second.after, first.before);
+});
+
+test("page: risk answers survive saving and opening, and each draft names its language", { skip }, () => {
+  const riskText = "Unexpected restart\nAyarlar sıfırlanıyor";
+  const reason = "The product has no network interfaces.";
+  const first = inPage(`${KEEP} maker(); step(4); type("risks", ${JSON.stringify(riskText)}); pick("req-j", "no");
+    type("req-j-note", ${JSON.stringify(reason)}); keep("Save my answers"); return { saved, count: $("riskCount").textContent };`);
+  const second = inPage(`${KEEP} give(${JSON.stringify(first.saved)}); step(4);
+    return { risks: $("risks").value, choice: document.querySelector('[name="req-j"]:checked')?.value,
+      reason: $("req-j-note").value, count: $("riskCount").textContent,
+      drafts: [...$("riskOut").querySelectorAll("pre")].map((pre) => ({ lang: pre.lang, text: pre.textContent })) };`);
+  assert.deepEqual([second.risks, second.choice, second.reason, second.count], [riskText, "no", reason, first.count]);
+  assert.deepEqual(second.drafts.map(({ lang }) => lang), ["en", "tr"]);
+  for (const { text } of second.drafts) {
+    assert.ok(text.includes("Ayarlar sıfırlanıyor"));
+    assert.ok(text.includes(reason));
+  }
 });
 
 test("page: a file that cannot be used changes nothing and says why, in both languages", { skip }, () => {
