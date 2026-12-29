@@ -26,6 +26,7 @@ Answer a few questions and leave with a to-do list and files you can use. In Eng
 | What do we write to the authorities? | six drafts with the field names of the ENISA platform |
 | What do we tell our users? | a draft message in English and Turkish |
 | What do we publish when a flaw is fixed? | a draft advisory in English and Turkish |
+| We support an open source project. Do we have duties? | who counts as a steward, and the short list of Art. 24 |
 | How do people report a flaw to us? | a draft disclosure policy and a `security.txt` file ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) |
 | What does the EU declaration of conformity look like? | two drafts, full and simplified, to complete after the assessment |
 | Where does the CE mark go, and when? | a short answer for software and for devices |
@@ -44,6 +45,9 @@ not write the technical file, and it cannot tell you that your product complies.
 
 Everything runs in the browser tab. No account, no cookies, no statistics. Your answers are
 not sent anywhere, and they are gone when you close the page.
+
+To go on another day, save your answers to a file on your own device and open it on the
+page again. The file is read in the browser; nothing goes into browser storage.
 
 GitHub hosts the page and
 [logs the IP address of every visitor](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).

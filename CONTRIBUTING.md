@@ -28,6 +28,7 @@ installed, but CI always runs them. Set `CHROME` when it is in an unusual place.
 | `SOURCES.md` | the outside texts behind the page, and when to check them |
 | `test/core.test.mjs` | tests of the rules and the files |
 | `test/page.test.mjs` | tests of the page in a real browser |
+| `law-watch.mjs`, `law-watch.json` | a weekly workflow that opens an issue when the law is corrected or changed |
 
 ## Rules
 
@@ -46,3 +47,5 @@ installed, but CI always runs them. Set `CHROME` when it is in an unusual place.
 Take an open [issue](https://github.com/VefkHQ/resilkit/issues) and say in a comment
 that you are working on it, so that nobody does the same work twice. For a new idea,
 open an issue first. A pull request needs green tests and one approval.
+
+Everyone who takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
