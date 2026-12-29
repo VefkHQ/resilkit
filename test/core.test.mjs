@@ -671,6 +671,9 @@ test("the outline of the technical file has the eight points of Annex VII in the
     for (const ref of ["13(12)", "13(13)", "13(22)", "31(2)", "31(4)", "33(5)", "13(8)", "13(2)-(4)"]) assert.ok(text.includes(ref), `${lang} ${ref}`);
   }
   const en = technicalFile({}, "en");
+  // one standard applied does not end the duty to describe the rest (Annex VII (5))
+  assert.match(en, /Where you did not apply these: the solutions/);
+  assert.match(technicalFile({}, "tr"), /Bunları uygulamadığınız yerde: Annex I/);
   for (const part of ["Manufacturer: [name of the manufacturer]", "Product, with the version or model: [one product]", "(a) Intended purpose: [who uses the product, and for what]",
     "Only for a hardware product: photographs or illustrations", "[add them, or say that the product is not hardware]", "Evidence that there is a contact address for reports: [the address]\n",
     "[add the record of the reasons]", "On 27 December 2026 it was not published."]) assert.ok(en.includes(part), part);
