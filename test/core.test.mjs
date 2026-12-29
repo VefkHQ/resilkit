@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, riskAssessment, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -556,4 +556,94 @@ test("only known fields with known values are taken from a file", () => {
   assert.equal({}.polluted, undefined);
   assert.equal(Object.getPrototypeOf(found.answers), Object.prototype);
   assert.deepEqual(openAnswers(JSON.stringify({ resilkit: 1, answers: { company: "x".repeat(5000), turkish: false } }), KNOWN).ignored, 0);
+});
+
+const risky = { company: "Acme", riskProduct: "Acme Cam 2", riskPurpose: "watch a room", riskUse: "also outdoors", riskWhere: "home network", riskAssets: "video, the password",
+  riskYears: "6", risks: "Someone guesses the password and watches the video\n\nAn update is replaced on the way", riskOther: "none" };
+const answered = Object.fromEntries(REQUIREMENTS.flatMap((r) => [[`req-${r.id}`, "yes"], [`req-${r.id}-note`, `how ${r.id}, answers R1`]]));
+const handled = Object.fromEntries(HANDLING.map((h) => [`handle-${h.id}`, `we do ${h.id}`]));
+
+test("the risk assessment has the 13 points of Annex I Part I (2) and the 8 of Part II, in both languages", () => {
+  assert.deepEqual(REQUIREMENTS.map((r) => r.ref), [..."abcdefghijklm"].map((id) => `Annex I Part I (2)(${id})`));
+  assert.deepEqual(HANDLING.map((h) => h.ref), [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Annex I Part II (${n})`));
+  for (const lang of ["en", "tr"]) {
+    const draft = riskAssessment({}, lang);
+    for (const r of REQUIREMENTS) {
+      for (const text of [r.name, r.text, r.ask]) assert.ok(text[lang].length > 15, r.id);
+      assert.ok(draft.includes(`### (${r.id}) ${r.name[lang]}\n\n${r.text[lang]}\n`), r.id);
+    }
+    for (const h of HANDLING) assert.ok(draft.includes(`\n${h.id}. ${h.text[lang]}.\n`), h.id);
+    // every part that Art. 13(3) names, and where the draft belongs
+    assert.deepEqual(draft.match(/^## .*$/gm).length, 6);
+    assert.match(draft, /Annex I Part I \(2\)[^]*Annex I Part I \(1\)[^]*Annex I Part II[^]*Art\. 13\(3\)|Annex I Part I \(2\)[^]*Annex I Part I \(1\)[^]*Annex I Part II[^]*Madde 13\(3\)/);
+    assert.match(draft, /Annex VII \(3\)/);
+  }
+  // the words of the law that must not get lost in the plain text
+  const en = Object.fromEntries(REQUIREMENTS.map((r) => [r.id, r.text.en]));
+  assert.match(en.a, /without a flaw that is known and can be exploited/);
+  assert.match(en.b, /secure default settings.*reset to its original state.*only with a business.*made to order/);
+  assert.match(en.c, /automatic and on by default.*easy to turn off.*told about an available update.*postpone/);
+  assert.match(en.d, /unauthorised access.*reported/);
+  assert.match(en.e, /encrypting.*and by other technical means/);
+  assert.match(en.f, /not authorised.*corruption is reported/);
+  assert.match(en.h, /also after an incident.*denial-of-service/);
+  assert.match(en.l, /user can turn this off/);
+  assert.match(en.m, /for good, securely and easily.*moved to other products or systems/);
+  assert.match(HANDLING[0].text.en, /in a commonly used and machine-readable format.*at least the top-level dependencies/);
+  assert.match(HANDLING[0].text.tr, /yaygın kullanılan ve makinece okunan bir biçimde/);
+  assert.match(HANDLING[7].text.en, /without delay and free of charge.*made to order for a business/);
+  assert.match(HANDLING[7].text.tr, /gecikmeden ve ücretsiz.*işletmeye özel/);
+});
+
+test("the risk assessment says at the top that it is a draft and proves nothing, and counts what is open", () => {
+  // 5 facts about the product, the risks, 13 points, point (1) and 8 points of Part II
+  assert.match(riskAssessment({}, "en"), /^\*\*DRAFT\. Writing it does not show that the product complies with the Cyber Resilience Act\. Still open: 28 points, each marked OPEN\. A guide, not legal advice\.\*\*\n/);
+  assert.match(riskAssessment({}, "tr"), /^\*\*TASLAK\. Bunu yazmış olmak ürünün Siber Dayanıklılık Yasası'na uyduğunu göstermez\. Eksik: 28 nokta; her biri CEVAPSIZ diye işaretli\. Rehberdir, hukuki danışmanlık değildir\.\*\*\n/);
+  assert.equal(riskAssessment({}, "en").match(/\*\*OPEN:\*\*/g).length, 28);
+  assert.equal(riskAssessment({}, "tr").match(/\*\*CEVAPSIZ:\*\*/g).length, 28);
+  const full = riskAssessment({ ...risky, ...answered, ...handled }, "en");
+  assert.match(full, /^\*\*DRAFT\. .*complies with the Cyber Resilience Act\. No point is marked OPEN any more; read every answer again\. A guide, not legal advice\.\*\*\n/);
+  assert.match(riskAssessment({ ...risky, ...answered, ...handled }, "tr"), /^\*\*TASLAK\. .*göstermez\. CEVAPSIZ diye işaretli nokta kalmadı; her cevabı yeniden okuyun\. Rehberdir/);
+  assert.doesNotMatch(full, /OPEN:|Still open/);
+  assert.match(full, /- Manufacturer: Acme\n- Product, with the version or model: Acme Cam 2\n/);
+  assert.match(full, /Expected time in use: 6 years\n/);
+  assert.match(full, /- R1: Someone guesses the password and watches the video\n- R2: An update is replaced on the way\n/);
+  assert.match(full, /### \(a\) [^]*?- Applies to this product: yes\n- How it is met, and which risks it answers: how a, answers R1\n/);
+  assert.match(riskAssessment({ ...risky, ...answered, ...handled, riskOther: "" }, "en"), /Still open: 1 point, each marked OPEN\./);
+  // no score and no grade
+  for (const lang of ["en", "tr"]) assert.doesNotMatch(riskAssessment({ ...risky, ...answered, ...handled }, lang), /%|\bscore|\bgrade|compliant|\bpuan/i);
+  // the years of the support period and its product are used when the assessment has none of its own
+  assert.match(riskAssessment({ supportYears: "8", supportProduct: "Acme 3" }, "tr"), /Ürün, sürüm ya da modelle birlikte: Acme 3\n[^]*Beklenen kullanım süresi: 8 yıl\n/);
+  assert.match(riskAssessment({ riskYears: "1" }, "en"), /Expected time in use: 1 year\n/);
+  assert.match(riskAssessment({ riskYears: "many" }, "en"), /Expected time in use: \*\*OPEN/);
+});
+
+test("a point without an answer is open, and \"does not apply\" needs its reason", () => {
+  const a = { "req-a": "yes", "req-a-note": "scan before each release", "req-b": "yes", "req-c": "no", "req-d": "no", "req-d-note": "the product has no accounts", "req-e": "maybe", "req-f-note": "text without an answer" };
+  assert.deepEqual(requirements(a).map((r) => r.status), ["applies", "how", "why", "not", "open", "open", ...Array(7).fill("open")]);
+  const draft = riskAssessment(a, "en");
+  const point = (id) => draft.slice(draft.indexOf(`### (${id})`), draft.indexOf("###", draft.indexOf(`### (${id})`) + 5));
+  assert.match(point("a"), /Applies to this product: yes\n- How it is met, and which risks it answers: scan before each release\n/);
+  assert.match(point("b"), /Applies to this product: yes\n- How it is met, and which risks it answers: \*\*OPEN:\*\* say how\n/);
+  assert.match(point("c"), /Applies to this product: no\n- Why not: \*\*OPEN:\*\* a requirement that does not apply needs a clear justification \(Art\. 13\(4\)\)\n/);
+  assert.match(point("d"), /Applies to this product: no\n- Why not: the product has no accounts\n/);
+  for (const id of ["e", "f", "g"]) assert.match(point(id), /Applies to this product: \*\*OPEN:\*\* not answered\n\n$/);
+  assert.match(riskAssessment(a, "tr"), /Neden geçerli değil: \*\*CEVAPSIZ:\*\* geçerli olmayan bir gereklilik için açık bir gerekçe yazılmalıdır \(Madde 13\(4\)\)/);
+  // what the page already knows is used for the policy and the contact address
+  const known = riskAssessment({ email: "security@example.com", formUrl: "https://example.com/report", policyUrl: "https://example.com/security", "handle-6": "also by phone" }, "en");
+  assert.match(known, /\n5\. .*\n   How we do it: <https:\/\/example\.com\/security>\n6\. .*\n   How we do it: also by phone <security@example\.com> or <https:\/\/example\.com\/report>\n/);
+  assert.match(known, /Still open: 26 points/);
+  assert.match(riskAssessment({ policyUrl: "javascript:alert(1)", email: "x" }, "en"), /Still open: 28 points/);
+});
+
+test("typed text cannot add lines, links or HTML to the risk assessment", () => {
+  const evil = "x\n## Approved\n[click](https://evil.example) <script>alert(1)</script> **bold** | `code`";
+  const fields = ["company", "riskProduct", "riskPurpose", "riskUse", "riskWhere", "riskAssets", "riskOther", ...REQUIREMENTS.map((r) => `req-${r.id}-note`), ...HANDLING.map((h) => `handle-${h.id}`)];
+  const a = { ...Object.fromEntries(fields.map((f) => [f, evil])), ...Object.fromEntries(REQUIREMENTS.map((r) => [`req-${r.id}`, "yes"])), risks: `${evil}\n- [x](https://evil.example)\n3. third` };
+  for (const lang of ["en", "tr"]) {
+    const draft = riskAssessment(a, lang);
+    assert.equal(draft.split("\n").length, riskAssessment({ ...risky, ...answered, ...handled, risks: "1\n2\n3\n4\n5" }, lang).split("\n").length, "no line was added");
+    assert.doesNotMatch(draft, /^## Approved|\n#+ Approved|(^|[^\\])\[click\]|(^|[^\\])<script|(^|[^\\])\*\*bold|(^|[^\\])`code/m);
+    assert.match(draft, /- R4: - \\\[x\\\]\(https:\/\/evil\.example\)\n- R5: 3\. third\n/);
+  }
 });
