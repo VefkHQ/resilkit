@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import "../core.js";
 
-const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, riskAssessment, riskOpen, technicalFile, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
+const { assessment, AREAS, scope, checklist, problems, securityTxt, calendar, policy, reports, userNotices, advisories, plan, declarations, support, supportTexts, userInformation, saveAnswers, openAnswers, riskAssessment, riskOpen, technicalFile, requirements, REQUIREMENTS, HANDLING, DUTIES, LATER, DEADLINES, SOURCES, GLOSSARY } = globalThis.resilkit;
 const NOW = new Date("2026-12-23T10:00:00Z");
 const maker = { eu: "yes", kind: "software", role: "own", sector: "no" };
 const details = { company: "Acme", products: "Acme 3.x", email: "security@example.com", site: "https://example.com/tr/", policyUrl: "", ackDays: "5", triageDays: "14", updateDays: "30", fixDays: "90" };
@@ -21,6 +21,32 @@ test("scope: a maker who sells in the EU is in, the other cases are not called i
 test("the manufacturer list is not shown to a reseller, a non-commercial project, a browser-only service or a seller outside the EU", () => {
   for (const change of [{ role: "reseller" }, { kind: "oss" }, { kind: "saas" }, { eu: "no" }, { sector: "yes", role: "reseller" }, { sector: "yes", kind: "oss" }]) assert.equal(scope({ ...maker, ...change }).duties, false);
   for (const change of [{}, { sector: "yes" }, { eu: "unsure" }]) assert.equal(scope({ ...maker, ...change }).duties, true);
+});
+
+test("an open-source software steward gets the short list of Art. 24, a hobby project does not, and nobody gets the list of the manufacturer", () => {
+  const oss = (steward, more = {}) => scope({ ...maker, kind: "oss", steward, ...more });
+  for (const steward of ["yes", "unsure"]) {
+    assert.deepEqual(oss(steward).stewards.map((item) => item.ref), ["Art. 24(1)", "Art. 24(1)", "Art. 24(2)", "Art. 24(3), 14(1)", "Art. 24(3), 14(3)", "Art. 24(3), 14(8)", "Art. 52(3)"]);
+    assert.match(oss(steward).reason.en, /not a private person.*Art\. 3\(14\).*11 December 2027 and is not fined \(Art\. 64\(10\)\)/);
+    assert.match(oss(steward).reason.tr, /gerçek kişi olamaz.*Madde 3\(14\).*11 Aralık 2027.*para cezası kesilmez \(Madde 64\(10\)\)/);
+  }
+  assert.match(oss("no").reason.en, /unless you are a not-for-profit organisation/);
+  assert.match(oss("no").reason.tr, /kâr amacı gütmeyen/);
+  for (const steward of ["no", undefined, "other"]) assert.deepEqual(oss(steward).stewards, [], String(steward));
+  assert.match(oss("no").reason.en, /A private person, or someone who only contributes code to a project of others, is not a steward\.$/);
+  assert.match(oss(undefined).reason.en, /answer the question about long-term support in the first step\.$/);
+  assert.match(oss(undefined).reason.tr, /ilk adımdaki uzun süreli destek sorusunu cevaplayın\.$/);
+  for (const steward of ["yes", "no", "unsure", undefined]) assert.deepEqual([oss(steward).duties, oss(steward).result], [false, "unclear"]);
+  // the limits of Art. 24(3) stand at the start of the lines about reports
+  const [vulnerability, incident, users] = oss("yes").stewards.slice(3, 6).map((item) => item.text);
+  assert.match(vulnerability.en, /^As far as you are involved in the development:/);
+  assert.match(vulnerability.tr, /^Geliştirmede yer aldığınız ölçüde:/);
+  assert.match(incident.en, /^As far as a severe incident .* affects systems that you provide for its development/);
+  assert.match(incident.tr, /geliştirme için sağladığınız sistemleri .* etkilediği ölçüde:/);
+  assert.match(users.en, /^In the case of such an incident/);
+  assert.match(users.tr, /^Böyle bir olayda/);
+  // the answer changes nothing for anyone else
+  for (const change of [{ kind: "software" }, { role: "reseller" }, { role: "customer" }, { eu: "no" }]) assert.equal(oss("yes", change).stewards, undefined, JSON.stringify(change));
 });
 
 test("scope: the reason fits the answers", () => {
@@ -330,6 +356,11 @@ test("the end of support is also in the information for users and, six months be
   assert.deepEqual(days({ ...maker, ...promise }), ["20271211", "20320701"]);
   assert.deepEqual(days({ ...maker, ...promise, supportFrom: "2028-02-29" }), ["20271211", "20320901"]);
   assert.deepEqual(days({ ...maker, ...promise, role: "reseller" }), ["20271211"]);
+  // Art. 69(2): a day before 11 December 2027 is marked, and a reminder whose day has passed is left out
+  assert.deepEqual([support(promise).old, support({ ...promise, supportFrom: "2027-12-11" }).old, support({ ...promise, supportFrom: "2027-12-10" }).old], [false, false, true]);
+  assert.deepEqual(days({ ...maker, ...promise, supportFrom: "2020-01-15" }), ["20271211"]);
+  assert.deepEqual(days({ ...maker, ...promise, supportFrom: "2022-05-20" }), ["20271211"]);
+  assert.deepEqual(days({ ...maker, ...promise, supportFrom: "2022-06-01" }), ["20271211", "20270101"]);
   assert.match(calendar({ ...maker, ...promise }, NOW, "tr").replaceAll("\r\n ", ""), /Acme Desktop 3\.0: destek 31 Aralık 2032 tarihinde bitiyor/);
 });
 
@@ -499,6 +530,34 @@ test("assessment: not sure or not answered never says that you can assess it you
   }
 });
 
+const KNOWN = { eu: ["yes", "no", "unsure"], role: ["own", "reseller", "customer"], report: ["yes", "no", "unsure"], company: "text", ackDays: "text", turkish: "flag" };
+
+test("saved answers come back as they were, and only the fields of the form are saved", () => {
+  const a = { eu: "yes", role: "own", company: "Acme \"Ltd\"", ackDays: "", turkish: true, secret: "x", report: undefined };
+  const text = saveAnswers(a, Object.keys(KNOWN), new Date(2026, 11, 26, 23, 30));
+  assert.deepEqual(JSON.parse(text), { resilkit: 1, saved: "2026-12-26", answers: { eu: "yes", role: "own", company: "Acme \"Ltd\"", ackDays: "", turkish: true } });
+  assert.ok(text.endsWith("}\n"));
+  assert.deepEqual(openAnswers(text, KNOWN), { answers: { eu: "yes", role: "own", company: "Acme \"Ltd\"", ackDays: "", turkish: true }, ignored: 0, saved: "2026-12-26" });
+  assert.deepEqual(openAnswers(saveAnswers({}, Object.keys(KNOWN), new Date()), KNOWN).answers, {});
+});
+
+test("a broken, foreign or newer file is refused with its reason", () => {
+  for (const broken of ["", "not json", "{", "\uFFFD\u0000", '{"resilkit": 1, "answers": {']) assert.deepEqual(openAnswers(broken, KNOWN), { error: "broken" }, broken);
+  for (const foreign of ["null", "[]", "3", '"text"', "{}", '{"answers":{"eu":"yes"}}', '{"resilkit":"1","answers":{}}', '{"resilkit":0,"answers":{}}', '{"resilkit":1.5,"answers":{}}',
+    '{"resilkit":1}', '{"resilkit":1,"answers":[]}', '{"resilkit":1,"answers":"eu"}', '{"name":"package","version":"1.0.0"}']) assert.deepEqual(openAnswers(foreign, KNOWN), { error: "foreign" }, foreign);
+  assert.deepEqual(openAnswers('{"resilkit":2,"answers":{"eu":"yes"}}', KNOWN), { error: "newer" });
+});
+
+test("only known fields with known values are taken from a file", () => {
+  const file = { resilkit: 1, saved: "<b>today</b>", answers: { eu: "yes", role: "admin", report: ["yes"], company: 5, ackDays: "x".repeat(5001), turkish: "on", unknown: "x", constructor: "x", toString: "x",
+    hasOwnProperty: "x", "product-none": "none" } };
+  const found = openAnswers(`${JSON.stringify(file).slice(0, -2)},"__proto__":{"polluted":true}}}`, KNOWN);
+  assert.deepEqual(found, { answers: { eu: "yes" }, ignored: 11, saved: "" });
+  assert.equal({}.polluted, undefined);
+  assert.equal(Object.getPrototypeOf(found.answers), Object.prototype);
+  assert.deepEqual(openAnswers(JSON.stringify({ resilkit: 1, answers: { company: "x".repeat(5000), turkish: false } }), KNOWN).ignored, 0);
+});
+
 const risky = { company: "Acme", riskProduct: "Acme Cam 2", riskPurpose: "watch a room", riskUse: "also outdoors", riskWhere: "home network", riskAssets: "video, the password",
   riskYears: "6", risks: "Someone guesses the password and watches the video\n\nAn update is replaced on the way", riskOther: "none" };
 const answered = Object.fromEntries(REQUIREMENTS.flatMap((r) => [[`req-${r.id}`, "yes"], [`req-${r.id}-note`, `how ${r.id}, answers R1`]]));
@@ -525,11 +584,13 @@ test("the risk assessment has the 13 points of Annex I Part I (2) and the 8 of P
   assert.match(en.b, /secure default settings.*reset to its original state.*only with a business.*made to order/);
   assert.match(en.c, /automatic and on by default.*easy to turn off.*told about an available update.*postpone/);
   assert.match(en.d, /unauthorised access.*reported/);
+  assert.match(en.e, /encrypting.*and by other technical means/);
   assert.match(en.f, /not authorised.*corruption is reported/);
   assert.match(en.h, /also after an incident.*denial-of-service/);
   assert.match(en.l, /user can turn this off/);
   assert.match(en.m, /for good, securely and easily.*moved to other products or systems/);
-  assert.match(HANDLING[0].text.en, /machine-readable.*at least the top-level dependencies/);
+  assert.match(HANDLING[0].text.en, /in a commonly used and machine-readable format.*at least the top-level dependencies/);
+  assert.match(HANDLING[0].text.tr, /yaygın kullanılan ve makinece okunan bir biçimde/);
   assert.match(HANDLING[7].text.en, /without delay and free of charge.*made to order for a business/);
   assert.match(HANDLING[7].text.tr, /gecikmeden ve ücretsiz.*işletmeye özel/);
 });

@@ -13,6 +13,8 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      newest: ${{ steps.newest.outputs.newest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,11 +29,20 @@ jobs:
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist/site
+      # after two merges in a row the older run can end last, and would put its older page online.
+      # Checked before the queue of "publish": an older run that waits there could push out the newest one
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        id: newest
+        run: |
+          main=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          test -n "$main"
+          if [ "$main" = "$GITHUB_SHA" ]; then echo "newest=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Not published: main is already at $main"; fi
 
   publish:
     name: Publish
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.test.outputs.newest == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
