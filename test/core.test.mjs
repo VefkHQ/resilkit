@@ -584,11 +584,13 @@ test("the risk assessment has the 13 points of Annex I Part I (2) and the 8 of P
   assert.match(en.b, /secure default settings.*reset to its original state.*only with a business.*made to order/);
   assert.match(en.c, /automatic and on by default.*easy to turn off.*told about an available update.*postpone/);
   assert.match(en.d, /unauthorised access.*reported/);
+  assert.match(en.e, /encrypting.*and by other technical means/);
   assert.match(en.f, /not authorised.*corruption is reported/);
   assert.match(en.h, /also after an incident.*denial-of-service/);
   assert.match(en.l, /user can turn this off/);
   assert.match(en.m, /for good, securely and easily.*moved to other products or systems/);
-  assert.match(HANDLING[0].text.en, /machine-readable.*at least the top-level dependencies/);
+  assert.match(HANDLING[0].text.en, /in a commonly used and machine-readable format.*at least the top-level dependencies/);
+  assert.match(HANDLING[0].text.tr, /yaygın kullanılan ve makinece okunan bir biçimde/);
   assert.match(HANDLING[7].text.en, /without delay and free of charge.*made to order for a business/);
   assert.match(HANDLING[7].text.tr, /gecikmeden ve ücretsiz.*işletmeye özel/);
 });
