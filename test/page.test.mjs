@@ -362,6 +362,19 @@ test("facts: each short answer names the same articles in both languages", () =>
     assert.ok(named(item.a.en), item.a.en);
     assert.equal(named(item.a.tr), named(item.a.en));
   }
+  const answer = (q) => items.find((item) => item.q.en === q).a;
+  // software carries the mark on the declaration or the website, not on the product (Art. 30(1))
+  const duties = answer("What does a manufacturer have to do?");
+  assert.match(duties.en, /CE mark on the product or, for software, on the declaration or the product's website;/);
+  assert.match(duties.tr, /CE işaretini ürüne, yazılımda ise beyana ya da ürünün web sitesine koymak;/);
+  // an earlier product has only the reporting duty (Art. 69(2)-(3))
+  const start = answer("From when does it apply?");
+  assert.match(start.en, /before that day has only the reporting duty, unless it is substantially modified from then on\./);
+  assert.match(start.tr, /önemli ölçüde değiştirilmedikçe yalnızca bildirme yükümlülüğü vardır\./);
+  // a service of someone else is not part of the product (Art. 3(2))
+  const outside = answer("What is not covered?");
+  assert.match(outside.en, /unless you developed it or had it developed, and an app or device you offer needs it/);
+  assert.match(outside.tr, /siz geliştirdiyseniz ya da geliştirttiyseniz ve sunduğunuz bir uygulama/);
   assert.match(items.at(-1).a.en, /a guide, not legal advice/);
   assert.match(items.at(-1).a.tr, /rehberdir, hukuki danışmanlık değildir/);
 });
