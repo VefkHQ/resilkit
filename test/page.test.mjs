@@ -356,7 +356,7 @@ test("page: the script draws the title, the intro and the short answers that the
 
 test("facts: each short answer names the same articles in both languages", () => {
   const { items } = globalThis.resilkitFacts;
-  const named = (text) => text.match(/\((?:Art\.|Madde) ([^()]*(?:\([^()]*\)[^()]*)*)\)$/)?.[1].replace("Ek I", "Annex I");
+  const named = (text) => text.match(/\((?:Art\.|Madde) ([^()]*(?:\([^()]*\)[^()]*)*)\)$/)?.[1];
   assert.equal(items.length, 9);
   for (const item of items.slice(0, -1)) {
     assert.ok(named(item.a.en), item.a.en);
