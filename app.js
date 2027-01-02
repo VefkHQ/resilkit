@@ -40,6 +40,13 @@
         ],
       },
       placedSource: "The reporting duty continues after support ends. The explanation above follows the Commission's guidance, which is not binding. In case of doubt, ask a lawyer.", guidance: "Commission guidance C/2026/6013",
+      // Art. 3(1)-(2) and section 8 of the guidance (points 178, 187, 190, 192, 194, 196, 200-204): the server part that a product needs
+      serverTitle: "Does the product need a server of yours?",
+      serverIs: "A server part belongs to the product when both are true: a function of the product does not work without it, and you developed its software or had it developed for you.",
+      serverThen: "Then it is part of what you assess and secure. The risk assessment, the security requirements of Annex I and the reports cover it, and the technical file names and describes it.",
+      serverCases: "Typical cases: logging in, synchronising files, sending commands to a device, delivering updates. It makes no difference whether the software runs in your own server room or in a rented cloud, or who runs it.",
+      serverNot: "Not part of the product: a ready-made service of another company that you only set up and use, a website that only informs about the product, and usage statistics that no function needs. Treat a service from outside like a component from outside: look at its risks in your risk assessment and choose it with care.",
+      serverSource: "The first sentence is the law. The rest follows section 8 of the Commission's guidance, which is not binding.",
       help: "Where small companies can get help", helpIntro: "EU countries must help micro and small companies with this law where appropriate, for example with training and answers to questions (Art. 33(1)). What exists is different in each country. If your company is outside the EU, ask first whether you can use it. These are official or EU-funded offers that we found and opened on 26 December 2026; there may be more.",
       helpUse: {
         commission: "the Commission's page for small companies, with its guidance and the projects that the EU pays for",
@@ -142,6 +149,12 @@
         ],
       },
       placedSource: "Bildirim yükümlülüğü destek bittikten sonra da sürer. Yukarıdaki açıklama Komisyon'un bağlayıcı olmayan rehberine dayanır. Emin olamadığınız durumda bir hukukçuya sorun.", guidance: "Komisyon rehberi C/2026/6013",
+      serverTitle: "Ürününüz sizin bir sunucunuza bağlı mı?",
+      serverIs: "Şu ikisi birden doğruysa sunucu tarafı ürünün parçasıdır: ürünün bir işlevi onsuz çalışmıyor ve yazılımını siz geliştirdiniz ya da sizin için geliştirildi.",
+      serverThen: "Bu durumda değerlendirdiğiniz ve güvenceye aldığınız şeyin parçasıdır. Risk değerlendirmesi, Annex I'deki güvenlik gerekleri ve bildirimler onu da kapsar; teknik dosyada adı geçer ve anlatılır.",
+      serverCases: "Tipik örnekler: oturum açma, dosya eşitleme, cihaza komut gönderme, güncelleme dağıtma. Yazılımın kendi sunucu odanızda ya da kiralık bir bulutta çalışması ve onu kimin işlettiği fark etmez.",
+      serverNot: "Ürünün parçası olmayanlar: başka bir şirketin yalnızca kurup kullandığınız hazır hizmeti, ürün hakkında yalnızca bilgi veren bir web sitesi ve hiçbir işlevin ihtiyaç duymadığı kullanım istatistikleri. Dışarıdan aldığınız bir hizmete dışarıdan aldığınız bir bileşen gibi davranın: risklerine risk değerlendirmenizde bakın ve onu özenle seçin.",
+      serverSource: "İlk cümle yasadır. Gerisi Komisyon'un bağlayıcı olmayan rehberinin 8. bölümüne dayanır.",
       help: "Küçük şirketler nereden destek alabilir?", helpIntro: "AB ülkeleri, uygun olduğunda mikro ve küçük şirketlere bu yasa konusunda destek vermek zorunda; örneğin eğitimle ve soruları yanıtlayarak (Madde 33(1)). Sunulan destek her ülkede farklı. Şirketiniz AB dışındaysa yararlanıp yararlanamayacağınızı önce sorun. Bunlar 26 Aralık 2026'da bulup açtığımız resmi ya da AB destekli kaynaklar; başkaları da olabilir.",
       helpUse: {
         commission: "Komisyon'un küçük şirketler için sayfası; rehberi ve AB'nin desteklediği projeler (İngilizce)",
@@ -596,6 +609,10 @@
       out.push(el("details", { className: "more" }, el("summary", {}, t.placedTitle),
         ...kinds.flatMap((kind) => t.placed[kind]).map((text) => el("p", { className: "placed" }, text)),
         el("p", { className: "note" }, t.placedSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance))));
+      // most apps and connected devices have a back end; whoever picks "app" or "device" is otherwise never told that it counts
+      out.push(el("details", { className: "more server" }, el("summary", {}, t.serverTitle),
+        el("p", {}, t.serverIs, " ", refLink("Art. 3(1)-(2)")), el("p", {}, t.serverThen), el("p", {}, t.serverCases), el("p", {}, t.serverNot),
+        el("p", { className: "note" }, t.serverSource, " ", link("https://eur-lex.europa.eu/eli/C/2026/6013/oj", t.guidance))));
       out.push(el("details", { className: "more help" }, el("summary", {}, t.help), el("p", {}, t.helpIntro),
         el("ul", {}, ...HELP.map((h) => el("li", {}, link(h.url, h.name), `: ${t.helpUse[h.id]}`)))));
       out.push(el("h3", { className: "section" }, t.card), el("p", {}, t.cardIntro), el("p", {}, t.aware),

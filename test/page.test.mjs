@@ -232,6 +232,22 @@ test("page: small companies find where to get help, closed, in both languages, a
   assert.equal(out.reseller, 0);
 });
 
+test("page: a maker reads that a server of its own can belong to the product, closed, in both languages, and only with the list", { skip }, () => {
+  const out = inPage(`const read = () => [...results.querySelectorAll(".server")].map((d) => ({ open: d.open, title: d.querySelector("summary").textContent, text: d.textContent, links: [...d.querySelectorAll("a")].map((a) => a.href) }));
+    maker(); show(); const en = read(); otherLang(); const tr = read(); pick("kind", "device"); show(); const device = read().length;
+    pick("kind", "saas"); show(); const saas = read().length; pick("kind", "software"); pick("role", "reseller"); show(); return { en, tr, device, saas, reseller: read().length };`);
+  assert.equal(out.en.length, 1);
+  assert.equal(out.en[0].open, false);
+  assert.equal(out.en[0].title, "Does the product need a server of yours?");
+  assert.equal(out.tr[0].title, "Ürününüz sizin bir sunucunuza bağlı mı?");
+  // Art. 3(2): both conditions; guidance: what follows, that the place does not matter, what is outside, and that it is not binding
+  assert.match(out.en[0].text, /when both are true: a function of the product does not work without it, and you developed its software or had it developed for you\. Art\. 3\(1\)-\(2\).*risk assessment, the security requirements of Annex I and the reports cover it.*technical file.*own server room or in a rented cloud, or who runs it.*Not part of the product: a ready-made service of another company.*like a component from outside.*The first sentence is the law.*not binding/);
+  assert.match(out.tr[0].text, /ikisi birden doğruysa.*bir işlevi onsuz çalışmıyor ve yazılımını siz geliştirdiniz ya da sizin için geliştirildi\. Art\. 3\(1\)-\(2\).*Risk değerlendirmesi, Annex I'deki güvenlik gerekleri ve bildirimler.*teknik dosyada.*kiralık bir bulutta.*kimin işlettiği fark etmez.*Ürünün parçası olmayanlar: başka bir şirketin.*bileşen gibi.*İlk cümle yasadır.*bağlayıcı olmayan/);
+  assert.deepEqual(out.en[0].links, out.tr[0].links);
+  assert.deepEqual(out.en[0].links, ["https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202402847#art_3", "https://eur-lex.europa.eu/eli/C/2026/6013/oj"]);
+  assert.deepEqual([out.device, out.saas, out.reseller], [1, 0, 0]);
+});
+
 test("page: duties that start later are always open and have no status, whatever the answers are", { skip }, () => {
   const out = inPage(`const read = () => [...results.querySelectorAll(".later")].map((p) => ({ text: p.textContent, open: !p.closest("details"), status: !!p.closest(".duties") }));
     maker(); for (const input of document.querySelectorAll('input[value="yes"]')) if (input.name !== "sector") input.click();
