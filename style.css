@@ -118,6 +118,9 @@ details { display: flow-root; }
 .duties .no .state { color: var(--accent); }
 .duties .name { font-weight: 600; }
 h4 + .duties li:first-child { border-top: 0; }
+#facts { margin-top: 3rem; }
+#facts > h2 { font-size: 1.25rem; }
+#facts .more > p { margin-block: 0 1rem; }
 .more { border: 1px solid var(--line); border-radius: .75rem; background: var(--panel); margin: .75rem 0; }
 .more > summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .9rem 1.25rem; font-weight: 500; cursor: pointer; }
 .more > :not(summary) { margin-inline: 1.25rem; }

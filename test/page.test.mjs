@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 import "../build.mjs";
 import "../core.js";
+import "../facts.js";
 
 const DUTIES = globalThis.resilkit.DUTIES.length;
 
@@ -23,9 +24,9 @@ const skip = !chrome && !process.env.CI && "Chrome was not found";
 
 /**
  * Runs `steps` in the page, with the helpers below, and returns what it returns. `change` can edit the page before.
- * With `paper` the page is printed on that paper after the steps, and the number of pages is returned.
+ * With `paper` the page is printed on that paper after the steps, and the number of pages is returned. `built` names another built page.
  */
-function inPage(steps, change = (page) => page, { browser = "en-US", hash = "", paper = "" } = {}) {
+function inPage(steps, change = (page) => page, { browser = "en-US", hash = "", paper = "", built = "resilkit.html" } = {}) {
   const helpers = `
     const $ = (id) => document.getElementById(id);
     const results = $("results");
@@ -43,7 +44,7 @@ function inPage(steps, change = (page) => page, { browser = "en-US", hash = "", 
     document.documentElement.setAttribute("data-out", encodeURIComponent(JSON.stringify(out))); }</script>`;
   const folder = mkdtempSync(join(tmpdir(), "resilkit-"));
   try {
-    const page = change(readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8"));
+    const page = change(readFileSync(new URL(`../dist/${built}`, import.meta.url), "utf8"));
     const file = join(folder, "page.html");
     writeFileSync(file, page.replace("</body>", () => `${paper && `<style>@page { size: ${paper}; }</style>`}${script}</body>`));
     const start = ["--headless", "--disable-gpu", "--no-first-run", `--accept-lang=${browser}`, `--user-data-dir=${join(folder, "profile")}`];
@@ -294,6 +295,75 @@ test("page: without JavaScript the page says so in both languages", () => {
   const page = readFileSync(new URL("../dist/resilkit.html", import.meta.url), "utf8");
   assert.match(page, /<html lang="en">/);
   assert.match(page, /<noscript>\s*<p lang="en">[^<]+<\/p>\s*<p lang="tr">[^<]+<\/p>\s*<\/noscript>/);
+});
+
+test("page: the title, the intro and the short answers can be read without JavaScript, in English and on the Turkish page", () => {
+  const facts = globalThis.resilkitFacts;
+  const text = (name) => readFileSync(new URL(`../dist/${name}`, import.meta.url), "utf8").replace(/<(script|style)>[^]*?<\/\1>/g, "")
+    .replace(/<[^>]+>/g, " ").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
+  for (const [name, lang] of [["resilkit.html", "en"], ["site/tr/index.html", "tr"]]) {
+    const page = text(name);
+    for (const line of [facts.page[lang].title, facts.page[lang].intro, facts.heading[lang], ...facts.items.flatMap((item) => [item.q[lang], item.a[lang]])]) {
+      assert.ok(page.includes(line), `${name}: ${line}`);
+    }
+  }
+  assert.doesNotMatch(text("resilkit.html"), /Siber Dayanıklılık Yasası nedir/);
+  assert.doesNotMatch(text("site/tr/index.html"), /What is the Cyber Resilience Act/);
+});
+
+test("page: the Turkish page says so in its head, and each page links to the other", () => {
+  const read = (name) => readFileSync(new URL(`../dist/site/${name}`, import.meta.url), "utf8");
+  const [en, tr] = [read("index.html"), read("tr/index.html")];
+  assert.match(tr, /<html lang="tr" data-start="tr">/);
+  assert.match(tr, /<noscript>\s*<p lang="tr">[^<]+<\/p>\s*<\/noscript>/);
+  assert.match(tr, /<title>AB Siber Dayanıklılık Yasası kontrolü \| resilkit<\/title>/);
+  assert.match(tr, /<meta name="description" content="AB Siber Dayanıklılık Yasası[^"]+">/);
+  assert.match(tr, /<meta property="og:url" content="https:\/\/vefkhq\.github\.io\/resilkit\/tr\/">/);
+  assert.match(tr, /<link rel="canonical" href="https:\/\/vefkhq\.github\.io\/resilkit\/tr\/">/);
+  assert.match(en, /<link rel="canonical" href="https:\/\/vefkhq\.github\.io\/resilkit\/">/);
+  for (const page of [en, tr]) {
+    assert.match(page, /<link rel="alternate" hreflang="en" href="https:\/\/vefkhq\.github\.io\/resilkit\/">/);
+    assert.match(page, /<link rel="alternate" hreflang="tr" href="https:\/\/vefkhq\.github\.io\/resilkit\/tr\/">/);
+    // one file, like the English page: nothing is loaded from the folder above
+    assert.doesNotMatch(page, /<script src=|<link rel="stylesheet"/);
+  }
+  assert.match(en, /<a href="https:\/\/vefkhq\.github\.io\/resilkit\/tr\/" lang="tr" hreflang="tr">Türkçe<\/a>/);
+  assert.match(tr, /<a href="https:\/\/vefkhq\.github\.io\/resilkit\/" lang="en" hreflang="en">English<\/a>/);
+});
+
+test("page: the Turkish page starts in Turkish in any browser, and a link can still name the language", { skip }, () => {
+  const read = `return [document.documentElement.lang, document.title];`;
+  assert.deepEqual(inPage(read, undefined, { built: "site/tr/index.html" }), ["tr", "AB Siber Dayanıklılık Yasası kontrolü | resilkit"]);
+  assert.deepEqual(inPage(read, undefined, { built: "site/tr/index.html", hash: "#en" }), ["en", "EU Cyber Resilience Act check | resilkit"]);
+  assert.equal(inPage(read, undefined, { browser: "tr-TR" })[0], "tr");
+});
+
+test("page: the script draws the title, the intro and the short answers that the built page holds, and shows the answers only in the first step", { skip }, () => {
+  const facts = globalThis.resilkitFacts;
+  const steps = `const read = () => ({ title: $("title").textContent, intro: $("intro").textContent, answers: [...$("facts").querySelectorAll("h2, summary, details > p")].map((e) => e.textContent),
+      open: $("facts").querySelectorAll("details[open]").length, law: $("facts").querySelector(".note a").href });
+    const first = read(); const shown = !$("facts").hidden; maker(); step(2); const second = $("facts").hidden; show(); const third = $("facts").hidden; step(1); otherLang();
+    return { first, shown, second, third, other: read(), back: !$("facts").hidden };`;
+  const held = (lang) => ({ title: facts.page[lang].title, intro: facts.page[lang].intro, answers: [facts.heading[lang], ...facts.items.flatMap((item) => [item.q[lang], item.a[lang]])],
+    open: 0, law: "https://eur-lex.europa.eu/eli/reg/2024/2847/oj" });
+  for (const [built, lang, other] of [["resilkit.html", "en", "tr"], ["site/tr/index.html", "tr", "en"]]) {
+    const out = inPage(steps, undefined, { built });
+    assert.deepEqual(out.first, held(lang));
+    assert.deepEqual(out.other, held(other));
+    assert.deepEqual([out.shown, out.second, out.third, out.back], [true, true, true, true]);
+  }
+});
+
+test("facts: each short answer names the same articles in both languages", () => {
+  const { items } = globalThis.resilkitFacts;
+  const named = (text) => text.match(/\((?:Art\.|Madde) ([^()]*(?:\([^()]*\)[^()]*)*)\)$/)?.[1].replace("Ek I", "Annex I");
+  assert.equal(items.length, 9);
+  for (const item of items.slice(0, -1)) {
+    assert.ok(named(item.a.en), item.a.en);
+    assert.equal(named(item.a.tr), named(item.a.en));
+  }
+  assert.match(items.at(-1).a.en, /a guide, not legal advice/);
+  assert.match(items.at(-1).a.tr, /rehberdir, hukuki danışmanlık değildir/);
 });
 
 test("page: a developer for a customer gets the answer after step 1, without the list", { skip }, () => {

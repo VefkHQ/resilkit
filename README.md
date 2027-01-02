@@ -56,7 +56,11 @@ To avoid that, download the page and open it from your disk.
 
 **[vefkhq.github.io/resilkit](https://vefkhq.github.io/resilkit/)**
 
-To share it in one language, end the address with `#en` or `#tr`.
+In Turkish: **[vefkhq.github.io/resilkit/tr](https://vefkhq.github.io/resilkit/tr/)**. To share the first address in one
+language, end it with `#en` or `#tr`.
+
+The title and nine short answers about the law are part of the page itself, so a search engine, or a
+reader with scripts off, can read them. The questions need JavaScript.
 
 It also works without the internet: download this repository and open `index.html`. To get
 one file that you can send to someone, with [Node.js](https://nodejs.org) 24:
@@ -79,7 +83,8 @@ You do not have to be a lawyer or a developer.
 
 ## Develop
 
-No dependencies. `core.js` holds the rules and texts, `app.js` draws the page. The tests
+No dependencies. `core.js` holds the rules and texts, `app.js` draws the page, and `facts.js`
+holds the short answers that `build.mjs` writes into the page. The tests
 of the page itself run in Chrome and are skipped when it is not installed.
 
 ```sh
