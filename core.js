@@ -171,7 +171,11 @@
     const choice = area ? a[`product-${area.id}`] : a.area;
     const product = area?.products.find((p) => p.id === choice);
     const cls = product ? product.cls : a.area === "none" ? "none" : "unsure";
-    return { cls, area, product, ...ASSESSMENTS[cls] };
+    // nothing chosen yet: "check the other areas too" would send the reader nowhere
+    const open = a.area ? {} : { text: L(
+      "You have not chosen the area of your product yet. Choose it with \"Change\" below. Until the class is clear, do not assume that your own assessment is enough.",
+      "Ürününüzün alanını henüz seçmediniz. Aşağıdaki \"Değiştir\" ile seçin. Sınıf netleşmeden kendi değerlendirmenizin yeteceğini varsaymayın.") };
+    return { cls, area, product, ...ASSESSMENTS[cls], ...open };
   }
 
   /** when: "now" applies since 11 September 2026, "2027" from 11 December 2027, "good" is advice, not law. */

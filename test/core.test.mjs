@@ -530,6 +530,16 @@ test("assessment: not sure or not answered never says that you can assess it you
   }
 });
 
+test("assessment: without an answer the text says how to choose the area, and does not speak of other areas", () => {
+  const open = assessment({});
+  assert.match(open.text.en, /not chosen the area of your product yet\. Choose it with "Change" below\. Until the class is clear, do not assume that your own assessment is enough\./);
+  assert.match(open.text.tr, /alanını henüz seçmediniz\. Aşağıdaki "Değiştir" ile seçin\. Sınıf netleşmeden kendi değerlendirmenizin yeteceğini varsaymayın\./);
+  assert.doesNotMatch(open.text.en + open.text.tr, /other areas|Diğer alanlara/);
+  assert.deepEqual([open.ref, open.title.en, open.source.url], [assessment({ area: "unsure" }).ref, "We cannot say yet", assessment({ area: "unsure" }).source.url]);
+  // an answer of "not sure", or an area without its type, keeps the advice to look at the other areas
+  for (const a of [{ area: "unsure" }, { area: "network" }]) assert.match(assessment(a).text.en, /Check the other areas too/);
+});
+
 const KNOWN = { eu: ["yes", "no", "unsure"], role: ["own", "reseller", "customer"], report: ["yes", "no", "unsure"], company: "text", ackDays: "text", turkish: "flag" };
 
 test("saved answers come back as they were, and only the fields of the form are saved", () => {
