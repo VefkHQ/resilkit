@@ -254,7 +254,8 @@
   const $ = (id) => document.getElementById(id);
   // a link can name the language, as in #tr; nothing else is read from the address or written to it
   const linked = () => /^#(en|tr)$/i.exec(location.hash)?.[1].toLowerCase();
-  let lang = linked() ?? ((navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en");
+  // the Turkish page of the site (/tr/) names its language itself; any other page follows the browser
+  let lang = linked() ?? document.documentElement.dataset.start ?? ((navigator.language || "").toLowerCase().startsWith("tr") ? "tr" : "en");
   let inAddress = Boolean(linked());
   let step = 1;
   // the question about the area closes to the chosen line after a choice with mouse or touch
@@ -377,6 +378,7 @@
     document.title = t.pageTitle;
     for (const id of ["title", "intro", "privacy", "footer"]) $(id).textContent = t[id];
     drawKeep();
+    drawFacts();
     $("footer").append(" ", ...SOURCES.flatMap((s, i) => [i ? " · " : "", link(s.url, s.name[lang])]));
     const version = document.querySelector('meta[name="version"]').content;
     if (version) $("footer").append(` · ${t.version} ${version}`);
@@ -655,9 +657,18 @@
         el("p", { className: "note" }, t.userInfoKeep)] : []));
   }
 
+  /** The short answers under the first step, in the language of the page. The built page already holds them as plain HTML. */
+  function drawFacts() {
+    const facts = globalThis.resilkitFacts;
+    $("facts").replaceChildren(el("h2", {}, facts.heading[lang]),
+      ...facts.items.map((item) => el("details", { className: "more" }, el("summary", {}, item.q[lang]), el("p", {}, item.a[lang]))),
+      el("p", { className: "note" }, link(LAW, facts.law[lang])));
+  }
+
   function show() {
     const t = T[lang];
     for (const n of [1, 2, 4]) $(`panel${n}`).hidden = n !== step;
+    $("facts").hidden = step !== 1;
     $("results").hidden = step !== 3;
     $("files").hidden = step !== 4;
     $("progress").textContent = t.progress(step, t.steps.length, t.steps[step - 1]);

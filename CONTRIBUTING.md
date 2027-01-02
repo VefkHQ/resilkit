@@ -25,6 +25,8 @@ installed, but CI always runs them. Set `CHROME` when it is in an unusual place.
 | --- | --- |
 | `core.js` | the rules, the duties and the two files, without the page |
 | `app.js` | draws the page and holds its texts |
+| `facts.js` | the short answers about the law, which can be read without JavaScript |
+| `build.mjs` | writes the page as one file, and the Turkish page of the site (`/tr/`) |
 | `SOURCES.md` | the outside texts behind the page, and when to check them |
 | `test/core.test.mjs` | tests of the rules and the files |
 | `test/page.test.mjs` | tests of the page in a real browser |

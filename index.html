@@ -36,17 +36,20 @@
     </div>
   </aside>
   <main>
+    <noscript>
+      <p lang="en">The questions need JavaScript, which runs only in your browser. The short answers below can be read without it.</p>
+      <p lang="tr">Sorular JavaScript gerektirir; JavaScript yalnızca tarayıcınızda çalışır. Aşağıdaki kısa cevaplar onsuz da okunabilir.</p>
+    </noscript>
     <form id="form" novalidate></form>
     <section id="results" hidden></section>
     <section id="files" hidden></section>
+    <!-- build.mjs writes the short answers here, so that they can be read without JavaScript -->
+    <section id="facts"></section>
   </main>
   <footer id="footer"></footer>
 </div>
-<noscript>
-  <p lang="en">This page needs JavaScript. It runs only in your browser.</p>
-  <p lang="tr">Bu sayfa JavaScript gerektirir. Yalnızca tarayıcınızda çalışır.</p>
-</noscript>
 <script src="core.js"></script>
+<script src="facts.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
